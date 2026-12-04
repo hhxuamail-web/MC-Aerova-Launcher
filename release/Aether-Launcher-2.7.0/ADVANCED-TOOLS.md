@@ -1,0 +1,32 @@
+# Aether Advanced Toolbox
+
+## Safe Mode Launch
+
+- Temporarily moves the complete `mods` directory aside, creates an empty mods directory, and starts the selected instance.
+- Useful for determining whether a startup crash is caused by a mod conflict.
+- Restores the original mods automatically when the game exits.
+- If the launcher closes unexpectedly, reopen the tool and select **Restore all mods**.
+- Mods are never deleted. Name collisions during restoration are preserved under a recovery suffix.
+
+## World Time Machine
+
+- Lists worlds and historical world snapshots for the selected instance.
+- Backs up every world in one operation.
+- Restores one world from any individual snapshot.
+- Automatically creates an extra safety snapshot of the current world before restoration.
+- New snapshots contain `.aether-world.json`; older snapshots without metadata are inferred from the archive structure.
+
+## One-Click Server Forge
+
+- Reads the selected version from the current Mojang manifest.
+- Downloads the official `server.jar` through the external mirror pipeline; no server files are bundled in the installer.
+- Uses Java matching the target version, preparing the runtime when needed.
+- Requires explicit user confirmation of the Minecraft EULA.
+- Generates `eula.txt`, `server.properties`, `start.bat`, and server metadata.
+- Allows opening the server directory or starting it in a new console.
+
+## Tests
+
+`node scripts/test-advanced-tools.js` verifies safe-mode storage/restoration, world-snapshot listing, rollback, and the pre-restore safety snapshot.
+
+`node scripts/test-server-builder.js 1.20.1` downloads the real 47,791,053-byte official server, selects Java 17, and validates EULA, the start script, and the saved server list.

@@ -1,0 +1,3 @@
+This directory is a legacy internal test build.
+The official Aether Launcher 1.0.0 release is stored in:
+release/Aether-Launcher-1.0.0-official

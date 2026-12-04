@@ -1,0 +1,23 @@
+node_modules/
+dist/
+out/
+*.log
+.DS_Store
+.dev-data/
+screenshot*.png
+installer*.png
+.research/
+
+# Generated installer resources
+/build/*.exe
+/build/*.ico
+/build/*.bmp
+
+# Release binaries are distributed outside Git; checksums and notes stay tracked
+release/**/*.exe
+release/**/*.zip
+release/**/*.blockmap
+
+# Accidental shell-error artifacts
+/$null
+/\{console.error(e.stack

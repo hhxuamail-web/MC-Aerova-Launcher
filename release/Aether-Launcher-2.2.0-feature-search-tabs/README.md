@@ -1,0 +1,187 @@
+# Aether Launcher 2.2.0
+
+Aether Launcher is a Windows Minecraft launcher focused on reliable game downloads, modern instance management, Fabric/Forge/NeoForge support, Modrinth content, and flexible Java controls.
+
+Version **2.2.0** includes a redesigned interface, sixteen persistent themes, NeoForge support, paginated Modrinth browsing, and reliable seed-map zoom controls.
+
+## Fixed in 2.2.0
+
+- Embedded seed-map zoom controls now use the map's own zoom state instead of scaling the entire embedded web page.
+- Zooming in and then out reliably restores the previous map level.
+- The seed map is now a dedicated exploration workspace with seed presets, random-seed generation, a current-seed card, copy controls, and clear loading/error states.
+- The map canvas is larger in both standard and fullscreen layouts, while source, version, and viewport controls stay together in a compact side rail.
+- Fixed the translucent map overlay caused by the third-party zoom-control container stretching across the entire map.
+- Added feature and biome search to the exploration settings, opening Chunkbase's contextual search with the query already filled.
+
+
+## Toolbox and Embedded Seed Map
+
+- Added a dedicated **Toolbox** area for the embedded seed map and seed query.
+- Moved world, mod-update, local-import, and repair actions into the **Instance Library** as a dedicated instance-tools section.
+- Embedded the Chunkbase seed map directly inside the launcher with Minecraft version selection.
+- Added launcher-side and in-map zoom controls backed by the map's native zoom actions.
+- Added an in-app fullscreen map mode, including interception of the third-party Expand Map control.
+- The launcher still performs seed normalization and passes numeric or text seeds into the embedded map.
+- The embedded page runs in an isolated Electron guest with navigation restrictions, disabled Node access, denied permissions, and ad-network blocking.
+- An external-browser fallback remains available if the third-party map service is unavailable.
+
+## New in 2.2.0: Five Functional Tools
+
+1. **Mod update checker**: identifies installed JARs by Modrinth SHA1 hash, compares compatible versions, and updates one or all detectable mods while preserving disabled state.
+2. **Seed query tool**: reads seeds from local world `level.dat` files, accepts numeric or text seeds, normalizes Java seeds, and opens seed-map queries in the browser.
+3. **Instance repair**: revalidates and repairs Vanilla, Fabric, Forge, and NeoForge instances while preserving the current loader and version.
+4. **Local mod batch import**: imports multiple local JAR files, skips identical duplicates, and safely renames conflicting files.
+5. **World save manager**: lists local worlds, displays extracted seeds, opens the saves folder, and creates timestamped `.aetherworld` backups.
+
+### Mod Update Checker Details
+
+- Identify installed JAR files by their SHA1 hash through Modrinth.
+- Compare each recognized project against the latest version compatible with the instance's Minecraft version and loader.
+- Show current and latest version names, update individual mods, or update all detectable mods at once.
+- Preserve disabled-mod state and restore the previous JAR if an update fails.
+- Report files that cannot be recognized or do not have a compatible newer version.
+
+### Instance Safety Tools
+
+- **Instance export/import**: package and move an instance as an `.aetherpack` archive, including mods, saves, configuration, resource packs, and shader packs while excluding logs and Natives.
+- **Backup and restore**: create timestamped `.aetherbackup` snapshots, browse them from the launcher, and restore safely with temporary-directory swapping.
+- **Crash diagnosis**: automatically analyze non-zero game exits and open an actionable report for memory, Java/JNI, JVM arguments, mod conflicts, graphics, permissions, and missing dependencies.
+
+Archives use path traversal checks and a 16 GB extraction limit. Instance backups are stored under the game root in `backups`.
+
+### Aether 2.x Interface and Download Features
+
+- New Aether 2.x visual system across the title bar, sidebar, hero, cards, settings, dialogs, and pagination.
+- Sixteen persistent accent themes: Aurora, Ocean, Nebula, Sakura, Mint, Sunset, Crimson, Mono, Forest, Ice, Ember, Lemon, Cloud, Grape, Coral, and Steel.
+- Theme tinting is visible on unselected theme cards as well as active navigation and controls.
+- Added NeoForge loader discovery and instance creation.
+- Added a NeoForge installer preflight cache so the launcher downloads installer dependencies itself instead of relying on the installer's Java process to reach Maven directly.
+- Added a ten-minute NeoForge installer watchdog with clear failure logs.
+- Added NeoForge mod searching and installation through Modrinth.
+- Added NeoForge dependency detection for Modrinth `.mrpack` modpacks.
+- Added full pagination to the Modrinth modpack market and Mod Library, including total counts, page numbers, previous/next controls, active-page highlighting, and automatic scrolling after page changes.
+- Kept high-resolution, full-aspect modpack artwork and gallery details.
+- Kept Java selection, memory controls, JVM arguments, Microsoft login, instance cloning, mirror fallback, resume, and SHA1 validation.
+
+## Highlights
+
+- Download vanilla Minecraft releases and snapshots.
+- Create Vanilla, Fabric, Forge, and NeoForge instances.
+- Select Fabric, Forge, or NeoForge loader versions during instance creation.
+- Search and install compatible Modrinth mods, including required dependencies.
+- Browse and install Modrinth modpacks with Vanilla, Fabric, Forge, or NeoForge dependencies.
+- Preview mod and modpack galleries with high-resolution imagery.
+- Choose Java, memory, and JVM arguments before every launch.
+- Detect Java 8, 11, 17, 21, and 25 installations, or download a matching Mojang runtime.
+- Use Microsoft device-code login or an offline player profile.
+- Clone existing instances without re-downloading shared version files.
+- Choose Mojang official, BMCLAPI, or a custom mirror.
+
+## Download Sources
+
+- **BMCLAPI Smart Mirror** is recommended for mainland China. Metadata and client files prefer BMCLAPI, while Maven and asset downloads use optimized routes.
+- **Mojang Official** uses official metadata and file endpoints.
+- **Custom Mirror** accepts a base URL compatible with the BMCLAPI directory layout.
+
+Downloads use multi-source retry, low-speed detection, HTTP Range resume, and SHA1 verification. NeoForge installer dependencies are pre-downloaded with the same resilient pipeline before the official installer runs.
+
+## NeoForge
+
+NeoForge support is a real installer flow, not a placeholder profile:
+
+1. Aether resolves the matching NeoForge artifact version.
+2. It downloads the official NeoForge installer.
+3. It reads `version.json` and `install_profile.json` from the installer.
+4. It pre-downloads all required Maven artifacts into the game libraries folder.
+5. It runs the official NeoForge installer with a timeout watchdog.
+6. It verifies that the generated NeoForge profile exists.
+7. The resulting instance can be launched and can receive NeoForge mods from Modrinth.
+
+Tested combination: Minecraft 26.3, NeoForge 26.3.0.99, Java 25.
+
+## Mod Library and Modpacks
+
+1. Open **Download Center -> Mod Library**.
+2. Select a Fabric, Forge, or NeoForge instance.
+3. Search for compatible content.
+4. Use the pagination controls to browse results by page.
+5. Select **Preview** for details and gallery images, or **Install** to add the mod.
+6. Required Modrinth dependencies are resolved automatically.
+
+The Modpack Market supports Vanilla, Fabric, Forge, and NeoForge packs. Quilt modpacks are not supported yet.
+
+## Java and Loaders
+
+- Java can be selected globally, per instance, or in the launch dialog.
+- A custom Java executable can be chosen with the file picker.
+- Memory and JVM arguments can be overridden at launch.
+- Java 24/25 automatically receive `--sun-misc-unsafe-memory-access=allow` when required by the game profile.
+
+| Loader | Status |
+| --- | --- |
+| Vanilla | Supported |
+| Fabric | Supported |
+| Forge | Supported through the official Forge installer |
+| NeoForge | Supported through the official NeoForge installer with dependency preflight |
+| Quilt | Not supported yet |
+
+## Instance and Game Locations
+
+By default:
+
+- Launcher data: `%APPDATA%\Aether Launcher`
+- Game files: `%APPDATA%\Aether Launcher\game`
+- Instances: `%APPDATA%\Aether Launcher\game\instances`
+- Cached libraries: `%APPDATA%\Aether Launcher\game\libraries`
+- Microsoft account token: `%APPDATA%\Aether Launcher\account.enc`
+
+You can change the game directory in Settings.
+
+## Quick Start
+
+1. Run `Aether-Launcher-2.2.0-portable.exe`.
+2. Optionally sign in with Microsoft.
+3. Open **Download Center**, pick a Minecraft version and loader, then select loader version, Java, and memory.
+4. Select **Download and Create**.
+5. Open **Instances** and select **Launch Game**.
+
+The executable is unsigned. Windows SmartScreen may require **More info -> Run anyway** if you trust the build.
+
+## Verification
+
+The following v2.2.0 flows were exercised on Windows:
+
+- NeoForge 26.3.0.99 installer completion after prefetching all 30 installer dependencies.
+- NeoForge 26.3 instance creation and successful game launch with Java 25.
+- Minecraft 26.3 + NeoForge Modrinth search returning 5,000+ compatible mods.
+- Sodium installation into a NeoForge 26.3 instance and verification of the resulting JAR.
+- Live Modpack Market pagination showing 19,000+ results and switching to page 2.
+- Live Mod Library pagination showing 13,000+ mods and switching to page 2.
+- All sixteen themes rendering with theme-specific unselected states.
+- Embedded Chunkbase map loaded inside the launcher with seed and Java-version selection.
+- Mod update detection and replacement verified with a real old Sodium JAR and NeoForge 26.3.
+- Seed extraction verified with synthetic NBT worlds; world backup archives verified.
+- Local mod import duplicate-skip and collision-renaming verified.
+- Vanilla and Fabric instance repair verified while preserving the loader configuration.
+- Instance export/import round-trip with mods and saves restored and logs excluded.
+- Backup creation, listing, safe replacement, and file restoration verified.
+- Crash diagnosis verified against out-of-memory, JVM/JNI, and generic exit logs.
+- Syntax validation for the main process, preload, and renderer.
+
+## Build From Source
+
+```powershell
+npm install
+npm run check
+npm run dist
+```
+
+The build compiles the Windows DPAPI helper and outputs:
+
+```text
+dist/Aether-Launcher-2.2.0-portable.exe
+```
+
+## License
+
+MIT

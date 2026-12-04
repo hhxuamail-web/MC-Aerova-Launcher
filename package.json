@@ -1,0 +1,75 @@
+{
+  "name": "aether-launcher",
+  "version": "1.0.0",
+  "description": "Aether Launcher 1.0.0 - an official Windows Minecraft launcher with verified mirror-aware downloads, instance management, content centers, server tools, and Microsoft sign-in.",
+  "main": "src/main/main.js",
+  "author": "Aether Launcher",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "check": "node --check src/main/main.js && node --check src/main/accounts.js && node --check src/main/download.js && node --check src/main/download-engine.js && node --check src/main/download-inventory.js && node --check src/main/images.js && node --check src/main/minecraft.js && node --check src/main/mirror.js && node --check src/main/multiplayer.js && node --check src/main/modrinth.js && node --check src/main/seed-map.js && node --check src/main/server-list.js && node --check src/main/server-ping.js && node --check src/main/store.js && node --check src/main/tasks.js && node --check src/preload.js && node --check src/renderer/renderer.js",
+    "test:catalog": "node scripts/test-download-catalog.js",
+    "test:all-versions": "node scripts/test-all-version-metadata.js",
+    "test:concurrent": "node scripts/test-concurrent-downloads.js",
+    "test:mod-center": "node scripts/test-mod-center.js",
+    "test:mod-install": "node scripts/test-mod-center-install.js",
+    "test:content-centers": "node scripts/test-content-centers.js",
+    "test:instance-java": "node scripts/test-instance-java.js",
+    "test:task-state": "node scripts/test-task-state.js",
+    "test:single-parent-task": "node scripts/test-single-parent-task.js",
+    "test:fresh-download": "node scripts/test-fresh-instance-download.js",
+    "test:rebuilt-download": "node scripts/test-rebuilt-download.js",
+    "test:stable-download": "node scripts/test-stable-download.js",
+    "test:download-integrity": "node scripts/test-download-integrity.js",
+    "test:proxy-fallback": "node scripts/test-proxy-fallback.js",
+    "test:advanced-tools": "node scripts/test-advanced-tools.js",
+    "test:server-builder": "node scripts/test-server-builder.js",
+    "test:pause-resume": "node scripts/test-pause-resume-download.js",
+    "test:auto-source": "node scripts/test-auto-source-download.js",
+    "test:electron-sources": "electron scripts/test-electron-sources.js",
+    "test:launch-cache": "node scripts/test-launch-cache.js",
+    "test:real-bmcl": "node scripts/test-real-bmcl-download.js",
+    "test:pcl-overlap": "node scripts/test-content-centers.js && node scripts/test-mod-center.js && node scripts/test-instance-java.js",
+    "dist": "electron-builder --dir --win --x64 && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-inno-installer.ps1",
+    "pack": "electron-builder --dir --win --x64",
+    "installer:inno": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-inno-installer.ps1",
+    "build:icon": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-icon.ps1",
+    "build:inno-assets": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-inno-assets.ps1",
+    "build:dpapi": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-dpapi.ps1",
+    "predist": "npm run build:icon && npm run build:dpapi && npm run build:inno-assets",
+    "prepack": "npm run build:icon && npm run build:dpapi && npm run build:inno-assets"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.15.3"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1"
+  },
+  "build": {
+    "appId": "com.aether.launcher",
+    "productName": "Aether Launcher",
+    "artifactName": "Aether-Launcher-${version}-setup.${ext}",
+    "electronDist": "node_modules/electron/dist",
+    "asar": true,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "extraResources": [
+      {
+        "from": "build/AetherDpapi.exe",
+        "to": "AetherDpapi.exe"
+      }
+    ]
+  }
+}
