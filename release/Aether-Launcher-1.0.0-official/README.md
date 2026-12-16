@@ -24,7 +24,7 @@ Aether Launcher is a Windows launcher for Minecraft Java Edition focused on reli
 - Vanilla, Fabric, Forge, and NeoForge.
 - Multiple instances and concurrent downloads.
 - Per-instance Java, memory, JVM arguments, language, and server launch settings.
-- Export, import, clone, backup, restore, repair, health scan, and crash diagnosis.
+- Export, import, clone, backup, restore, repair, health scan, dependency repair, recoverable quarantine, and crash diagnosis.
 - Automatic matching and preparation of Minecraft Java runtimes.
 
 ### Official installer and uninstaller

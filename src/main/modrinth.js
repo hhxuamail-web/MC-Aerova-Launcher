@@ -12,6 +12,26 @@ const CONTENT_TYPES = {
   shader: { projectType: 'shader', folder: 'shaderpacks', label: '光影' },
   datapack: { projectType: 'datapack', folder: 'datapacks', label: '数据包' }
 };
+const MOD_DEPENDENCY_ALIASES = {
+  architectury: 'architectury-api',
+  architecturyapi: 'architectury-api',
+  clothconfig: 'cloth-config',
+  clothconfig2: 'cloth-config',
+  cloth_config: 'cloth-config',
+  forgeconfigapiport: 'forge-config-api-port',
+  kotlinforforge: 'kotlin-for-forge',
+  kumaapi: 'kuma-api',
+  modmenu: 'modmenu',
+  fabricapi: 'fabric-api'
+};
+
+function normalizedModKey(value) {
+  return String(value || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function isFabricApiModuleId(value) {
+  return /^fabric-(?:api|biome|block|client|command|content|convention|data|dimension|entity|events|game|item|key|lifecycle|loot|message|model|networking|object|particle|recipe|registry|renderer|rendering|resource|screen|sound|tag|transfer|transitive)/i.test(String(value || ''));
+}
 
 class ModrinthService {
   constructor({ minecraft, tasks }) {
@@ -819,6 +839,137 @@ class ModrinthService {
       }
       throw error;
     }
+  }
+
+  async resolveHealthDependencyProject(dependency, instance) {
+    const rawId = String(dependency?.modId || '').trim();
+    if (!rawId || !['fabric', 'forge', 'neoforge'].includes(instance.loader)) {
+      throw new Error('当前加载器不支持自动安装该前置');
+    }
+    const alias = MOD_DEPENDENCY_ALIASES[normalizedModKey(rawId)];
+    const candidates = [];
+    if (alias) candidates.push(alias);
+    if (instance.loader === 'fabric' && isFabricApiModuleId(rawId)) candidates.push('fabric-api');
+    candidates.push(rawId);
+    const tried = new Set();
+    let lastError = '';
+    const accept = async (project) => {
+      if (!project?.id) throw new Error('Modrinth 项目信息不完整');
+      if (project.project_type && project.project_type !== 'mod') throw new Error('匹配到的项目不是模组');
+      await this.getCompatibleModVersion(project.id, instance.mcVersion, instance.loader);
+      return {
+        id: project.id,
+        slug: project.slug || rawId,
+        title: project.title || dependency?.requiredBy || rawId
+      };
+    };
+    for (const candidate of candidates) {
+      const key = String(candidate || '').trim().toLowerCase();
+      if (!key || tried.has(key)) continue;
+      tried.add(key);
+      try {
+        const project = await this.request('/project/' + encodeURIComponent(candidate));
+        return await accept(project);
+      } catch (error) {
+        lastError = error.message;
+      }
+    }
+    try {
+      const result = await this.searchMods({
+        query: rawId,
+        gameVersion: instance.mcVersion,
+        loader: instance.loader,
+        index: 'relevance',
+        offset: 0,
+        limit: 10
+      });
+      const targetKeys = new Set([normalizedModKey(rawId), normalizedModKey(alias)].filter(Boolean));
+      const exact = (result.hits || []).filter((hit) => [hit.slug, hit.id, hit.title]
+        .some((value) => targetKeys.has(normalizedModKey(value))));
+      for (const hit of exact) {
+        try {
+          return await accept({
+            id: hit.id,
+            slug: hit.slug,
+            title: hit.title,
+            project_type: 'mod'
+          });
+        } catch (error) {
+          lastError = error.message;
+        }
+      }
+    } catch (error) {
+      lastError = error.message;
+    }
+    throw new Error(lastError || `Modrinth 中没有找到可匹配的前置项目：${rawId}`);
+  }
+
+  async repairInstanceHealth(instanceId) {
+    const instance = await this.minecraft.getInstance(instanceId);
+    if (this.minecraft.running?.has(instanceId)) throw new Error('实例正在运行，无法修复模组');
+    const before = await this.minecraft.inspectInstanceHealth(instanceId);
+    const artifactRepair = await this.minecraft.repairInstanceHealthArtifacts(instanceId);
+    const dependencyMap = new Map();
+    for (const dependency of before.mods?.missingDependencies || []) {
+      const key = normalizedModKey(dependency.modId) || String(dependency.modId || '').toLowerCase();
+      if (!key) continue;
+      if (!dependencyMap.has(key)) {
+        dependencyMap.set(key, { dependency, requiredBy: [] });
+      }
+      dependencyMap.get(key).requiredBy.push({
+        name: dependency.requiredBy,
+        fileName: dependency.fileName,
+        version: dependency.version
+      });
+    }
+    const unresolved = [];
+    const projects = new Map();
+    for (const entry of dependencyMap.values()) {
+      try {
+        const project = await this.resolveHealthDependencyProject(entry.dependency, instance);
+        if (!projects.has(project.id)) projects.set(project.id, { project, requestedFor: [] });
+        projects.get(project.id).requestedFor.push(...entry.requiredBy);
+      } catch (error) {
+        unresolved.push({
+          modId: entry.dependency.modId,
+          requiredBy: entry.requiredBy,
+          reason: error.message
+        });
+      }
+    }
+    const installedByFile = new Map();
+    const failed = [];
+    for (const entry of projects.values()) {
+      try {
+        const result = await this.installMod({ instanceId, projectId: entry.project.id });
+        for (const item of result.installed || []) {
+          if (!item.fileName) continue;
+          if (!installedByFile.has(item.fileName)) {
+            installedByFile.set(item.fileName, {
+              ...item,
+              requestedFor: entry.requestedFor
+            });
+          }
+        }
+      } catch (error) {
+        failed.push({
+          projectId: entry.project.id,
+          title: entry.project.title,
+          reason: error.message
+        });
+      }
+    }
+    const after = await this.minecraft.inspectInstanceHealth(instanceId);
+    return {
+      instanceId,
+      after,
+      quarantineDir: artifactRepair.quarantineDir,
+      quarantined: artifactRepair.quarantined || [],
+      kept: artifactRepair.kept || [],
+      installed: [...installedByFile.values()],
+      unresolved,
+      failed
+    };
   }
 
   async installMod({ instanceId, projectId, versionId = null }) {

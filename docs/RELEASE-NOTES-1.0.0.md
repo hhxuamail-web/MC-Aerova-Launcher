@@ -17,7 +17,7 @@ This is the first official public release of Aether Launcher. The previous test-
 - Vanilla, Fabric, Forge, and NeoForge.
 - Java, memory, JVM arguments, language, and server launch settings.
 - Import, export, clone, backup, restore, repair, and crash diagnosis.
-- Health scan, disk analysis, and safe cleanup.
+- Health scan, disk analysis, safe cleanup, Modrinth dependency repair, Fabric API nested-module detection, and recoverable quarantine of corrupt or duplicate mods.
 
 ### Content and tools
 

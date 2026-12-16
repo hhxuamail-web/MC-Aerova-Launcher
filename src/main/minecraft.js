@@ -257,6 +257,31 @@ function tomlString(block, key) {
   return match ? match[1] : '';
 }
 
+function collectFabricProvidedIds(zip, depth = 0, provided = new Set()) {
+  if (depth > 1) return provided;
+  const fabricText = readZipText(zip, ['fabric.mod.json']);
+  if (fabricText) {
+    try {
+      const data = JSON.parse(fabricText);
+      const add = (value) => {
+        const id = String(value || '').trim().toLowerCase();
+        if (id) provided.add(id);
+      };
+      add(data.id);
+      if (Array.isArray(data.provides)) data.provides.forEach(add);
+      else if (data.provides && typeof data.provides === 'object') Object.keys(data.provides).forEach(add);
+    } catch {}
+  }
+  for (const entry of zip.getEntries()) {
+    if (entry.isDirectory || !/^META-INF\/jars\/.+\.jar$/i.test(String(entry.entryName || ''))) continue;
+    try {
+      if (Number(entry.header?.size) > 16 * 1024 * 1024) continue;
+      collectFabricProvidedIds(new AdmZip(entry.getData()), depth + 1, provided);
+    } catch {}
+  }
+  return provided;
+}
+
 function parseModMetadata(zip, fileName) {
   const fabricText = readZipText(zip, ['fabric.mod.json']);
   if (fabricText) {
@@ -266,6 +291,7 @@ function parseModMetadata(zip, fileName) {
       id: String(data.id || '').trim(),
       name: String(data.name || data.id || fileName).trim(),
       version: String(data.version || '').trim(),
+      provides: [...collectFabricProvidedIds(zip)],
       dependencies: Object.entries(data.depends || {}).map(([id, value]) => ({
         modId: id,
         version: Array.isArray(value) ? value.join(', ') : String(value || '*'),
@@ -2676,22 +2702,37 @@ class MinecraftService {
       try {
         const zip = new AdmZip(fullPath);
         const metadata = parseModMetadata(zip, entry.name);
-        activeMods.push({ fileName: entry.name, size: stat.size, ...metadata });
+        activeMods.push({ fileName: entry.name, size: stat.size, modifiedAt: stat.mtime.toISOString(), ...metadata });
       } catch (error) {
         corruptMods.push({ fileName: entry.name, size: stat.size, error: error.message });
       }
     }
 
     const modsById = new Map();
+    const providedModIds = new Set();
     for (const mod of activeMods) {
       const modId = String(mod.id || '').toLowerCase();
       if (!modId) continue;
       if (!modsById.has(modId)) modsById.set(modId, []);
       modsById.get(modId).push(mod);
+      for (const providedId of mod.provides || []) {
+        const normalized = String(providedId || '').trim().toLowerCase();
+        if (normalized) providedModIds.add(normalized);
+      }
     }
     const duplicateModIds = [...modsById.entries()]
       .filter(([, mods]) => mods.length > 1)
-      .map(([modId, mods]) => ({ modId, files: mods.map((mod) => mod.fileName) }));
+      .map(([modId, mods]) => {
+        const sorted = [...mods].sort((a, b) => {
+          const timeDifference = Date.parse(b.modifiedAt || 0) - Date.parse(a.modifiedAt || 0);
+          return timeDifference || b.size - a.size;
+        });
+        return {
+          modId,
+          files: sorted.map((mod) => mod.fileName),
+          recommended: sorted[0].fileName
+        };
+      });
     const builtInDependencies = new Set([
       'minecraft', 'java', 'fabricloader', 'forge', 'neoforge', 'fml', 'lowcodefml',
       'javafml', 'quilt_loader', 'quilted_fabric_loader'
@@ -2701,7 +2742,10 @@ class MinecraftService {
     for (const mod of activeMods) {
       for (const dependency of mod.dependencies || []) {
         const dependencyId = String(dependency.modId || '').toLowerCase();
-        if (!dependencyId || builtInDependencies.has(dependencyId) || modsById.has(dependencyId)) continue;
+        if (!dependencyId
+          || builtInDependencies.has(dependencyId)
+          || modsById.has(dependencyId)
+          || providedModIds.has(dependencyId)) continue;
         const key = `${mod.fileName}:${dependencyId}`;
         if (seenMissing.has(key)) continue;
         seenMissing.add(key);
@@ -2801,6 +2845,7 @@ class MinecraftService {
         active: activeMods.length,
         disabled: disabledMods.length,
         corrupt: corruptMods.length,
+        corruptFiles: corruptMods,
         duplicateIds: duplicateModIds,
         missingDependencies
       },
@@ -2813,6 +2858,55 @@ class MinecraftService {
       issues,
       recommendations: recommendationsUnique
     };
+  }
+
+  async repairInstanceHealthArtifacts(id) {
+    if (this.running.has(id)) throw new Error('实例正在运行，无法隔离损坏或重复模组');
+    const instance = await this.getInstance(id);
+    const report = await this.inspectInstanceHealth(id);
+    const modsDir = path.resolve(instance.folder, 'mods');
+    const targets = [];
+    const queued = new Set();
+    const addTarget = (fileName, reason, detail = '') => {
+      const safeFile = path.basename(String(fileName || ''));
+      if (!safeFile || safeFile !== fileName || queued.has(safeFile)) return;
+      queued.add(safeFile);
+      targets.push({ fileName: safeFile, reason, detail });
+    };
+    for (const corrupt of report.mods.corruptFiles || []) {
+      addTarget(corrupt.fileName, 'corrupt', corrupt.error || '无法读取模组元数据');
+    }
+    for (const duplicate of report.mods.duplicateIds || []) {
+      const keep = duplicate.recommended || duplicate.files?.[0] || '';
+      for (const fileName of duplicate.files || []) {
+        if (fileName === keep) continue;
+        addTarget(fileName, 'duplicate', `重复模组 ID：${duplicate.modId}，已保留 ${keep}`);
+      }
+    }
+    if (!targets.length) {
+      return { quarantineDir: null, quarantined: [], kept: [] };
+    }
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const quarantineDir = path.join(this.backupRoot, 'repairs', id, timestamp);
+    await ensureDir(quarantineDir);
+    const quarantined = [];
+    const kept = [];
+    for (const duplicate of report.mods.duplicateIds || []) {
+      const keep = duplicate.recommended || duplicate.files?.[0] || '';
+      if (keep) kept.push({ modId: duplicate.modId, fileName: keep });
+    }
+    for (const target of targets) {
+      const source = path.resolve(modsDir, target.fileName);
+      if (!source.startsWith(modsDir + path.sep) || !await fileExists(source, 1)) continue;
+      let destination = path.join(quarantineDir, target.fileName);
+      if (await pathExists(destination)) {
+        const extension = path.extname(target.fileName);
+        destination = path.join(quarantineDir, path.basename(target.fileName, extension) + '-' + Date.now() + extension);
+      }
+      await fsp.rename(source, destination);
+      quarantined.push({ ...target, destination });
+    }
+    return { quarantineDir: quarantined.length ? quarantineDir : null, quarantined, kept };
   }
 
   async cleanupInstanceHealthArtifacts(id) {

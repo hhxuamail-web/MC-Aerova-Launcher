@@ -12,7 +12,7 @@ All earlier builds using 1.x or 2.x numbers were internal test builds. The offic
 - Automatic direct networking when the Windows system proxy is unavailable.
 - Vanilla, Fabric, Forge, and NeoForge instance management.
 - Mod Center, modpacks, resource packs, shaders, and data packs.
-- Java management, backup/restore, crash diagnosis, and instance health analysis.
+- Java management, backup/restore, crash diagnosis, instance health analysis, and automatic health repair.
 - Safe Mode Launch and World Time Machine.
 - One-Click Server Forge with online/offline authentication switching.
 - Server Control Room for editing core server settings and safely backing up or rolling back worlds.

@@ -24,6 +24,7 @@
     "test:download-integrity": "node scripts/test-download-integrity.js",
     "test:proxy-fallback": "node scripts/test-proxy-fallback.js",
     "test:advanced-tools": "node scripts/test-advanced-tools.js",
+    "test:health-repair": "node scripts/test-health-repair.js",
     "test:server-builder": "node scripts/test-server-builder.js",
     "test:server-manager": "node scripts/test-server-manager.js",
     "test:pause-resume": "node scripts/test-pause-resume-download.js",

@@ -73,7 +73,18 @@ const state = {
   backupInstanceId: null,
   backupRoot: null,
   diagnosticLogPath: null,
-  health: { instanceId: null, loading: false, cleaning: false, report: null, scanTimer: null, cleanTimer: null, scanStartedAt: 0 },
+  health: {
+    instanceId: null,
+    loading: false,
+    cleaning: false,
+    repairing: false,
+    report: null,
+    lastRepair: null,
+    scanTimer: null,
+    cleanTimer: null,
+    repairTimer: null,
+    scanStartedAt: 0
+  },
   safeMode: { instanceId: null, status: null, loading: false },
   worldVault: { instanceId: null, worlds: [], backups: [], loading: false },
   serverBuilder: { servers: [], creating: false },
@@ -947,6 +958,42 @@ function healthScoreClass(score) {
   return score >= 90 ? 'good' : score >= 70 ? 'warn' : 'bad';
 }
 
+function healthRepairStats(report) {
+  const missing = report?.mods?.missingDependencies?.length || 0;
+  const corrupt = Array.isArray(report?.mods?.corruptFiles)
+    ? report.mods.corruptFiles.length
+    : Number(report?.mods?.corrupt) || 0;
+  const duplicates = (report?.mods?.duplicateIds || [])
+    .reduce((sum, item) => sum + Math.max(0, (item.files || []).length - 1), 0);
+  return { missing, corrupt, duplicates, total: missing + corrupt + duplicates };
+}
+
+function renderHealthRepairNotice(result) {
+  if (!result) return '';
+  const installed = result.installed || [];
+  const quarantined = result.quarantined || [];
+  const unresolved = result.unresolved || [];
+  const failed = result.failed || [];
+  const issueCount = unresolved.length + failed.length;
+  if (!installed.length && !quarantined.length && !issueCount) return '';
+  const installedNames = [...new Set(installed.map((item) => item.name || item.fileName).filter(Boolean))];
+  const keptNames = (result.kept || []).map((item) => `${item.fileName}（${item.modId}）`);
+  const unresolvedNames = [
+    ...unresolved.map((item) => item.modId),
+    ...failed.map((item) => item.title || item.projectId)
+  ].filter(Boolean);
+  return `
+    <div class="health-repair-result ${issueCount ? 'partial' : 'success'}">
+      <span><svg><use href="#i-${issueCount ? 'info' : 'check'}"/></svg></span>
+      <div>
+        <strong>${issueCount ? '已完成可自动处理的修复' : '实例修复完成'}</strong>
+        <p>安装前置 ${installed.length} 个 · 隔离异常模组 ${quarantined.length} 个${keptNames.length ? ` · 保留较新的重复项 ${keptNames.length} 个` : ''}</p>
+        ${installedNames.length ? `<small>已安装：${escapeHtml(installedNames.slice(0, 6).join('、'))}${installedNames.length > 6 ? ` 等 ${installedNames.length} 个` : ''}</small>` : ''}
+        ${unresolvedNames.length ? `<small class="warn">仍需手动处理：${escapeHtml(unresolvedNames.slice(0, 6).join('、'))}${unresolvedNames.length > 6 ? ` 等 ${unresolvedNames.length} 项` : ''}</small>` : ''}
+      </div>
+    </div>`;
+}
+
 function renderHealthReport(report) {
   const root = $('#healthReport');
   if (!root) return;
@@ -958,6 +1005,8 @@ function renderHealthReport(report) {
   const scoreClass = healthScoreClass(report.score);
   const issueLabels = { error: '错误', warning: '警告', info: '提示', ok: '正常' };
   const issueIcons = { error: 'info', warning: 'info', info: 'info', ok: 'check' };
+  const repairStats = healthRepairStats(report);
+  const repairDisabled = report.running || state.health.cleaning || state.health.repairing || repairStats.total <= 0;
   root.innerHTML = `
     <div class="health-summary ${scoreClass}">
       <div class="health-score" style="--health-score:${Math.max(0, Math.min(100, report.score)) * 3.6}deg"><strong>${report.score}</strong><small>健康分</small></div>
@@ -969,6 +1018,7 @@ function renderHealthReport(report) {
         <div><small>可安全清理</small><strong>${formatBytes(report.cleanableBytes)}</strong></div>
       </div>
     </div>
+    ${renderHealthRepairNotice(state.health.lastRepair)}
     <div class="health-section-title"><strong>空间分布</strong><span>按实例目录统计</span></div>
     <div class="health-categories">
       ${(report.categories || []).filter((category) => category.bytes > 0).map((category) => `
@@ -987,7 +1037,8 @@ function renderHealthReport(report) {
     <div class="health-actions">
       <button class="btn ghost" data-health-folder="mods"><svg><use href="#i-cube"/></svg>打开模组目录</button>
       <button class="btn ghost" data-health-folder="logs"><svg><use href="#i-info"/></svg>打开日志目录</button>
-      <button class="btn primary" id="cleanupHealthArtifacts" ${report.running || report.cleanableBytes <= 0 ? 'disabled' : ''}><svg><use href="#i-trash"/></svg>${report.cleanableBytes > 0 ? `安全清理 ${formatBytes(report.cleanableBytes)}` : '无需清理'}</button>
+      <button class="btn primary" id="repairHealthReport" ${repairDisabled ? 'disabled' : ''}><svg><use href="#i-refresh"/></svg>${repairStats.total > 0 ? `修复发现的问题（${repairStats.total}）` : '无需修复'}</button>
+      <button class="btn ghost" id="cleanupHealthArtifacts" ${report.running || state.health.repairing || report.cleanableBytes <= 0 ? 'disabled' : ''}><svg><use href="#i-trash"/></svg>${report.cleanableBytes > 0 ? `安全清理 ${formatBytes(report.cleanableBytes)}` : '无需清理'}</button>
     </div>`;
 }
 
@@ -1002,6 +1053,7 @@ async function runHealthCheck() {
   state.health.instanceId = id;
   state.health.loading = true;
   state.health.report = null;
+  state.health.lastRepair = null;
   state.health.scanStartedAt = performance.now();
   $('#runHealthCheck').disabled = true;
   $('#healthInstance').disabled = true;
@@ -1058,6 +1110,110 @@ async function runHealthCheck() {
     clearInterval(state.health.scanTimer);
     state.health.scanTimer = null;
     state.health.loading = false;
+    $('#runHealthCheck').disabled = false;
+    $('#healthInstance').disabled = false;
+  }
+}
+
+function renderHealthRepairing(progress = 4, stage = '正在分析可修复项目', detail = '检查缺失前置、损坏模组与重复版本...') {
+  $('#healthReport').innerHTML = `
+    <div class="health-scanning health-repairing">
+      <div class="health-scan-orbit"><span><svg><use href="#i-refresh"/></svg></span><i></i><i></i></div>
+      <strong id="healthRepairStage">${escapeHtml(stage)}</strong>
+      <p id="healthRepairDetail">${escapeHtml(detail)}</p>
+      <div class="health-scan-progress"><i id="healthRepairProgress" style="width:${Math.max(0, Math.min(100, progress))}%"></i></div>
+      <small id="healthRepairPercent">${Math.max(0, Math.min(100, progress))}%</small>
+    </div>`;
+}
+
+function requestHealthRepair() {
+  const report = state.health.report;
+  if (!report || report.running || state.health.repairing || state.health.loading) return;
+  const stats = healthRepairStats(report);
+  if (stats.total <= 0) return;
+  const steps = [];
+  if (stats.missing) steps.push(`从 Modrinth 精确匹配并安装 ${stats.missing} 个缺失前置`);
+  if (stats.corrupt) steps.push(`隔离 ${stats.corrupt} 个无法读取的损坏模组`);
+  if (stats.duplicates) steps.push(`为 ${stats.duplicates} 个重复副本保留较新版本并隔离其余文件`);
+  showConfirm({
+    title: '修复实例发现的问题？',
+    text: `${steps.join('；')}。被隔离的模组会移动到启动器备份目录，不会永久删除；依赖安装和校验结果会显示在体检报告中。`,
+    label: '开始修复',
+    action: async () => {
+      closeModal('confirmModal');
+      await runHealthRepair();
+    }
+  });
+}
+
+async function runHealthRepair() {
+  const id = state.health.instanceId;
+  if (!id || state.health.repairing) return;
+  const previousReport = state.health.report;
+  state.health.repairing = true;
+  state.health.lastRepair = null;
+  $('#runHealthCheck').disabled = true;
+  $('#healthInstance').disabled = true;
+  renderHealthRepairing();
+  const started = performance.now();
+  clearInterval(state.health.repairTimer);
+  state.health.repairTimer = setInterval(() => {
+    const elapsed = performance.now() - started;
+    const activeTask = [...state.tasks.values()]
+      .filter((task) => task.kind === 'mod' && task.status === 'running')
+      .sort((a, b) => Number(b.updatedAt || b.startedAt || 0) - Number(a.updatedAt || a.startedAt || 0))[0];
+    let percent = Math.min(18, 5 + Math.round(elapsed / 700 * 13));
+    let stage = '正在隔离异常模组';
+    let detail = '损坏 JAR 与重复副本会先保存到备份目录。';
+    if (activeTask) {
+      percent = Math.max(12, Math.min(94, 12 + Math.round(Number(activeTask.progress || 0) * 0.82)));
+      stage = activeTask.stage || '正在安装前置依赖';
+      detail = activeTask.currentFile || activeTask.detail || '正在解析兼容版本...';
+    } else if (elapsed >= 1400) {
+      stage = '正在匹配缺失前置';
+      detail = '按 Minecraft 版本与模组加载器精确匹配 Modrinth 项目。';
+    }
+    const bar = $('#healthRepairProgress');
+    const percentLabel = $('#healthRepairPercent');
+    const stageLabel = $('#healthRepairStage');
+    const detailLabel = $('#healthRepairDetail');
+    if (bar) bar.style.width = `${percent}%`;
+    if (percentLabel) percentLabel.textContent = `${percent}%`;
+    if (stageLabel) stageLabel.textContent = stage;
+    if (detailLabel) detailLabel.textContent = detail;
+  }, 80);
+  try {
+    const result = await window.aether.instances.repairHealth(id);
+    clearInterval(state.health.repairTimer);
+    state.health.repairTimer = null;
+    const bar = $('#healthRepairProgress');
+    const percent = $('#healthRepairPercent');
+    const stage = $('#healthRepairStage');
+    const detail = $('#healthRepairDetail');
+    if (bar) bar.style.width = '100%';
+    if (percent) percent.textContent = '100%';
+    if (stage) stage.textContent = '修复已完成';
+    if (detail) detail.textContent = '正在重新扫描实例并更新健康报告...';
+    await new Promise((resolve) => setTimeout(resolve, 240));
+    state.health.report = result.after;
+    state.health.lastRepair = result;
+    renderHealthReport(result.after);
+    const remaining = (result.unresolved?.length || 0) + (result.failed?.length || 0);
+    const installedCount = result.installed?.length || 0;
+    const quarantinedCount = result.quarantined?.length || 0;
+    showToast(
+      remaining ? '部分问题需要手动处理' : '实例修复完成',
+      `安装前置 ${installedCount} 个 · 隔离异常模组 ${quarantinedCount} 个${remaining ? ` · 仍有 ${remaining} 项未自动处理` : ''}`,
+      remaining && !installedCount && !quarantinedCount ? 'error' : 'success'
+    );
+  } catch (error) {
+    clearInterval(state.health.repairTimer);
+    state.health.repairTimer = null;
+    state.health.report = previousReport;
+    renderHealthReport(previousReport);
+    showToast('实例修复失败', error.message, 'error');
+  } finally {
+    state.health.repairing = false;
     $('#runHealthCheck').disabled = false;
     $('#healthInstance').disabled = false;
   }
@@ -1623,7 +1779,7 @@ function renderHealthCleaning(progress = 0, stage = '正在定位可清理文件
 
 async function cleanupHealthArtifacts() {
   const report = state.health.report;
-  if (!report || report.cleanableBytes <= 0 || state.health.cleaning) return;
+  if (!report || report.cleanableBytes <= 0 || state.health.cleaning || state.health.repairing) return;
   showConfirm({
     title: '安全清理实例文件？',
     text: `将删除 ${formatBytes(report.cleanableBytes)} 的临时下载和启动器日志。存档、模组、资源包、光影和配置不会被删除。`,
@@ -1671,6 +1827,7 @@ async function cleanupHealthArtifacts() {
         await new Promise((resolve) => setTimeout(resolve, 180));
         const refreshed = await window.aether.instances.health(report.instanceId);
         state.health.report = refreshed;
+        state.health.lastRepair = null;
         renderHealthReport(refreshed);
         showToast('实例清理完成', `删除 ${outcome.result.count} 个文件 · 释放 ${formatBytes(outcome.result.bytes)}`);
       } catch (error) {
@@ -6000,6 +6157,10 @@ function bindAppEvents() {
   $('#runHealthCheck').addEventListener('click', runHealthCheck);
   $('#healthInstance').addEventListener('change', () => runHealthCheck());
   $('#healthReport').addEventListener('click', async (event) => {
+    if (event.target.closest('#repairHealthReport')) {
+      requestHealthRepair();
+      return;
+    }
     if (event.target.closest('#cleanupHealthArtifacts')) {
       cleanupHealthArtifacts();
       return;

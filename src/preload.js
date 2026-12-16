@@ -41,6 +41,7 @@ contextBridge.exposeInMainWorld('aether', {
     restoreBackup: (id, backupPath) => ipcRenderer.invoke('instances:restore-backup', id, backupPath),
     diagnose: (id, code = null) => ipcRenderer.invoke('instances:diagnose', id, code),
     health: (id) => ipcRenderer.invoke('instances:health', id),
+    repairHealth: (id) => ipcRenderer.invoke('instances:repair-health', id),
     cleanupHealth: (id) => ipcRenderer.invoke('instances:cleanup-health', id),
     listMods: (id) => ipcRenderer.invoke('instances:list-mods', id),
     importLocalMods: (id) => ipcRenderer.invoke('instances:import-local-mods', id),
