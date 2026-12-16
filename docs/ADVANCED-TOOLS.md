@@ -25,6 +25,15 @@
 - Generates `eula.txt`, `server.properties`, `start.bat`, and server metadata.
 - Allows opening the server directory or starting it in a new console.
 
+## Instance Health Repair
+
+- Resolves missing mandatory dependencies by exact Modrinth project lookup with the target Minecraft version and loader.
+- Maps Fabric API module dependencies to the compatible Fabric API release and recognizes nested Fabric API modules so repaired instances are not reported again.
+- Moves unreadable JAR files and duplicate mod-ID copies into a timestamped directory under the launcher backup root; files are not permanently deleted.
+- Keeps the newest duplicate mod file and records every quarantined file in the repair result.
+- Leaves unmatched dependencies as explicit unresolved items instead of guessing and installing a wrong project.
+- Refreshes the full health report after repair and shows installed, quarantined, unresolved, and failed actions separately.
+
 ## Server Control Room
 
 - Edits MOTD, port, player cap, difficulty, default game mode, view distance, simulation distance, spawn protection, PvP, whitelist, online mode, and command blocks.
@@ -39,5 +48,7 @@
 `node scripts/test-advanced-tools.js` verifies safe-mode storage/restoration, world-snapshot listing, rollback, and the pre-restore safety snapshot.
 
 `node scripts/test-server-builder.js 1.20.1` downloads the real 47,791,053-byte official server, selects Java 17, and validates EULA, the start script, and the saved server list.
+
+`node scripts/test-health-repair.js` verifies missing-dependency matching, Fabric API nested modules, corrupt/duplicate quarantine, unresolved-dependency safety, and post-repair health results without network access.
 
 `node scripts/test-server-manager.js` verifies server settings validation, running-server protection, backup contents, restore behavior, and pre-restore safety backups without downloading a server.
