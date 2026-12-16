@@ -25,8 +25,19 @@
 - Generates `eula.txt`, `server.properties`, `start.bat`, and server metadata.
 - Allows opening the server directory or starting it in a new console.
 
+## Server Control Room
+
+- Edits MOTD, port, player cap, difficulty, default game mode, view distance, simulation distance, spawn protection, PvP, whitelist, online mode, and command blocks.
+- Preserves all other keys in `server.properties` when saving exposed settings.
+- Detects whether the server is listening on its configured port and clearly states when changes require a restart.
+- Backs up the configured world together with `server.properties`, `eula.txt`, whitelist, operator list, and ban lists.
+- Requires the server to be stopped before backup, restore, or deletion of a backup.
+- Automatically creates a safety backup of the current server state before restoring an older backup.
+
 ## Tests
 
 `node scripts/test-advanced-tools.js` verifies safe-mode storage/restoration, world-snapshot listing, rollback, and the pre-restore safety snapshot.
 
 `node scripts/test-server-builder.js 1.20.1` downloads the real 47,791,053-byte official server, selects Java 17, and validates EULA, the start script, and the saved server list.
+
+`node scripts/test-server-manager.js` verifies server settings validation, running-server protection, backup contents, restore behavior, and pre-restore safety backups without downloading a server.

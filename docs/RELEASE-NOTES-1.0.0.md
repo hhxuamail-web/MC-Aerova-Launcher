@@ -25,6 +25,7 @@ This is the first official public release of Aether Launcher. The previous test-
 - Safe Mode Launch.
 - World Time Machine.
 - One-Click Server Forge with online/offline authentication switching.
+- Server Control Room with core settings, world-and-configuration backups, safety backups, and rollback protection while the server is running.
 - Java, server, log, and seed-map tools.
 
 ### Installation and removal

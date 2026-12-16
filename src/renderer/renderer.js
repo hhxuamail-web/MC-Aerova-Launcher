@@ -77,6 +77,7 @@ const state = {
   safeMode: { instanceId: null, status: null, loading: false },
   worldVault: { instanceId: null, worlds: [], backups: [], loading: false },
   serverBuilder: { servers: [], creating: false },
+  serverManager: { servers: [], folderName: '', details: null, loading: false, tab: 'settings' },
   migration: { sourceId: null, versionType: 'release', plan: null, loading: false },
   worldInstanceId: null,
   worlds: [],
@@ -1366,6 +1367,247 @@ async function handleServerBuilderAction(event) {
   } finally {
     button.disabled = false;
   }
+}
+
+function serverManagerControlIds() {
+  return [
+    'serverManagerMotd',
+    'serverManagerPort',
+    'serverManagerMaxPlayers',
+    'serverManagerDifficulty',
+    'serverManagerGamemode',
+    'serverManagerViewDistance',
+    'serverManagerSimulationDistance',
+    'serverManagerSpawnProtection',
+    'serverManagerPvp',
+    'serverManagerWhiteList',
+    'serverManagerEnforceWhitelist',
+    'serverManagerOnlineMode',
+    'serverManagerEnableCommandBlock'
+  ];
+}
+
+function setServerManagerControlsEnabled(enabled) {
+  serverManagerControlIds().forEach((id) => {
+    const control = $('#' + id);
+    if (control) control.disabled = !enabled;
+  });
+  $('#serverManagerSave').disabled = !enabled;
+  $('#serverManagerBackupNow').disabled = !enabled;
+  $('#serverManagerOpenFolder').disabled = !enabled;
+}
+
+function switchServerManagerTab(tab = 'settings') {
+  state.serverManager.tab = tab === 'backups' ? 'backups' : 'settings';
+  $$('#serverManagerTabs [data-server-manager-tab]').forEach((button) => {
+    button.classList.toggle('active', button.dataset.serverManagerTab === state.serverManager.tab);
+  });
+  $('#serverManagerSettingsPane').classList.toggle('hidden', state.serverManager.tab !== 'settings');
+  $('#serverManagerBackupsPane').classList.toggle('hidden', state.serverManager.tab !== 'backups');
+}
+
+function renderServerManagerEmpty(message = '还没有创建服务器') {
+  state.serverManager.details = null;
+  setServerManagerControlsEnabled(false);
+  $('#serverManagerSummary').innerHTML = `
+    <span class="server-manager-summary-icon"><svg><use href="#i-server"/></svg></span>
+    <div><strong>${escapeHtml(message)}</strong><small>请先在“一键开服”中创建服务器，再回到这里管理。</small></div>`;
+  $('#serverManagerBackupCount').textContent = '0';
+  $('#serverManagerBackupList').innerHTML = '<div class="backup-empty"><strong>暂无备份</strong><p>选择服务器后可以创建世界与配置备份。</p></div>';
+  $('#serverManagerRestartHint').textContent = '选择服务器后可编辑配置。';
+}
+
+function renderServerManagerBackups(backups = []) {
+  $('#serverManagerBackupCount').textContent = String(backups.length);
+  if (!backups.length) {
+    $('#serverManagerBackupList').innerHTML = '<div class="backup-empty"><strong>还没有服务器备份</strong><p>停止服务器后点击“立即备份”，即可保存世界与核心配置。</p></div>';
+    return;
+  }
+  $('#serverManagerBackupList').innerHTML = backups.map((backup) => `
+    <div class="vault-row">
+      <span><svg><use href="#i-box"/></svg></span>
+      <div>
+        <strong>${escapeHtml(formatBackupTime(backup.createdAt))} · ${escapeHtml(formatBytes(backup.size))}</strong>
+        <small>Minecraft ${escapeHtml(backup.mcVersion || '未知版本')} · 世界 ${escapeHtml(backup.worldName)} · ${escapeHtml(backup.fileName)}</small>
+      </div>
+      <div class="server-manager-backup-actions">
+        <button class="btn ghost" data-server-backup-restore="${escapeHtml(backup.path)}"><svg><use href="#i-refresh"/></svg>回滚</button>
+        <button class="btn ghost danger" data-server-backup-delete="${escapeHtml(backup.path)}"><svg><use href="#i-trash"/></svg>删除</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderServerManagerDetails(details) {
+  if (!details) {
+    renderServerManagerEmpty();
+    return;
+  }
+  state.serverManager.details = details;
+  const server = details.server;
+  const settings = details.settings;
+  setServerManagerControlsEnabled(true);
+  $('#serverManagerMotd').value = settings.motd || '';
+  $('#serverManagerPort').value = settings.port;
+  $('#serverManagerMaxPlayers').value = settings.maxPlayers;
+  $('#serverManagerDifficulty').value = settings.difficulty;
+  $('#serverManagerGamemode').value = settings.gamemode;
+  $('#serverManagerViewDistance').value = settings.viewDistance;
+  $('#serverManagerSimulationDistance').value = settings.simulationDistance;
+  $('#serverManagerSpawnProtection').value = settings.spawnProtection;
+  $('#serverManagerPvp').checked = Boolean(settings.pvp);
+  $('#serverManagerWhiteList').checked = Boolean(settings.whiteList);
+  $('#serverManagerEnforceWhitelist').checked = Boolean(settings.enforceWhitelist);
+  $('#serverManagerOnlineMode').checked = Boolean(settings.onlineMode);
+  $('#serverManagerEnableCommandBlock').checked = Boolean(settings.enableCommandBlock);
+  $('#serverManagerSummary').innerHTML = `
+    <span class="server-manager-summary-icon"><svg><use href="#i-server"/></svg></span>
+    <div>
+      <strong>${escapeHtml(server.name)}</strong>
+      <small>Minecraft ${escapeHtml(server.mcVersion)} · 世界 ${escapeHtml(details.worldName)} · ${details.worldReady ? '世界文件已生成' : '尚未生成世界'}</small>
+    </div>
+    <div class="server-manager-summary-meta">
+      <i class="${server.running ? 'online' : ''}">${server.running ? '运行中' : '已停止'}</i>
+      <i>端口 ${server.port}</i>
+      <i>${settings.onlineMode ? '正版验证' : '离线验证'}</i>
+    </div>`;
+  $('#serverManagerRestartHint').textContent = server.running
+    ? '服务器正在运行：配置可以保存，但需要重启服务器后才会生效。'
+    : '服务器已停止：保存后会在下一次开服时生效。';
+  renderServerManagerBackups(details.backups || []);
+}
+
+async function loadServerManagerDetails(folderName = $('#serverManagerSelect').value) {
+  if (!folderName || state.serverManager.loading) return;
+  state.serverManager.folderName = folderName;
+  state.serverManager.loading = true;
+  $('#serverManagerRefresh').disabled = true;
+  try {
+    const details = await window.aether.tools.serverDetails(folderName);
+    renderServerManagerDetails(details);
+  } catch (error) {
+    renderServerManagerEmpty('读取服务器失败');
+    showToast('读取服务器失败', error.message, 'error');
+  } finally {
+    state.serverManager.loading = false;
+    $('#serverManagerRefresh').disabled = false;
+  }
+}
+
+async function loadServerManagerServers(preferred = '') {
+  try {
+    const servers = await window.aether.tools.listServers();
+    state.serverManager.servers = servers;
+    const select = $('#serverManagerSelect');
+    select.innerHTML = servers.length
+      ? servers.map((server) => `<option value="${escapeHtml(server.folderName)}">${escapeHtml(server.name)} · ${escapeHtml(server.mcVersion)} · ${server.port}</option>`).join('')
+      : '<option value="">还没有服务器</option>';
+    const selected = servers.some((server) => server.folderName === preferred)
+      ? preferred
+      : servers.some((server) => server.folderName === state.serverManager.folderName)
+        ? state.serverManager.folderName
+        : servers[0]?.folderName || '';
+    select.value = selected;
+    state.serverManager.folderName = selected;
+    if (!selected) {
+      renderServerManagerEmpty();
+      return;
+    }
+    await loadServerManagerDetails(selected);
+  } catch (error) {
+    renderServerManagerEmpty('读取服务器列表失败');
+    showToast('读取服务器列表失败', error.message, 'error');
+  }
+}
+
+async function openServerManagerTool() {
+  switchServerManagerTab(state.serverManager.tab);
+  openModal('serverManagerModal');
+  await loadServerManagerServers(state.serverManager.folderName);
+}
+
+async function saveServerManagerSettings() {
+  const folderName = state.serverManager.folderName;
+  if (!folderName || !state.serverManager.details) return;
+  const button = $('#serverManagerSave');
+  button.disabled = true;
+  const original = button.innerHTML;
+  button.textContent = '正在保存...';
+  try {
+    const result = await window.aether.tools.saveServerSettings(folderName, {
+      motd: $('#serverManagerMotd').value,
+      port: Number($('#serverManagerPort').value),
+      maxPlayers: Number($('#serverManagerMaxPlayers').value),
+      difficulty: $('#serverManagerDifficulty').value,
+      gamemode: $('#serverManagerGamemode').value,
+      viewDistance: Number($('#serverManagerViewDistance').value),
+      simulationDistance: Number($('#serverManagerSimulationDistance').value),
+      spawnProtection: Number($('#serverManagerSpawnProtection').value),
+      pvp: $('#serverManagerPvp').checked,
+      whiteList: $('#serverManagerWhiteList').checked,
+      enforceWhitelist: $('#serverManagerEnforceWhitelist').checked,
+      onlineMode: $('#serverManagerOnlineMode').checked,
+      enableCommandBlock: $('#serverManagerEnableCommandBlock').checked
+    });
+    renderServerManagerDetails({ ...result, backups: result.backups || [] });
+    showToast('服务器配置已保存', result.restartRequired ? '重启服务器后生效' : '下一次开服时生效');
+  } catch (error) {
+    showToast('保存服务器配置失败', error.message, 'error');
+  } finally {
+    button.innerHTML = original;
+    button.disabled = !state.serverManager.details;
+  }
+}
+
+async function backupServerManager() {
+  const folderName = state.serverManager.folderName;
+  if (!folderName) return;
+  const button = $('#serverManagerBackupNow');
+  button.disabled = true;
+  button.textContent = '正在备份...';
+  try {
+    const result = await window.aether.tools.backupServer(folderName);
+    await loadServerManagerDetails(folderName);
+    switchServerManagerTab('backups');
+    showToast('服务器备份完成', `${result.worldName} · ${formatBytes(result.size)}`);
+  } catch (error) {
+    showToast('服务器备份失败', error.message, 'error');
+  } finally {
+    button.innerHTML = '<svg><use href="#i-box"/></svg>立即备份';
+    button.disabled = !state.serverManager.details;
+  }
+}
+
+function requestServerManagerRestore(backupPath) {
+  const folderName = state.serverManager.folderName;
+  const backup = state.serverManager.details?.backups?.find((item) => item.path === backupPath);
+  if (!folderName || !backup) return;
+  showConfirm({
+    title: '回滚这个服务器备份？',
+    text: `世界“${backup.worldName}”以及 EULA、白名单、OP 等配置将恢复到 ${formatBackupTime(backup.createdAt)}。当前状态会先自动创建一份保险备份。`,
+    label: '回滚服务器',
+    action: async () => {
+      const result = await window.aether.tools.restoreServerBackup(folderName, backupPath);
+      await loadServerManagerDetails(folderName);
+      switchServerManagerTab('backups');
+      showToast('服务器已回滚', `${result.worldName} · 当前状态已另存为保险备份`);
+    }
+  });
+}
+
+function requestServerManagerBackupDelete(backupPath) {
+  const folderName = state.serverManager.folderName;
+  const backup = state.serverManager.details?.backups?.find((item) => item.path === backupPath);
+  if (!folderName || !backup) return;
+  showConfirm({
+    title: '删除这个服务器备份？',
+    text: `将永久删除 ${formatBackupTime(backup.createdAt)} 的服务器备份。当前服务器世界和其他备份不会受影响。`,
+    label: '删除备份',
+    action: async () => {
+      await window.aether.tools.deleteServerBackup(folderName, backupPath);
+      await loadServerManagerDetails(folderName);
+      showToast('服务器备份已删除', backup.fileName);
+    }
+  });
 }
 
 function renderHealthCleaning(progress = 0, stage = '正在定位可清理文件') {
@@ -5704,6 +5946,7 @@ function bindAppEvents() {
   $('#toolboxSafeMode').addEventListener('click', openSafeModeTool);
   $('#toolboxWorldVault').addEventListener('click', openWorldVaultTool);
   $('#toolboxServerBuilder').addEventListener('click', openServerBuilderTool);
+  $('#toolboxServerManager').addEventListener('click', openServerManagerTool);
   $('#safeModeInstance').addEventListener('change', (event) => loadSafeModeStatus(event.target.value));
   $('#safeModeLaunch').addEventListener('click', launchSafeModeFromTool);
   $('#safeModeRestore').addEventListener('click', restoreSafeModeMods);
@@ -5725,6 +5968,35 @@ function bindAppEvents() {
   $('#serverBuilderCreate').addEventListener('click', createServerFromTool);
   $('#serverBuilderRefresh').addEventListener('click', loadServerBuilderList);
   $('#serverBuilderList').addEventListener('click', handleServerBuilderAction);
+  $('#serverManagerSelect').addEventListener('change', (event) => {
+    state.serverManager.folderName = event.target.value;
+    loadServerManagerDetails(event.target.value);
+  });
+  $('#serverManagerRefresh').addEventListener('click', () => loadServerManagerServers(state.serverManager.folderName));
+  $('#serverManagerOpenFolder').addEventListener('click', async () => {
+    const folderName = state.serverManager.folderName;
+    if (!folderName) return;
+    try {
+      await window.aether.tools.openServerFolder(folderName);
+    } catch (error) {
+      showToast('无法打开服务器目录', error.message, 'error');
+    }
+  });
+  $('#serverManagerTabs').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-server-manager-tab]');
+    if (button) switchServerManagerTab(button.dataset.serverManagerTab);
+  });
+  $('#serverManagerSave').addEventListener('click', saveServerManagerSettings);
+  $('#serverManagerBackupNow').addEventListener('click', backupServerManager);
+  $('#serverManagerBackupList').addEventListener('click', (event) => {
+    const restore = event.target.closest('[data-server-backup-restore]');
+    if (restore) {
+      requestServerManagerRestore(restore.dataset.serverBackupRestore);
+      return;
+    }
+    const remove = event.target.closest('[data-server-backup-delete]');
+    if (remove) requestServerManagerBackupDelete(remove.dataset.serverBackupDelete);
+  });
   $('#runHealthCheck').addEventListener('click', runHealthCheck);
   $('#healthInstance').addEventListener('change', () => runHealthCheck());
   $('#healthReport').addEventListener('click', async (event) => {

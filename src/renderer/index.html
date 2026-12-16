@@ -395,7 +395,7 @@
         </section>
 
         <section class="page" id="page-tools">
-          <div class="page-head"><div><span class="eyebrow">AETHER TOOLBOX</span><h1>工具箱</h1><p>运行环境、服务器状态、实例维护与种子探索，都在一个地方完成。</p></div><span class="source-badge" id="toolsBadge"><span></span>8 TOOLS</span></div>
+          <div class="page-head"><div><span class="eyebrow">AETHER TOOLBOX</span><h1>工具箱</h1><p>运行环境、服务器状态、实例维护与种子探索，都在一个地方完成。</p></div><span class="source-badge" id="toolsBadge"><span></span>9 TOOLS</span></div>
           <section class="toolbox-suite">
             <button class="toolbox-card" id="toolboxJava">
               <span class="toolbox-card-icon lime"><svg><use href="#i-bolt"/></svg></span>
@@ -425,6 +425,11 @@
             <button class="toolbox-card toolbox-server-card" id="toolboxServerBuilder">
               <span class="toolbox-card-icon server"><svg><use href="#i-server"/></svg></span>
               <span class="toolbox-card-copy"><small>SERVER FORGE · NEW</small><strong>一键开服</strong><em>下载官方服务端，自动准备 Java 与启动脚本</em></span>
+              <span class="toolbox-card-arrow"><svg><use href="#i-arrow"/></svg></span>
+            </button>
+            <button class="toolbox-card toolbox-server-card" id="toolboxServerManager">
+              <span class="toolbox-card-icon server"><svg><use href="#i-server"/></svg></span>
+              <span class="toolbox-card-copy"><small>SERVER CONTROL ROOM · NEW</small><strong>服务器管家</strong><em>编辑核心配置，备份世界并安全回滚</em></span>
               <span class="toolbox-card-arrow"><svg><use href="#i-arrow"/></svg></span>
             </button>
             <button class="toolbox-card toolbox-health-card" id="toolboxHealth">
@@ -1036,6 +1041,61 @@
       <button class="btn primary wide" id="serverBuilderCreate" disabled><svg><use href="#i-bolt"/></svg>下载并创建服务器</button>
       <div class="server-builder-list-head"><strong>已创建的服务器</strong><button class="text-action" id="serverBuilderRefresh">刷新</button></div>
       <div class="server-builder-list" id="serverBuilderList"><div class="backup-empty">还没有创建服务器</div></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="serverManagerModal">
+    <div class="modal toolbox-modal server-manager-modal">
+      <button class="modal-close" data-close-modal><svg><use href="#i-close"/></svg></button>
+      <span class="eyebrow">SERVER CONTROL ROOM</span>
+      <h2>服务器管家</h2>
+      <p class="modal-subtitle">调整服务器核心配置，管理世界与配置文件历史快照。</p>
+      <div class="server-manager-toolbar">
+        <select class="select" id="serverManagerSelect"><option value="">请选择服务器</option></select>
+        <button class="btn ghost" id="serverManagerRefresh"><svg><use href="#i-refresh"/></svg>刷新</button>
+        <button class="btn ghost" id="serverManagerOpenFolder"><svg><use href="#i-folder"/></svg>目录</button>
+      </div>
+      <div class="server-manager-summary" id="serverManagerSummary">
+        <span class="server-manager-summary-icon"><svg><use href="#i-server"/></svg></span>
+        <div><strong>等待选择服务器</strong><small>选择服务器后读取状态、配置和备份。</small></div>
+      </div>
+      <div class="server-manager-tabs" id="serverManagerTabs">
+        <button class="active" data-server-manager-tab="settings"><svg><use href="#i-settings"/></svg>服务器配置</button>
+        <button data-server-manager-tab="backups"><svg><use href="#i-box"/></svg>世界备份 <span id="serverManagerBackupCount">0</span></button>
+      </div>
+
+      <section class="server-manager-pane" id="serverManagerSettingsPane">
+        <div class="server-manager-grid">
+          <label class="server-manager-wide"><span class="field-label">MOTD 服务器介绍</span><input class="text-input" id="serverManagerMotd" maxlength="120" placeholder="显示在多人游戏列表中的服务器介绍"></label>
+          <label><span class="field-label">端口</span><input class="text-input" id="serverManagerPort" type="number" min="1" max="65535"></label>
+          <label><span class="field-label">最大玩家数</span><input class="text-input" id="serverManagerMaxPlayers" type="number" min="1" max="1000"></label>
+          <label><span class="field-label">游戏难度</span><select class="select" id="serverManagerDifficulty"><option value="peaceful">和平</option><option value="easy">简单</option><option value="normal">普通</option><option value="hard">困难</option></select></label>
+          <label><span class="field-label">默认游戏模式</span><select class="select" id="serverManagerGamemode"><option value="survival">生存</option><option value="creative">创造</option><option value="adventure">冒险</option><option value="spectator">旁观</option></select></label>
+          <label><span class="field-label">视距（3–32）</span><input class="text-input" id="serverManagerViewDistance" type="number" min="3" max="32"></label>
+          <label><span class="field-label">模拟距离（3–32）</span><input class="text-input" id="serverManagerSimulationDistance" type="number" min="3" max="32"></label>
+          <label><span class="field-label">出生点保护（0–512）</span><input class="text-input" id="serverManagerSpawnProtection" type="number" min="0" max="512"></label>
+        </div>
+        <div class="server-manager-switches">
+          <label><input type="checkbox" id="serverManagerPvp"><span><strong>允许 PvP</strong><small>玩家之间是否能够互相造成伤害</small></span></label>
+          <label><input type="checkbox" id="serverManagerWhiteList"><span><strong>启用白名单</strong><small>只允许白名单中的玩家进入服务器</small></span></label>
+          <label><input type="checkbox" id="serverManagerEnforceWhitelist"><span><strong>强制刷新白名单</strong><small>玩家从白名单移除后立即断开</small></span></label>
+          <label><input type="checkbox" id="serverManagerOnlineMode"><span><strong>正版验证</strong><small>验证 Microsoft 账号，关闭后使用离线验证</small></span></label>
+          <label><input type="checkbox" id="serverManagerEnableCommandBlock"><span><strong>启用命令方块</strong><small>允许服务器中的命令方块执行命令</small></span></label>
+        </div>
+        <div class="server-manager-save-row">
+          <span id="serverManagerRestartHint">选择服务器后可编辑配置。</span>
+          <button class="btn primary" id="serverManagerSave" disabled><svg><use href="#i-check"/></svg>保存配置</button>
+        </div>
+      </section>
+
+      <section class="server-manager-pane hidden" id="serverManagerBackupsPane">
+        <div class="server-manager-backup-head">
+          <div><strong>世界与配置备份</strong><small>包含世界、EULA、白名单、OP 与封禁名单。</small></div>
+          <button class="btn primary" id="serverManagerBackupNow" disabled><svg><use href="#i-box"/></svg>立即备份</button>
+        </div>
+        <div class="server-manager-backup-list" id="serverManagerBackupList"><div class="backup-empty">请选择服务器</div></div>
+      </section>
+      <div class="modal-note"><svg><use href="#i-info"/></svg><span>服务器运行时可以保存配置，但重启后才会生效。备份和回滚要求先在服务器控制台执行 stop。</span></div>
     </div>
   </div>
 

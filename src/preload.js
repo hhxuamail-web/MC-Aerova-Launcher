@@ -74,7 +74,13 @@ contextBridge.exposeInMainWorld('aether', {
     createServer: (payload) => ipcRenderer.invoke('tools:create-server', payload),
     openServerFolder: (folderName) => ipcRenderer.invoke('tools:open-server-folder', folderName),
     startServer: (folderName) => ipcRenderer.invoke('tools:start-server', folderName),
-    setServerOnlineMode: (folderName, onlineMode) => ipcRenderer.invoke('tools:set-server-online-mode', folderName, onlineMode)
+    setServerOnlineMode: (folderName, onlineMode) => ipcRenderer.invoke('tools:set-server-online-mode', folderName, onlineMode),
+    serverDetails: (folderName) => ipcRenderer.invoke('tools:server-details', folderName),
+    saveServerSettings: (folderName, patch) => ipcRenderer.invoke('tools:save-server-settings', folderName, patch),
+    backupServer: (folderName) => ipcRenderer.invoke('tools:backup-server', folderName),
+    serverBackups: (folderName) => ipcRenderer.invoke('tools:server-backups', folderName),
+    restoreServerBackup: (folderName, backupPath) => ipcRenderer.invoke('tools:restore-server-backup', folderName, backupPath),
+    deleteServerBackup: (folderName, backupPath) => ipcRenderer.invoke('tools:delete-server-backup', folderName, backupPath)
   },
   worlds: {
     listPinned: () => ipcRenderer.invoke('worlds:pinned-list'),

@@ -25,6 +25,7 @@
     "test:proxy-fallback": "node scripts/test-proxy-fallback.js",
     "test:advanced-tools": "node scripts/test-advanced-tools.js",
     "test:server-builder": "node scripts/test-server-builder.js",
+    "test:server-manager": "node scripts/test-server-manager.js",
     "test:pause-resume": "node scripts/test-pause-resume-download.js",
     "test:auto-source": "node scripts/test-auto-source-download.js",
     "test:electron-sources": "electron scripts/test-electron-sources.js",
