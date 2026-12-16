@@ -3,6 +3,7 @@ const fsp = require('fs/promises');
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
+const net = require('net');
 const zlib = require('zlib');
 const { spawn, execFile } = require('child_process');
 const AdmZip = require('adm-zip');
@@ -104,6 +105,117 @@ async function pathExists(targetPath) {
   } catch {
     return false;
   }
+}
+
+function connectTcp(host, port, timeout = 700) {
+  return new Promise((resolve) => {
+    const socket = net.createConnection({ host, port });
+    let settled = false;
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      socket.destroy();
+      resolve(value);
+    };
+    socket.setTimeout(timeout, () => finish(false));
+    socket.once('connect', () => finish(true));
+    socket.once('error', () => finish(false));
+  });
+}
+
+async function isTcpPortListening(port, timeout = 700) {
+  const numericPort = Number(port);
+  if (!Number.isInteger(numericPort) || numericPort < 1 || numericPort > 65535) return false;
+  if (await connectTcp('127.0.0.1', numericPort, timeout)) return true;
+  return connectTcp('::1', numericPort, timeout);
+}
+
+function parseServerProperties(text) {
+  const properties = {};
+  for (const line of String(text || '').replace(/\r\n/g, '\n').split('\n')) {
+    if (!line || /^\s*[#!]/.test(line)) continue;
+    const separator = line.indexOf('=');
+    if (separator < 1) continue;
+    const key = line.slice(0, separator).trim();
+    if (!key) continue;
+    properties[key] = line.slice(separator + 1).trim();
+  }
+  return properties;
+}
+
+function updateServerProperties(text, updates) {
+  const original = String(text || '');
+  const eol = original.includes('\r\n') ? '\r\n' : '\n';
+  const lines = original.replace(/\r\n/g, '\n').split('\n');
+  if (lines.length && lines[lines.length - 1] === '') lines.pop();
+  for (const [key, value] of Object.entries(updates || {})) {
+    const safeKey = String(key || '').trim();
+    if (!safeKey) continue;
+    const safeValue = String(value ?? '').replace(/[\r\n]+/g, ' ').trim();
+    const escaped = safeKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const matcher = new RegExp(`^\\s*${escaped}\\s*=`);
+    const index = lines.findIndex((line) => matcher.test(line));
+    if (index >= 0) lines[index] = `${safeKey}=${safeValue}`;
+    else lines.push(`${safeKey}=${safeValue}`);
+  }
+  return lines.join(eol) + eol;
+}
+
+function propertyBoolean(properties, key, fallback) {
+  const value = String(properties?.[key] ?? '').trim().toLowerCase();
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+  return fallback;
+}
+
+function propertyInteger(value, fallback, minimum, maximum) {
+  const parsed = Number.parseInt(String(value ?? ''), 10);
+  if (!Number.isInteger(parsed)) return fallback;
+  return Math.max(minimum, Math.min(maximum, parsed));
+}
+
+function propertyEnum(value, allowed, fallback) {
+  const normalized = String(value || '').trim().toLowerCase();
+  return allowed.includes(normalized) ? normalized : fallback;
+}
+
+function safeServerWorldName(value) {
+  const worldName = String(value || '').trim();
+  if (!worldName || worldName === '.' || worldName === '..'
+    || worldName.length > 80
+    || /[. ]+$/.test(worldName)
+    || /[\\/:*?"<>|]/.test(worldName)) {
+    throw new Error('服务器世界目录名称无效');
+  }
+  return worldName;
+}
+
+async function serverIsListening(server, settings) {
+  if (await isTcpPortListening(settings.port)) return true;
+  const trackedPort = Number(server?.lastRunningPort);
+  return Number.isInteger(trackedPort)
+    && trackedPort >= 1
+    && trackedPort <= 65535
+    && trackedPort !== settings.port
+    && await isTcpPortListening(trackedPort);
+}
+
+function serverSettingsFromProperties(properties, fallback = {}) {
+  return {
+    motd: String(properties.motd ?? fallback.motd ?? fallback.name ?? '').trim().slice(0, 120),
+    port: propertyInteger(properties['server-port'], propertyInteger(fallback.port, 25565, 1, 65535), 1, 65535),
+    maxPlayers: propertyInteger(properties['max-players'], 20, 1, 1000),
+    difficulty: propertyEnum(properties.difficulty, ['peaceful', 'easy', 'normal', 'hard'], 'normal'),
+    gamemode: propertyEnum(properties.gamemode, ['survival', 'creative', 'adventure', 'spectator'], 'survival'),
+    viewDistance: propertyInteger(properties['view-distance'], 10, 3, 32),
+    simulationDistance: propertyInteger(properties['simulation-distance'], 10, 3, 32),
+    spawnProtection: propertyInteger(properties['spawn-protection'], 16, 0, 512),
+    pvp: propertyBoolean(properties, 'pvp', true),
+    whiteList: propertyBoolean(properties, 'white-list', false),
+    enforceWhitelist: propertyBoolean(properties, 'enforce-whitelist', false),
+    onlineMode: propertyBoolean(properties, 'online-mode', fallback.onlineMode !== false),
+    enableCommandBlock: propertyBoolean(properties, 'enable-command-block', true)
+  };
 }
 
 function windowedJavaExecutable(executable) {
@@ -3177,6 +3289,322 @@ class MinecraftService {
     return { folderName, target };
   }
 
+  async findMinecraftServer(folderName) {
+    const servers = await this.listMinecraftServers();
+    const server = servers.find((item) => item.folderName === folderName);
+    if (!server) throw new Error('服务器不存在');
+    return server;
+  }
+
+  minecraftServerBackupDir(folderName) {
+    const root = path.resolve(this.backupRoot, 'servers');
+    const target = path.resolve(root, String(folderName || ''));
+    if (!target.startsWith(root + path.sep)) throw new Error('服务器备份目录路径无效');
+    return target;
+  }
+
+  async getMinecraftServerDetails(folderName) {
+    const server = await this.findMinecraftServer(folderName);
+    let propertiesText = '';
+    try {
+      propertiesText = await fsp.readFile(path.join(server.path, 'server.properties'), 'utf8');
+    } catch {}
+    const properties = parseServerProperties(propertiesText);
+    const settings = serverSettingsFromProperties(properties, server);
+    const worldName = safeServerWorldName(properties['level-name'] || server.worldName || 'world');
+    const worldPath = path.resolve(server.path, worldName);
+    if (!worldPath.startsWith(path.resolve(server.path) + path.sep)) throw new Error('服务器世界目录路径无效');
+    const running = await serverIsListening(server, settings);
+    const backupData = await this.listMinecraftServerBackups(folderName);
+    return {
+      server: { ...server, port: settings.port, onlineMode: settings.onlineMode, running },
+      settings,
+      worldName,
+      worldReady: await fileExists(path.join(worldPath, 'level.dat'), 1),
+      backups: backupData.backups,
+      backupRoot: backupData.backupRoot
+    };
+  }
+
+  async saveMinecraftServerSettings(folderName, patch = {}) {
+    const server = await this.findMinecraftServer(folderName);
+    const propertiesPath = path.join(server.path, 'server.properties');
+    let propertiesText = '';
+    try {
+      propertiesText = await fsp.readFile(propertiesPath, 'utf8');
+    } catch {}
+    const current = serverSettingsFromProperties(parseServerProperties(propertiesText), server);
+    const previousRunning = await serverIsListening(server, current);
+    const input = patch || {};
+    const updates = {};
+    const has = (key) => Object.prototype.hasOwnProperty.call(input, key);
+    const readInteger = (key, minimum, maximum, label) => {
+      const value = Number(input[key]);
+      if (!Number.isInteger(value) || value < minimum || value > maximum) {
+        throw new Error(`${label}必须是 ${minimum} 到 ${maximum} 之间的整数`);
+      }
+      return value;
+    };
+    const readBoolean = (key) => input[key] === true || input[key] === 'true';
+
+    if (has('motd')) updates.motd = String(input.motd ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, 120);
+    if (has('port')) updates['server-port'] = readInteger('port', 1, 65535, '服务器端口');
+    if (has('maxPlayers')) updates['max-players'] = readInteger('maxPlayers', 1, 1000, '最大玩家数');
+    if (has('difficulty')) {
+      const value = String(input.difficulty || '').toLowerCase();
+      if (!['peaceful', 'easy', 'normal', 'hard'].includes(value)) throw new Error('游戏难度无效');
+      updates.difficulty = value;
+    }
+    if (has('gamemode')) {
+      const value = String(input.gamemode || '').toLowerCase();
+      if (!['survival', 'creative', 'adventure', 'spectator'].includes(value)) throw new Error('默认游戏模式无效');
+      updates.gamemode = value;
+    }
+    if (has('viewDistance')) updates['view-distance'] = readInteger('viewDistance', 3, 32, '视距');
+    if (has('simulationDistance')) updates['simulation-distance'] = readInteger('simulationDistance', 3, 32, '模拟距离');
+    if (has('spawnProtection')) updates['spawn-protection'] = readInteger('spawnProtection', 0, 512, '出生点保护范围');
+    if (has('pvp')) updates.pvp = String(readBoolean('pvp'));
+    if (has('whiteList')) updates['white-list'] = String(readBoolean('whiteList'));
+    if (has('enforceWhitelist')) updates['enforce-whitelist'] = String(readBoolean('enforceWhitelist'));
+    if (has('onlineMode')) updates['online-mode'] = String(readBoolean('onlineMode'));
+    if (has('enableCommandBlock')) updates['enable-command-block'] = String(readBoolean('enableCommandBlock'));
+
+    if (!Object.keys(updates).length) throw new Error('没有可保存的服务器设置');
+    const nextText = updateServerProperties(propertiesText, updates);
+    await fsp.writeFile(propertiesPath, nextText, 'utf8');
+    const nextSettings = serverSettingsFromProperties(parseServerProperties(nextText), { ...current, ...updates });
+    const metaPath = path.join(server.path, '.aether-server.json');
+    try {
+      const metadata = JSON.parse(await fsp.readFile(metaPath, 'utf8'));
+      metadata.port = nextSettings.port;
+      metadata.onlineMode = nextSettings.onlineMode;
+      const nextRunning = await isTcpPortListening(nextSettings.port);
+      const activePort = nextRunning ? nextSettings.port : previousRunning ? current.port : null;
+      if (activePort) metadata.lastRunningPort = activePort;
+      else delete metadata.lastRunningPort;
+      metadata.updatedAt = new Date().toISOString();
+      await fsp.writeFile(metaPath, JSON.stringify(metadata, null, 2), 'utf8');
+    } catch {}
+    const running = previousRunning || await isTcpPortListening(nextSettings.port);
+    return {
+      ...await this.getMinecraftServerDetails(folderName),
+      saved: true,
+      restartRequired: running
+    };
+  }
+
+  async backupMinecraftServer(folderName) {
+    const server = await this.findMinecraftServer(folderName);
+    let propertiesText = '';
+    try {
+      propertiesText = await fsp.readFile(path.join(server.path, 'server.properties'), 'utf8');
+    } catch {}
+    const properties = parseServerProperties(propertiesText);
+    const settings = serverSettingsFromProperties(properties, server);
+    if (await serverIsListening(server, settings)) {
+      throw new Error('服务器正在运行，请先在控制台执行 stop，再备份服务器');
+    }
+    const worldName = safeServerWorldName(properties['level-name'] || server.worldName || 'world');
+    const worldDir = path.resolve(server.path, worldName);
+    if (!worldDir.startsWith(path.resolve(server.path) + path.sep) || !await fileExists(path.join(worldDir, 'level.dat'), 1)) {
+      throw new Error('服务器还没有生成世界，请先启动一次服务器');
+    }
+    const backupDir = this.minecraftServerBackupDir(folderName);
+    await ensureDir(backupDir);
+    const createdAt = new Date().toISOString();
+    const timestamp = createdAt.replace(/[:.]/g, '-');
+    const destination = path.join(backupDir, safeName(server.name) + '-' + timestamp + '.aetherbackup');
+    const configFiles = [
+      'server.properties',
+      'eula.txt',
+      'whitelist.json',
+      'ops.json',
+      'banned-players.json',
+      'banned-ips.json'
+    ];
+    const includedFiles = [];
+    const zip = new AdmZip();
+    zip.addLocalFolder(worldDir, 'payload/world');
+    for (const fileName of configFiles) {
+      const source = path.join(server.path, fileName);
+      if (!await fileExists(source, 1)) continue;
+      zip.addLocalFile(source, 'payload', fileName);
+      includedFiles.push(fileName);
+    }
+    const manifest = {
+      format: 'aether-server-backup',
+      version: 1,
+      folderName,
+      serverName: server.name,
+      mcVersion: server.mcVersion,
+      worldName,
+      files: includedFiles,
+      createdAt
+    };
+    zip.addFile('.aether-server-backup.json', Buffer.from(JSON.stringify(manifest, null, 2), 'utf8'));
+    await zip.writeZipPromise(destination);
+    const stat = await fsp.stat(destination);
+    return {
+      ...manifest,
+      path: destination,
+      fileName: path.basename(destination),
+      size: stat.size
+    };
+  }
+
+  async listMinecraftServerBackups(folderName) {
+    await this.findMinecraftServer(folderName);
+    const backupDir = this.minecraftServerBackupDir(folderName);
+    let entries = [];
+    try {
+      entries = await fsp.readdir(backupDir, { withFileTypes: true });
+    } catch {
+      return { backupRoot: backupDir, backups: [] };
+    }
+    const backups = [];
+    for (const entry of entries) {
+      if (!entry.isFile() || !entry.name.toLowerCase().endsWith('.aetherbackup')) continue;
+      const fullPath = path.join(backupDir, entry.name);
+      const stat = await fsp.stat(fullPath).catch(() => null);
+      if (!stat) continue;
+      let manifest = null;
+      try {
+        const zip = new AdmZip(fullPath);
+        const manifestEntry = zip.getEntry('.aether-server-backup.json');
+        if (manifestEntry) manifest = JSON.parse(manifestEntry.getData().toString('utf8'));
+      } catch {}
+      if (!manifest || manifest.format !== 'aether-server-backup') continue;
+      backups.push({
+        path: fullPath,
+        fileName: entry.name,
+        serverName: manifest.serverName || folderName,
+        mcVersion: manifest.mcVersion || '',
+        worldName: manifest.worldName || 'world',
+        createdAt: manifest.createdAt || stat.mtime.toISOString(),
+        modifiedAt: stat.mtime.toISOString(),
+        size: stat.size
+      });
+    }
+    backups.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    return { backupRoot: backupDir, backups };
+  }
+
+  async restoreMinecraftServerBackup(folderName, backupPath) {
+    const server = await this.findMinecraftServer(folderName);
+    const propertiesPath = path.join(server.path, 'server.properties');
+    let currentPropertiesText = '';
+    try {
+      currentPropertiesText = await fsp.readFile(propertiesPath, 'utf8');
+    } catch {}
+    const currentSettings = serverSettingsFromProperties(parseServerProperties(currentPropertiesText), server);
+    if (await serverIsListening(server, currentSettings)) {
+      throw new Error('服务器正在运行，请先在控制台执行 stop，再回滚服务器备份');
+    }
+    const backupDir = path.resolve(this.minecraftServerBackupDir(folderName));
+    const sourcePath = path.resolve(String(backupPath || ''));
+    if (!sourcePath.startsWith(backupDir + path.sep) || !await fileExists(sourcePath, 1)) {
+      throw new Error('服务器备份不存在或不在允许的备份目录中');
+    }
+    const zip = new AdmZip(sourcePath);
+    const manifestEntry = zip.getEntry('.aether-server-backup.json');
+    let manifest = null;
+    try {
+      if (manifestEntry) manifest = JSON.parse(manifestEntry.getData().toString('utf8'));
+    } catch {}
+    if (!manifest || manifest.format !== 'aether-server-backup' || Number(manifest.version) !== 1) {
+      throw new Error('服务器备份清单无效');
+    }
+    const worldName = safeServerWorldName(manifest.worldName || 'world');
+    const serverRoot = path.resolve(server.path);
+    const currentWorld = path.resolve(serverRoot, worldName);
+    if (!currentWorld.startsWith(serverRoot + path.sep)) throw new Error('服务器世界目录路径无效');
+    let preRestoreBackup = null;
+    if (await fileExists(path.join(currentWorld, 'level.dat'), 1)) {
+      preRestoreBackup = await this.backupMinecraftServer(folderName);
+    }
+    const staging = path.join(backupDir, '.restore-' + process.pid + '-' + Date.now());
+    const oldWorld = path.join(backupDir, '.restore-old-' + process.pid + '-' + Date.now());
+    await fsp.rm(staging, { recursive: true, force: true }).catch(() => {});
+    await ensureDir(staging);
+    let movedOldWorld = false;
+    const restoredFiles = [];
+    try {
+      for (const entry of zip.getEntries()) {
+        if (entry.isDirectory) continue;
+        const relative = archiveSafeRelative(entry.entryName);
+        if (!relative.startsWith('payload/')) continue;
+        const inner = relative.slice('payload/'.length);
+        if (!inner) continue;
+        const target = path.resolve(staging, inner);
+        if (!target.startsWith(path.resolve(staging) + path.sep)) throw new Error('服务器备份包含不安全的文件路径');
+        await ensureDir(path.dirname(target));
+        await fsp.writeFile(target, entry.getData());
+      }
+      const stagedWorld = path.join(staging, 'world');
+      if (!await fileExists(path.join(stagedWorld, 'level.dat'), 1)) {
+        throw new Error('服务器备份中缺少世界 level.dat');
+      }
+      if (await directoryExists(currentWorld)) {
+        await fsp.rm(oldWorld, { recursive: true, force: true }).catch(() => {});
+        await fsp.rename(currentWorld, oldWorld);
+        movedOldWorld = true;
+      }
+      await fsp.rename(stagedWorld, currentWorld);
+      const configFiles = [
+        'server.properties',
+        'eula.txt',
+        'whitelist.json',
+        'ops.json',
+        'banned-players.json',
+        'banned-ips.json'
+      ];
+      for (const fileName of configFiles) {
+        const source = path.join(staging, fileName);
+        if (!await fileExists(source, 1)) continue;
+        await fsp.copyFile(source, path.join(server.path, fileName));
+        restoredFiles.push(fileName);
+      }
+      movedOldWorld = false;
+    } catch (error) {
+      if (movedOldWorld) {
+        await fsp.rm(currentWorld, { recursive: true, force: true }).catch(() => {});
+        await fsp.rename(oldWorld, currentWorld).catch(() => {});
+      }
+      throw error;
+    } finally {
+      await fsp.rm(staging, { recursive: true, force: true }).catch(() => {});
+      if (!movedOldWorld) await fsp.rm(oldWorld, { recursive: true, force: true }).catch(() => {});
+    }
+    try {
+      const restoredText = await fsp.readFile(propertiesPath, 'utf8');
+      const restoredSettings = serverSettingsFromProperties(parseServerProperties(restoredText), server);
+      const metaPath = path.join(server.path, '.aether-server.json');
+      const metadata = JSON.parse(await fsp.readFile(metaPath, 'utf8'));
+      metadata.port = restoredSettings.port;
+      metadata.onlineMode = restoredSettings.onlineMode;
+      metadata.updatedAt = new Date().toISOString();
+      await fsp.writeFile(metaPath, JSON.stringify(metadata, null, 2), 'utf8');
+    } catch {}
+    return {
+      folderName,
+      worldName,
+      restoredAt: new Date().toISOString(),
+      restoredFiles,
+      preRestoreBackup
+    };
+  }
+
+  async deleteMinecraftServerBackup(folderName, backupPath) {
+    await this.findMinecraftServer(folderName);
+    const backupDir = path.resolve(this.minecraftServerBackupDir(folderName));
+    const sourcePath = path.resolve(String(backupPath || ''));
+    if (!sourcePath.startsWith(backupDir + path.sep) || !await fileExists(sourcePath, 1)) {
+      throw new Error('服务器备份不存在或不在允许的备份目录中');
+    }
+    await fsp.rm(sourcePath, { force: true });
+    return true;
+  }
+
   async listMinecraftServers() {
     let entries = [];
     try {
@@ -3194,15 +3622,19 @@ class MinecraftService {
       if (!meta) continue;
       const jarPath = path.join(folder, 'server.jar');
       const jar = await fsp.stat(jarPath).catch(() => null);
-      let onlineMode = meta.onlineMode !== false;
+      let settings = null;
+      let worldName = 'world';
       try {
         const properties = await fsp.readFile(path.join(folder, 'server.properties'), 'utf8');
-        const match = /^\s*online-mode\s*=\s*(true|false)\s*$/im.exec(properties);
-        if (match) onlineMode = match[1].toLowerCase() === 'true';
+        const parsed = parseServerProperties(properties);
+        settings = serverSettingsFromProperties(parsed, meta);
+        worldName = safeServerWorldName(parsed['level-name'] || 'world');
       } catch {}
       servers.push({
         ...meta,
-        onlineMode,
+        port: settings?.port || meta.port || 25565,
+        onlineMode: settings?.onlineMode ?? meta.onlineMode !== false,
+        worldName,
         folderName: entry.name,
         path: folder,
         jarPath,

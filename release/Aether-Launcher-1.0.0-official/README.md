@@ -48,6 +48,7 @@ Aether Launcher is a Windows launcher for Minecraft Java Edition focused on reli
 - **Safe Mode Launch**: temporarily removes mods and restores them after game exit.
 - **World Time Machine**: backs up all worlds and restores individual snapshots with a safety backup.
 - **One-Click Server Forge**: downloads the official server, prepares Java, EULA, server properties, and launch files.
+- **Server Control Room**: edits core server settings and creates, restores, or removes world-and-configuration backups.
 - Online/offline server authentication switching.
 - Java scanning, server ping, log diagnosis, instance health analysis, and seed maps.
 

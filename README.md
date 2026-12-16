@@ -15,6 +15,7 @@ All earlier builds using 1.x or 2.x numbers were internal test builds. The offic
 - Java management, backup/restore, crash diagnosis, and instance health analysis.
 - Safe Mode Launch and World Time Machine.
 - One-Click Server Forge with online/offline authentication switching.
+- Server Control Room for editing core server settings and safely backing up or rolling back worlds.
 - Inno Setup installer with an optional user-data cleanup step and paired uninstaller.
 - 16 themes and the Aether 2.x interface.
 
