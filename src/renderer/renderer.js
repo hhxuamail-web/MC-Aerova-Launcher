@@ -3405,7 +3405,7 @@ async function loadVersionInfo(versionId, force = false) {
   }
   state.versionInfoLoading = true;
   $('#versionInspector').innerHTML = `<div class="version-inspector-loading"><span class="mod-spinner"></span><strong>正在读取 Minecraft ${escapeHtml(versionId)}</strong><p>检查版本元数据、Java 要求与文件体积...</p></div>`;
-  if ($('#modalVersionPreview')) $('#modalVersionPreview').innerHTML = `<span class="version-preview-icon"><span class="mod-spinner"></span></span><div><strong>正在读取 Minecraft ${escapeHtml(versionId)}</strong><small>从外部版本元数据源获取信息</small></div>`;
+  if ($('#modalVersionPreview')) $('#modalVersionPreview').innerHTML = `<span class="version-preview-icon"><span class="mod-spinner"></span></span><div><strong>正在读取 Minecraft ${escapeHtml(versionId)}</strong><small>正在确认 Java 与下载大小</small></div>`;
   try {
     const info = await window.aether.versionDetails(versionId);
     state.versionInfoCache.set(versionId, info);
@@ -3462,12 +3462,15 @@ function renderVersionInspector(info) {
 
 function renderModalVersionPreview(info) {
   if (!info || $('#modalVersion')?.value !== info.id) return;
+  const typeLabel = versionTypeLabels[info.type] || info.type || 'Minecraft 版本';
+  const javaLabel = info.javaMajor ? `需要 Java ${info.javaMajor}` : '自动匹配 Java';
   $('#modalVersionPreview').innerHTML = `
     <span class="version-preview-icon">${icon('cube')}</span>
-    <div><strong>Minecraft ${escapeHtml(info.id)} · ${escapeHtml(versionTypeLabels[info.type] || info.type)}</strong><small>${info.javaMajor ? `需要 Java ${info.javaMajor}` : '自动判断 Java'} · 客户端 ${formatBytes(info.clientBytes)} · 资源 ${formatBytes(info.assetBytes)}</small></div>
-    <em>${formatBytes(info.estimatedBytes)}</em>`;
+    <div><strong>Minecraft ${escapeHtml(info.id)}</strong><small>${escapeHtml(typeLabel)} · ${escapeHtml(javaLabel)} · 完整下载约 ${formatBytes(info.estimatedBytes)}</small></div>
+    <em>${icon('check')}准备就绪</em>`;
   const java = $('#modalJavaRequirement');
   if (java) java.innerHTML = `<svg><use href="#i-cpu"/></svg><span>${info.javaMajor ? `此版本要求 Java ${info.javaMajor}${info.javaComponent ? ` · ${escapeHtml(info.javaComponent)}` : ''}` : '未能从版本元数据读取 Java 要求，启动前会再次自动检测。'}</span>`;
+  updateCreateWorldPreview();
 }
 
 function fillVersionSelect() {
@@ -3483,6 +3486,25 @@ function fillVersionSelect() {
   $$('#createVersionTypeTabs [data-create-version-type]').forEach((button) => button.classList.toggle('active', button.dataset.createVersionType === type));
 }
 
+function updateCreateWorldPreview() {
+  const name = $('#setupWorldNamePreview');
+  if (!name) return;
+  const version = $('#modalVersion')?.value || '';
+  const loader = $('#modalLoader')?.value || 'vanilla';
+  const info = version ? state.versionInfoCache.get(version) : null;
+  const loaderText = loaderLabels[loader] || loader;
+  const typeText = info ? versionTypeLabels[info.type] || info.type : state.createVersionType === 'snapshot' ? '快照' : state.createVersionType === 'all' ? '全部版本' : '正式版';
+  setTextIfChanged(name, $('#modalInstanceName')?.value.trim() || '新的 Minecraft 世界');
+  setTextIfChanged($('#setupWorldMetaPreview'), `${version ? `Minecraft ${version}` : '尚未选择版本'} · ${loaderText} · ${typeText}`);
+  const hints = {
+    vanilla: '拿不准就选原版。想安装模组时，再切换到 Fabric、Forge 或 NeoForge。',
+    fabric: 'Fabric 启动轻巧，适合性能优化和大多数现代模组。',
+    forge: 'Forge 适合经典大型模组与整合玩法。',
+    neoforge: 'NeoForge 面向较新的 Minecraft 模组生态。'
+  };
+  setTextIfChanged($('#modalLoaderHelp'), hints[loader] || hints.vanilla);
+}
+
 function syncCreateInstanceName(previousVersion, nextVersion) {
   const input = $('#modalInstanceName');
   if (!input || !nextVersion) return;
@@ -3492,6 +3514,7 @@ function syncCreateInstanceName(previousVersion, nextVersion) {
     input.value = `Minecraft ${nextVersion}`;
   }
   state.createModalVersion = nextVersion;
+  updateCreateWorldPreview();
 }
 
 function switchCreateVersionType(type) {
@@ -3535,6 +3558,7 @@ function updateCreateModControls({ clearIncompatible = false } = {}) {
     showToast('已清除模组选择', '原版实例不能加载模组');
   }
   renderCreateModSelection();
+  updateCreateWorldPreview();
 }
 
 function renderCreateModLibrary() {
@@ -3709,6 +3733,7 @@ function setDownloadWizardStep(step) {
   $('#downloadWizardBack').disabled = state.downloadWizardStep === 1;
   $('#downloadWizardNext').classList.toggle('hidden', state.downloadWizardStep === 3);
   $('#modalCreate').classList.toggle('hidden', state.downloadWizardStep !== 3);
+  setTextIfChanged($('#downloadWizardStepLabel'), `第 ${state.downloadWizardStep} 步，共 3 步`);
   if (state.downloadWizardStep === 3) renderDownloadWizardReview();
 }
 
@@ -5124,6 +5149,7 @@ function bindEvents() {
     if (!button) return;
     switchCreateVersionType(button.dataset.createVersionType);
   });
+  $('#modalInstanceName').addEventListener('input', updateCreateWorldPreview);
   $('#modalVersion').addEventListener('change', () => {
     const previousVersion = state.createModalVersion || '';
     const nextVersion = $('#modalVersion').value;

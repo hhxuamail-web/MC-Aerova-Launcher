@@ -614,70 +614,83 @@
   <div class="modal-backdrop setup-backdrop" id="createModal">
     <div class="setup-studio">
       <aside class="setup-sidebar">
-        <div class="setup-brand"><span class="brand-cube"></span><div><small>AETHER LAUNCHER</small><strong>INSTANCE SETUP</strong></div></div>
+        <div class="setup-brand"><span class="brand-cube"></span><div><strong>Aether Launcher</strong><small>为每一次冒险做好准备</small></div></div>
         <div class="setup-intro">
-          <span class="eyebrow">NEW WORKSPACE</span>
-          <h2>创建新的<br>Minecraft 世界</h2>
-          <p>从版本、加载器到运行环境，按步骤完成配置。任务会进入独立下载列表，随时可以继续其他操作。</p>
+          <span class="setup-intro-kicker">开始准备</span>
+          <h2>下一段冒险<br>从这里开始</h2>
+          <p>选一个想玩的版本和玩法，剩下的交给 Aether。准备期间也可以继续使用启动器。</p>
+        </div>
+        <div class="setup-world-card">
+          <span class="setup-world-art" aria-hidden="true"><img src="./assets/instance-landscape.png" alt=""></span>
+          <div><small>新实例预览</small><strong id="setupWorldNamePreview">新的 Minecraft 世界</strong><span id="setupWorldMetaPreview">原版 · 正式版</span></div>
         </div>
         <div class="download-wizard-steps">
-          <span class="active" data-wizard-indicator="1"><i>01</i><b>版本与加载器</b><small>选择游戏版本和模组环境</small></span>
-          <span data-wizard-indicator="2"><i>02</i><b>运行环境</b><small>配置 Java、内存和下载源</small></span>
-          <span data-wizard-indicator="3"><i>03</i><b>确认任务</b><small>检查内容并加入下载队列</small></span>
+          <span class="active" data-wizard-indicator="1"><i><svg><use href="#i-cube"/></svg></i><b>选择游戏</b><small>挑一个版本和模组玩法</small></span>
+          <span data-wizard-indicator="2"><i><svg><use href="#i-settings"/></svg></i><b>调整设置</b><small>内存、Java 与下载方式</small></span>
+          <span data-wizard-indicator="3"><i><svg><use href="#i-play"/></svg></i><b>确认出发</b><small>检查后开始准备游戏</small></span>
         </div>
-        <div class="setup-sidebar-note"><svg><use href="#i-shield"/></svg><span>不会修改已有实例、存档或模组。所有游戏文件均在创建时从外部来源下载。</span></div>
+        <div class="setup-sidebar-note"><svg><use href="#i-shield"/></svg><span>放心创建：已有实例、存档和模组都会保留。游戏文件会在创建时从外部镜像下载。</span></div>
       </aside>
       <section class="setup-workspace">
         <header class="setup-topbar">
-          <div><span class="eyebrow">VERSION INSTALLER</span><strong class="download-wizard-title">创建 Minecraft 实例</strong></div>
+          <div><strong class="download-wizard-title">创建 Minecraft 实例</strong><p>先选好版本与玩法，其他设置大多可以直接沿用。</p></div>
           <button class="modal-close" data-close-modal><svg><use href="#i-close"/></svg></button>
         </header>
         <div class="setup-scroll">
-          <p class="modal-subtitle">选择目标版本与运行环境。提交后可以继续添加其他版本，进度会进入独立下载列表。</p>
-          <div class="download-wizard-panels">
-            <section class="download-wizard-panel active" data-wizard-panel="1">
-              <label class="field-label">目标实例名称</label>
-              <input class="text-input" id="modalInstanceName" maxlength="48" placeholder="例如 Minecraft 1.21.4">
-              <div class="two-fields">
-                <div>
-                  <div class="create-version-label"><label class="field-label">Minecraft 版本</label><div class="create-version-toggle" id="createVersionTypeTabs"><button class="active" data-create-version-type="release" type="button">正式版</button><button data-create-version-type="snapshot" type="button">快照</button><button data-create-version-type="old_beta" type="button">Beta</button><button data-create-version-type="old_alpha" type="button">Alpha</button><button data-create-version-type="all" type="button">全部</button></div></div>
-                  <select class="select" id="modalVersion"></select>
+          <div class="setup-form-surface">
+            <div class="download-wizard-panels">
+              <section class="download-wizard-panel active" data-wizard-panel="1">
+                <div class="setup-field-block">
+                  <div class="setup-field-head"><label class="field-label" for="modalInstanceName">实例名称</label><small>之后也能修改</small></div>
+                  <input class="text-input" id="modalInstanceName" maxlength="48" placeholder="例如：我的生存世界">
                 </div>
-                <div><label class="field-label">加载器</label><select class="select" id="modalLoader"><option value="vanilla">原版</option><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option></select></div>
-              </div>
-              <div class="wizard-version-preview" id="modalVersionPreview">
-                <span class="version-preview-icon"><svg><use href="#i-cube"/></svg></span>
-                <div><strong>正在读取版本信息</strong><small>Java 要求、文件构成与发布时间</small></div>
-              </div>
-              <div class="wizard-step-note"><svg><use href="#i-info"/></svg><span>目录包含正式版、快照、远古 Beta 与 Alpha。加载器是否可用会在下一步实时检查。</span></div>
-            </section>
-            <section class="download-wizard-panel" data-wizard-panel="2">
-              <label class="field-label">加载器版本 <span class="field-hint" id="modalLoaderVersionHint">自动推荐</span></label>
-              <select class="select" id="modalLoaderVersion"><option value="">自动选择推荐版本</option></select>
-              <div class="two-fields">
-                <div><label class="field-label">内存</label><select class="select" id="modalMemory"><option value="2048">2 GB</option><option value="4096" selected>4 GB</option><option value="6144">6 GB</option><option value="8192">8 GB</option><option value="12288">12 GB</option><option value="16384">16 GB</option></select></div>
-                <div><label class="field-label">下载源</label><select class="select" id="modalSource"><option value="auto">智能测速选源</option><option value="bmclapi">BMCLAPI 国内镜像</option><option value="official">Mojang 官方</option><option value="custom">自定义镜像</option></select></div>
-              </div>
-              <label class="field-label">Java 运行时</label>
-              <select class="select" id="modalJava"><option value="">自动匹配（推荐）</option></select>
-              <div class="wizard-java-requirement" id="modalJavaRequirement"><svg><use href="#i-cpu"/></svg><span>正在确认目标版本所需的 Java。</span></div>
-              <div class="wizard-step-note"><svg><use href="#i-info"/></svg><span>游戏文件不会内置在安装包中。下载始终从所选外部源获取；镜像异常时会自动切换并续传。</span></div>
-            </section>
-            <section class="download-wizard-panel" data-wizard-panel="3">
-              <div class="create-mod-picker">
-                <div class="create-mod-head">
-                  <span class="setting-icon violet"><svg><use href="#i-cube"/></svg></span>
-                  <div><strong>随实例安装模组（可选）</strong><small id="createModHint">连接到 Modrinth 模组库，创建后自动安装所选模组及前置依赖。</small></div>
-                  <button class="btn ghost small" id="openCreateModLibrary" type="button"><svg><use href="#i-search"/></svg>从模组库添加</button>
+                <div class="setup-field-block">
+                  <div class="setup-field-head">
+                    <label class="field-label">选择游戏版本</label>
+                    <div class="create-version-toggle" id="createVersionTypeTabs"><button class="active" data-create-version-type="release" type="button">正式版</button><button data-create-version-type="snapshot" type="button">快照</button><button data-create-version-type="old_beta" type="button">Beta</button><button data-create-version-type="old_alpha" type="button">Alpha</button><button data-create-version-type="all" type="button">全部</button></div>
+                  </div>
+                  <div class="two-fields setup-version-grid">
+                    <div><label class="setup-sub-label" for="modalVersion">版本</label><select class="select" id="modalVersion"></select></div>
+                    <div><label class="setup-sub-label" for="modalLoader">模组玩法</label><select class="select" id="modalLoader"><option value="vanilla">原版 · 最省心</option><option value="fabric">Fabric · 轻量模组</option><option value="forge">Forge · 经典模组</option><option value="neoforge">NeoForge · 新一代模组</option></select></div>
+                  </div>
+                  <p class="setup-field-help" id="modalLoaderHelp">拿不准就选原版。想安装模组时，再切换到 Fabric、Forge 或 NeoForge。</p>
                 </div>
-                <div class="create-mod-selection" id="createModSelection"><span>尚未选择模组</span><button class="text-action hidden" id="clearCreateMods" type="button">清空</button></div>
-              </div>
-              <div class="wizard-review" id="wizardReview"></div>
-              <div class="modal-note"><svg><use href="#i-info"/></svg><span>新实例会从外部镜像重新下载完整游戏文件；全部完成并提交后才会出现在实例库。</span></div>
-            </section>
+                <div class="wizard-version-preview" id="modalVersionPreview">
+                  <span class="version-preview-icon"><svg><use href="#i-cube"/></svg></span>
+                  <div><strong>正在读取版本信息</strong><small>正在确认 Java 与下载大小</small></div>
+                </div>
+                <div class="wizard-step-note"><svg><use href="#i-info"/></svg><span>大多数玩家选择“正式版 + 原版”就能直接开始；喜欢模组再挑选对应加载器。</span></div>
+              </section>
+              <section class="download-wizard-panel" data-wizard-panel="2">
+                <div class="setup-field-block">
+                  <label class="field-label">加载器版本 <span class="field-hint" id="modalLoaderVersionHint">自动推荐</span></label>
+                  <select class="select" id="modalLoaderVersion"><option value="">自动选择推荐版本</option></select>
+                </div>
+                <div class="two-fields">
+                  <div><label class="field-label">内存</label><select class="select" id="modalMemory"><option value="2048">2 GB</option><option value="4096" selected>4 GB</option><option value="6144">6 GB</option><option value="8192">8 GB</option><option value="12288">12 GB</option><option value="16384">16 GB</option></select></div>
+                  <div><label class="field-label">下载源</label><select class="select" id="modalSource"><option value="auto">智能测速选源</option><option value="bmclapi">BMCLAPI 国内镜像</option><option value="official">Mojang 官方</option><option value="custom">自定义镜像</option></select></div>
+                </div>
+                <label class="field-label">Java 运行时</label>
+                <select class="select" id="modalJava"><option value="">自动匹配（推荐）</option></select>
+                <div class="wizard-java-requirement" id="modalJavaRequirement"><svg><use href="#i-cpu"/></svg><span>正在确认目标版本所需的 Java。</span></div>
+                <div class="wizard-step-note"><svg><use href="#i-info"/></svg><span>游戏文件不会内置在安装包中，会从外部镜像下载；网络波动时会自动切换并续传。</span></div>
+              </section>
+              <section class="download-wizard-panel" data-wizard-panel="3">
+                <div class="create-mod-picker">
+                  <div class="create-mod-head">
+                    <span class="setting-icon violet"><svg><use href="#i-cube"/></svg></span>
+                    <div><strong>顺手安装一些模组（可选）</strong><small id="createModHint">可以从 Modrinth 模组库挑选，创建时自动安装所选模组和前置依赖。</small></div>
+                    <button class="btn ghost small" id="openCreateModLibrary" type="button"><svg><use href="#i-search"/></svg>从模组库添加</button>
+                  </div>
+                  <div class="create-mod-selection" id="createModSelection"><span>尚未选择模组</span><button class="text-action hidden" id="clearCreateMods" type="button">清空</button></div>
+                </div>
+                <div class="wizard-review" id="wizardReview"></div>
+                <div class="modal-note"><svg><use href="#i-info"/></svg><span>准备好后点击“加入下载列表”，全部完成并提交后新实例才会出现在实例库。</span></div>
+              </section>
+            </div>
           </div>
         </div>
-        <footer class="download-wizard-nav"><button class="btn ghost" id="downloadWizardBack" type="button" disabled><svg><use href="#i-arrow"/></svg>上一步</button><button class="btn primary" id="downloadWizardNext" type="button">下一步<svg><use href="#i-arrow"/></svg></button><button class="btn primary hidden" id="modalCreate"><svg><use href="#i-download"/></svg>加入下载列表</button></footer>
+        <footer class="download-wizard-nav"><button class="btn ghost" id="downloadWizardBack" type="button" disabled><svg><use href="#i-arrow"/></svg>上一步</button><span class="wizard-step-progress" id="downloadWizardStepLabel">第 1 步，共 3 步</span><button class="btn primary" id="downloadWizardNext" type="button">下一步<svg><use href="#i-arrow"/></svg></button><button class="btn primary hidden" id="modalCreate"><svg><use href="#i-download"/></svg>加入下载列表</button></footer>
       </section>
     </div>
   </div>

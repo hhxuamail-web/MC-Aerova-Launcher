@@ -367,6 +367,8 @@ function createWindow() {
                         ? "(async()=>{await refreshInstances(); navigate('discover'); switchDiscoverTab('versions'); openCreate({versionId:'26.3',loader:'fabric'}); await new Promise(r=>setTimeout(r,2800));})();"
                         : screenshotPage === 'create-dialog'
                           ? "(async()=>{await refreshInstances(); openCreate(); $('#modalLoader').value='fabric'; document.querySelector('[data-create-version-type=\"snapshot\"]')?.click(); state.createModProjects=[{id:'AANobbMI',title:'Sodium',author:'jellysquid3'},{id:'YL57xq9U',title:'Iris Shaders',author:'coderbot'}]; updateCreateModControls(); renderCreateModSelection(); await new Promise(r=>setTimeout(r,1600));})();"
+                          : screenshotPage === 'create-runtime'
+                            ? "(async()=>{await refreshInstances(); openCreate({loader:'fabric'}); await new Promise(r=>setTimeout(r,900)); setDownloadWizardStep(2); await new Promise(r=>setTimeout(r,700));})();"
                           : screenshotPage === 'create-review'
                             ? "(async()=>{await refreshInstances(); openCreate(); $('#modalLoader').value='fabric'; state.createModProjects=[{id:'AANobbMI',title:'Sodium',author:'jellysquid3'},{id:'YL57xq9U',title:'Iris Shaders',author:'coderbot'}]; updateCreateModControls(); renderCreateModSelection(); setDownloadWizardStep(3); await new Promise(r=>setTimeout(r,900));})();"
                           : screenshotPage === 'create-mod-library'
