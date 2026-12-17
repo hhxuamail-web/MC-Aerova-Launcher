@@ -8,11 +8,11 @@ Aether Launcher uses GitHub Releases directly as its update source. No separate 
 
 ## Client behavior
 
-- Runs a background check six seconds after startup.
+- Runs a background check about three seconds after startup.
 - Caches results for eight hours; manual checks bypass the TTL.
 - Supports GitHub `ETag` and `304 Not Modified`.
 - The persistent update entry lives in **Settings → Launcher Updates**.
-- The title-bar version pill receives an update dot, and a new release can produce one in-app notice.
+- When a new release is found and has not been dismissed, the update sheet opens automatically once; the title-bar version pill also receives an update dot.
 - **Later** suppresses only the current release; a newer version can prompt again.
 - **Download and Install** first refreshes release metadata and probes both the GitHub API and installer redirect node. It prefers the binary asset endpoint on `api.github.com`, with the browser download URL as a fallback.
 - Files are downloaded to `%LOCALAPPDATA%\aether-launcher-updater` with progress, speed, cancellation, resume, and verified-file reuse.
