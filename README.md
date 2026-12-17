@@ -8,9 +8,9 @@ Version **2.0.0** introduces a comprehensive interface overhaul across every pri
 
 ## Main features
 
-- **Command Center UI** with stronger hierarchy, readable typography, larger controls, consistent spacing, and theme-aware surfaces.
+- **Graphite Studio UI** with a fixed left navigation rail, hard-edged components, stronger hierarchy, readable typography, and theme-aware surfaces.
 - **Global command palette** opened with `Ctrl + K`, with searchable navigation, tools, content centers, settings, and installed instances.
-- **Quick launch deck** on the home page, plus a collapsible sidebar for more workspace width.
+- **Quick launch dashboard** on the home page and a redesigned two-column instance setup studio.
 - Exact-size and SHA-1 verified downloads with mirror fallback and resumable transfers.
 - Vanilla, Fabric, Forge, and NeoForge instance management.
 - Mod Center, modpack market, resource packs, shaders, and data packs.

@@ -56,8 +56,9 @@ Aether Launcher is a Windows launcher for Minecraft Java Edition focused on reli
 
 - 16 themes with theme-aware cards and controls.
 - Microsoft YaHei for UI text and Times New Roman for decorative English labels.
-- Unified Command Center visual system across Home, Instance Library, Download Center, Multiplayer, Toolbox, and Settings.
-- Global command palette with `Ctrl + K`, collapsible sidebar with `Ctrl + B`, and a quick launch deck on the home page.
+- Unified Graphite Studio visual system across Home, Instance Library, Download Center, Multiplayer, Toolbox, and Settings.
+- Fixed left navigation rail, global command palette with `Ctrl + K`, and a quick launch dashboard on the home page.
+- A dedicated two-column setup studio for creating instances and right-side workspace panels for dialogs.
 - Larger, higher-contrast controls and clearer card hierarchy for practical daily use.
 - Redesigned instance library, download center, content centers, dialogs, backup flows, and task list.
 - Fully collapsible task window while background work continues in Download List.

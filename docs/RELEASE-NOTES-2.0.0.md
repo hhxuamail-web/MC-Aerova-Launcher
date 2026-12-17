@@ -4,11 +4,12 @@ Version 2.0.0 is the Command Center UI release. It keeps the verified download e
 
 ## Interface overhaul
 
-- Rebuilt the visual system around stronger contrast, larger body and control text, clearer section labels, consistent panel surfaces, and calmer hover and focus states.
+- Rebuilt the visual system from scratch as Graphite Studio: flat graphite surfaces, crisp borders, restrained accent usage, stronger contrast, and larger controls.
 - Redesigned the title bar, sidebar, page headers, primary buttons, inputs, selects, tabs, cards, lists, status chips, task dock, and modals.
-- Added a collapsible navigation sidebar with remembered state and `Ctrl + B` shortcut.
+- Kept the left navigation sidebar layout while replacing its markup and styling with a new flat navigation rail.
 - Added a global command palette with `Ctrl + K` and `/`, searchable across pages, tools, content centers, settings, actions, and installed instances.
-- Added a home-page quick launch deck with the recent instance, total play time, Java readiness, instance count, and one-click launch action.
+- Added a dashboard-style home page with a quick launch card, environment metrics, recent instances, shortcuts, calendar, and pinned worlds.
+- Rebuilt the instance creation flow as a two-column setup studio and converted common dialogs into right-side workspace sheets.
 - Reworked every main page: Home, Instance Library, Download Center, Multiplayer, Toolbox, and Settings.
 - Restyled high-traffic dialogs including instance creation, health repair, Server Control Room, mod center details, backup flows, and task management.
 - Kept all 16 theme accents and made the new surfaces respond to each theme.

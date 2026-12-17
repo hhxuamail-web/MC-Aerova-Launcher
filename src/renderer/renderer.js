@@ -5,7 +5,6 @@ const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => 
 
 const state = {
   settings: null,
-  sidebarCollapsed: false,
   commandPalette: { items: [], index: 0 },
   versions: [],
   latest: null,
@@ -459,20 +458,6 @@ function navigate(page) {
   }
 }
 
-function applySidebarState(collapsed = state.sidebarCollapsed) {
-  state.sidebarCollapsed = Boolean(collapsed);
-  $('.app-shell')?.classList.toggle('sidebar-collapsed', state.sidebarCollapsed);
-  $('#sidebarToggle')?.setAttribute('aria-expanded', String(!state.sidebarCollapsed));
-  $('#sidebarToggle')?.classList.toggle('active', state.sidebarCollapsed);
-  try {
-    localStorage.setItem('aether-sidebar-collapsed', state.sidebarCollapsed ? '1' : '0');
-  } catch {}
-}
-
-function toggleSidebar() {
-  applySidebarState(!state.sidebarCollapsed);
-}
-
 function commandPaletteCommands() {
   const commands = [
     { id: 'page-home', section: '页面', title: '首页', subtitle: '概览、最近实例和快捷入口', icon: 'home', keywords: 'home 首页 dashboard', run: () => navigate('home') },
@@ -494,8 +479,7 @@ function commandPaletteCommands() {
     { id: 'tab-modpacks', section: '内容', title: '整合包市场', subtitle: '搜索并安装 Modrinth 整合包', icon: 'cube', keywords: 'modpack 整合包 market', run: () => { navigate('discover'); switchDiscoverTab('modpacks'); } },
     { id: 'tab-mods', section: '内容', title: '模组中心', subtitle: '搜索兼容模组并解析前置', icon: 'box', keywords: 'mod 模组 library', run: () => { navigate('discover'); switchDiscoverTab('mods'); } },
     { id: 'tab-resourcepacks', section: '内容', title: '资源包中心', subtitle: '查找和安装资源包', icon: 'grid', keywords: 'resourcepack 资源包', run: () => { navigate('discover'); switchDiscoverTab('resourcepacks'); } },
-    { id: 'tab-shaders', section: '内容', title: '光影中心', subtitle: '查找和安装光影包', icon: 'bolt', keywords: 'shader 光影', run: () => { navigate('discover'); switchDiscoverTab('shaders'); } },
-    { id: 'action-sidebar', section: '界面', title: state.sidebarCollapsed ? '展开侧栏' : '收起侧栏', subtitle: '切换导航栏宽度以获得更多内容空间', icon: 'menu', keywords: 'sidebar collapse 侧栏 收起 展开', run: () => toggleSidebar() }
+    { id: 'tab-shaders', section: '内容', title: '光影中心', subtitle: '查找和安装光影包', icon: 'bolt', keywords: 'shader 光影', run: () => { navigate('discover'); switchDiscoverTab('shaders'); } }
   ];
   for (const instance of state.instances.slice(0, 10)) {
     commands.push({
@@ -4873,12 +4857,6 @@ function bindEvents() {
     if (action === 'maximize') window.aether.window.toggleMaximize();
     if (action === 'close') window.aether.window.close();
   }));
-  try {
-    applySidebarState(localStorage.getItem('aether-sidebar-collapsed') === '1');
-  } catch {
-    applySidebarState(false);
-  }
-  $('#sidebarToggle').addEventListener('click', toggleSidebar);
   $('#commandPaletteTrigger').addEventListener('click', () => openCommandPalette());
   $('#commandPaletteInput').addEventListener('input', (event) => {
     state.commandPalette.index = 0;
@@ -6551,11 +6529,6 @@ function bindAppEvents() {
       event.preventDefault();
       if ($('#commandPaletteModal').classList.contains('open')) closeModal('commandPaletteModal');
       else openCommandPalette();
-      return;
-    }
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') {
-      event.preventDefault();
-      toggleSidebar();
       return;
     }
     const typing = /^(?:INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');

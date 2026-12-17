@@ -14,7 +14,10 @@ async function main() {
   if (pkg.version !== '2.0.0') throw new Error('UI 发布版本必须为 2.0.0');
   const htmlChecks = [
     ['class="ui-v2"', '缺少 2.0 界面作用域'],
-    ['id="sidebarToggle"', '缺少侧栏收起按钮'],
+    ['class="app-body"', '缺少应用主体布局'],
+    ['class="sidebar"', '缺少左侧导航布局'],
+    ['class="sidebar-nav"', '缺少侧栏主导航'],
+    ['class="dashboard-grid"', '缺少首页仪表盘布局'],
     ['id="commandPaletteTrigger"', '缺少命令面板入口'],
     ['id="commandPaletteModal"', '缺少全局命令面板'],
     ['id="heroDeckLaunch"', '缺少首页快捷启动台'],
@@ -25,21 +28,20 @@ async function main() {
   }
   const rendererChecks = [
     ['function commandPaletteCommands()', '缺少命令注册表'],
-    ['function applySidebarState(', '缺少侧栏状态持久化'],
     ['function updateHeroDeck(', '缺少首页启动台更新逻辑'],
     ["event.key.toLowerCase() === 'k'", '缺少 Ctrl+K 快捷键'],
-    ["event.key.toLowerCase() === 'b'", '缺少 Ctrl+B 快捷键'],
     ['repairHealthReport', '缺少实例修复入口']
   ];
   for (const [needle, message] of rendererChecks) {
     if (!renderer.includes(needle)) throw new Error(message);
   }
   const cssChecks = [
-    ['Aether Launcher 2.0 — Command Center UI', '缺少 2.0 视觉系统'],
-    ['body.ui-v2 .command-palette', '缺少命令面板样式'],
-    ['body.ui-v2 .hero-command-deck', '缺少首页启动台样式'],
-    ['body.ui-v2 .app-shell.sidebar-collapsed', '缺少侧栏收起样式'],
-    ['@media(prefers-reduced-motion:reduce)', '缺少减少动态效果适配']
+    ['Aether Launcher 2.0 — Graphite Studio UI', '缺少 2.0 全量视觉系统'],
+    ['.sidebar {', '缺少侧栏布局样式'],
+    ['.sidebar-nav', '缺少侧栏导航样式'],
+    ['.dashboard-grid', '缺少仪表盘布局样式'],
+    ['.command-palette', '缺少命令面板样式'],
+    ['prefers-reduced-motion', '缺少减少动态效果适配']
   ];
   for (const [needle, message] of cssChecks) {
     if (!css.includes(needle)) throw new Error(message);

@@ -43,13 +43,7 @@
 
   <div class="app-shell">
     <header class="titlebar">
-      <button class="titlebar-action" id="sidebarToggle" type="button" title="收起或展开侧栏" aria-label="收起或展开侧栏"><svg><use href="#i-menu"/></svg></button>
       <div class="titlebar-brand"><span class="brand-cube"></span><span>AETHER</span><small>LAUNCHER</small><b class="brand-generation" id="versionPill">v2.0.0</b></div>
-      <button class="command-trigger" id="commandPaletteTrigger" type="button">
-        <svg><use href="#i-search"/></svg>
-        <span><strong>搜索或运行命令</strong><small>跳转页面、打开工具与常用操作</small></span>
-        <kbd>Ctrl K</kbd>
-      </button>
       <div class="titlebar-drag"></div>
       <div class="window-controls">
         <button class="window-btn" data-window="minimize" aria-label="最小化"><span></span></button>
@@ -60,9 +54,13 @@
 
     <div class="app-body">
       <aside class="sidebar">
-        <div class="sidebar-glow"></div>
-        <div class="sidebar-caption"><span>WORKSPACE</span><small>工作区</small></div>
-        <nav class="nav-list">
+        <button class="sidebar-command" id="commandPaletteTrigger" type="button">
+          <svg><use href="#i-search"/></svg>
+          <span>搜索与命令</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <div class="sidebar-section-label"><span>WORKSPACE</span><small>工作区</small></div>
+        <nav class="sidebar-nav" aria-label="主导航">
           <button class="nav-item active" data-page="home"><svg><use href="#i-home"/></svg><span>首页</span><i></i></button>
           <button class="nav-item" data-page="instances"><svg><use href="#i-grid"/></svg><span>实例库</span><em id="instanceCount">0</em><i></i></button>
           <button class="nav-item" data-page="multiplayer"><svg><use href="#i-users"/></svg><span>多人游戏</span><i></i></button>
@@ -80,62 +78,60 @@
       </aside>
 
       <main class="content">
-        <section class="page active" id="page-home">
-          <div class="hero clean hero-v2">
-            <div class="hero-grain"></div>
-            <div class="hero-copy">
-              <div class="v2-badge"><b>v2.0.0</b><span>COMMAND CENTER</span></div>
-              <span class="eyebrow accent"><span></span> YOUR NEXT ADVENTURE</span>
-              <h1>你的世界，<br><em>从这里加载。</em></h1>
-              <p>原生支持 Fabric、Forge 与 NeoForge，连接 Modrinth 内容库。<br>下载调度、实例管理与 Java 运行时全部焕新。</p>
-              <div class="hero-actions">
-                <button class="btn primary" id="heroPlay"><svg><use href="#i-play"/></svg><span>快速开始</span></button>
-                <button class="btn ghost" data-open-create><svg><use href="#i-plus"/></svg><span>新建实例</span></button>
-              </div>
-              <div class="hero-meta">
-                <span><i class="pulse"></i><b id="latestRelease">正在获取版本...</b> 最新正式版</span>
-                <span>Java <b id="javaStatus">检测中</b></span>
-<span class="hero-v2-label">AETHER 2.0.0</span>
-              </div>
+        <section class="page active dashboard-view" id="page-home">
+          <header class="view-head dashboard-head">
+            <div>
+              <span class="eyebrow">COMMAND CENTER</span>
+              <h1>控制台</h1>
+              <p>启动游戏、管理实例并查看运行环境，常用操作集中在一个工作台。</p>
             </div>
-            <aside class="hero-command-deck">
-              <div class="hero-deck-head"><span>READY TO PLAY</span><strong><i></i><b id="heroDeckState">运行环境检查中</b></strong></div>
+            <div class="view-actions">
+              <button class="btn primary" id="heroPlay"><svg><use href="#i-play"/></svg><span>快速开始</span></button>
+              <button class="btn ghost" data-open-create><svg><use href="#i-plus"/></svg><span>新建实例</span></button>
+            </div>
+          </header>
+
+          <div class="dashboard-grid">
+            <article class="dashboard-launch-card">
+              <div class="dashboard-card-head">
+                <div><span class="eyebrow">QUICK LAUNCH</span><h2>立即进入游戏</h2></div>
+                <span class="live-chip"><i></i><b id="heroDeckState">运行环境检查中</b></span>
+              </div>
               <div class="hero-deck-feature" id="heroDeckFeatured">
                 <span class="hero-deck-icon"><svg><use href="#i-cube"/></svg></span>
                 <div><small>最近实例</small><strong>正在读取实例</strong><span>准备你的下一局游戏</span></div>
               </div>
-              <div class="hero-deck-stats">
-                <div><small>可用实例</small><strong id="heroInstanceCount">0</strong></div>
-                <div><small>累计游玩</small><strong id="heroPlaytime">0 分钟</strong></div>
-                <div><small>Java</small><strong id="heroJavaState">检测中</strong></div>
-              </div>
               <button class="btn primary wide" id="heroDeckLaunch" type="button" disabled><svg><use href="#i-play"/></svg><span>选择实例后启动</span></button>
-              <div class="hero-deck-foot"><span><svg><use href="#i-command"/></svg>按 <kbd>Ctrl K</kbd> 随时打开命令面板</span></div>
-            </aside>
-          </div>
+              <div class="hero-deck-foot"><span><svg><use href="#i-command"/></svg>按 <kbd>Ctrl K</kbd> 打开命令面板</span></div>
+            </article>
 
-          <div class="home-grid">
-            <section class="panel recent-panel">
-              <div class="section-head"><div><span class="eyebrow">LIBRARY</span><h2>最近实例</h2></div><button class="link-btn" data-page-jump="instances">查看全部 <svg><use href="#i-arrow"/></svg></button></div>
+            <div class="dashboard-metrics">
+              <article class="metric-card"><span>可用实例</span><strong id="heroInstanceCount">0</strong><small>随时可以启动</small></article>
+              <article class="metric-card"><span>累计游玩</span><strong id="heroPlaytime">0 分钟</strong><small>来自本地记录</small></article>
+              <article class="metric-card"><span>Java 环境</span><strong id="heroJavaState">检测中</strong><small>启动前自动匹配</small></article>
+              <article class="metric-card compact-detail"><span>最新正式版</span><strong id="latestRelease">正在获取...</strong><small>Java <b id="javaStatus">检测中</b></small></article>
+            </div>
+
+            <section class="panel dashboard-panel recent-panel">
+              <div class="section-head"><div><span class="eyebrow">INSTANCES</span><h2>最近实例</h2></div><button class="link-btn" data-page-jump="instances">全部实例 <svg><use href="#i-arrow"/></svg></button></div>
               <div class="recent-list" id="recentInstances">
                 <div class="empty-inline"><span class="empty-cube"></span><div><strong>还没有实例</strong><p>创建一个原版、Fabric、Forge 或 NeoForge 实例开始游戏</p></div><button class="btn small" data-open-create>创建</button></div>
               </div>
             </section>
-            <section class="panel quick-panel">
-              <div class="section-head"><div><span class="eyebrow">QUICK ACCESS</span><h2>快捷入口</h2></div></div>
+
+            <section class="panel dashboard-panel quick-panel">
+              <div class="section-head"><div><span class="eyebrow">SHORTCUTS</span><h2>快捷入口</h2></div></div>
               <div class="quick-actions">
-                <button data-page-jump="discover" data-tab-jump="versions"><span class="quick-icon lime"><svg><use href="#i-download"/></svg></span><div><strong>下载游戏</strong><small>官方版本 / 镜像加速</small></div><svg class="quick-arrow"><use href="#i-arrow"/></svg></button>
-                <button data-page-jump="discover" data-tab-jump="modpacks"><span class="quick-icon violet"><svg><use href="#i-cube"/></svg></span><div><strong>探索整合包</strong><small>来自 Modrinth 社区</small></div><svg class="quick-arrow"><use href="#i-arrow"/></svg></button>
-                <button data-page-jump="discover" data-tab-jump="mods"><span class="quick-icon amber"><svg><use href="#i-cube"/></svg></span><div><strong>模组中心</strong><small>搜索、依赖检查与安装</small></div><svg class="quick-arrow"><use href="#i-arrow"/></svg></button>
-                <button id="openGameFolder"><span class="quick-icon amber"><svg><use href="#i-folder"/></svg></span><div><strong>游戏目录</strong><small id="gameRootShort">打开本地文件夹</small></div><svg class="quick-arrow"><use href="#i-arrow"/></svg></button>
+                <button data-page-jump="discover" data-tab-jump="versions"><span class="quick-icon lime"><svg><use href="#i-download"/></svg></span><div><strong>下载游戏</strong><small>官方版本与镜像加速</small></div><svg class="quick-arrow"><use href="#i-arrow"/></svg></button>
+                <button data-page-jump="discover" data-tab-jump="modpacks"><span class="quick-icon violet"><svg><use href="#i-cube"/></svg></span><div><strong>整合包市场</strong><small>安装完整整合包</small></div><svg class="quick-arrow"><use href="#i-arrow"/></svg></button>
+                <button data-page-jump="discover" data-tab-jump="mods"><span class="quick-icon amber"><svg><use href="#i-box"/></svg></span><div><strong>模组中心</strong><small>兼容筛选与依赖解析</small></div><svg class="quick-arrow"><use href="#i-arrow"/></svg></button>
+                <button id="openGameFolder"><span class="quick-icon blue"><svg><use href="#i-folder"/></svg></span><div><strong>游戏目录</strong><small id="gameRootShort">打开本地文件夹</small></div><svg class="quick-arrow"><use href="#i-arrow"/></svg></button>
               </div>
             </section>
-          </div>
 
-          <div class="home-insights-grid">
-            <section class="panel play-calendar-panel">
+            <section class="panel dashboard-panel play-calendar-panel">
               <div class="calendar-head">
-                <div class="calendar-title"><span class="calendar-icon"><svg><use href="#i-calendar"/></svg></span><h2>日历</h2></div>
+                <div class="calendar-title"><span class="calendar-icon"><svg><use href="#i-calendar"/></svg></span><div><span class="eyebrow">ACTIVITY</span><h2>游玩日历</h2></div></div>
                 <div class="calendar-nav">
                   <button id="calendarPrev" title="上个月" aria-label="上个月"><svg><use href="#i-arrow"/></svg></button>
                   <strong id="calendarMonthLabel">2026年11月</strong>
@@ -149,21 +145,22 @@
                 <p id="calendarDaySummary">这一天没有游玩记录。</p>
               </div>
             </section>
-            <section class="panel pinned-worlds-panel">
+
+            <section class="panel dashboard-panel pinned-worlds-panel">
               <div class="section-head pinned-world-head">
-                <div><span class="eyebrow">PINNED WORLDS</span><h2>固定的世界</h2></div>
+                <div><span class="eyebrow">PINNED WORLDS</span><h2>收藏世界</h2></div>
                 <span class="pinned-world-count" id="pinnedWorldCount">0</span>
               </div>
               <div class="pinned-world-list" id="pinnedWorldList">
                 <div class="pinned-world-empty"><span><svg><use href="#i-gamepad"/></svg></span><p>将世界标记为收藏后，就会固定在这里。</p></div>
               </div>
             </section>
-          </div>
 
-          <section class="release-strip panel">
-            <div class="section-head"><div><span class="eyebrow">VERSION FEED</span><h2>热门正式版</h2></div><button class="icon-btn" id="refreshVersions" title="刷新版本"><svg><use href="#i-refresh"/></svg></button></div>
-            <div class="version-strip" id="homeVersions"></div>
-          </section>
+            <section class="panel dashboard-panel release-strip">
+              <div class="section-head"><div><span class="eyebrow">VERSION FEED</span><h2>热门正式版</h2></div><button class="icon-btn" id="refreshVersions" title="刷新版本"><svg><use href="#i-refresh"/></svg></button></div>
+              <div class="version-strip" id="homeVersions"></div>
+            </section>
+          </div>
         </section>
 
         <section class="page instance-library-v3" id="page-instances">
@@ -620,56 +617,74 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="createModal">
-    <div class="modal">
-      <button class="modal-close" data-close-modal><svg><use href="#i-close"/></svg></button>
-      <span class="eyebrow">VERSION INSTALLER</span>
-      <h2 class="download-wizard-title">创建 Minecraft 实例</h2>
-      <p class="modal-subtitle">选择目标版本与运行环境。提交后可以继续添加其他版本，进度会进入独立下载列表。</p>
-      <div class="download-wizard-steps"><span class="active" data-wizard-indicator="1"><i>1</i>版本与加载器</span><span data-wizard-indicator="2"><i>2</i>运行环境</span><span data-wizard-indicator="3"><i>3</i>确认任务</span></div>
-      <div class="download-wizard-panels">
-        <section class="download-wizard-panel active" data-wizard-panel="1">
-          <label class="field-label">目标实例名称</label>
-          <input class="text-input" id="modalInstanceName" maxlength="48" placeholder="例如 Minecraft 1.21.4">
-          <div class="two-fields">
-            <div>
-              <div class="create-version-label"><label class="field-label">Minecraft 版本</label><div class="create-version-toggle" id="createVersionTypeTabs"><button class="active" data-create-version-type="release" type="button">正式版</button><button data-create-version-type="snapshot" type="button">快照</button><button data-create-version-type="old_beta" type="button">Beta</button><button data-create-version-type="old_alpha" type="button">Alpha</button><button data-create-version-type="all" type="button">全部</button></div></div>
-              <select class="select" id="modalVersion"></select>
-            </div>
-            <div><label class="field-label">加载器</label><select class="select" id="modalLoader"><option value="vanilla">原版</option><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option></select></div>
+  <div class="modal-backdrop setup-backdrop" id="createModal">
+    <div class="setup-studio">
+      <aside class="setup-sidebar">
+        <div class="setup-brand"><span class="brand-cube"></span><div><small>AETHER LAUNCHER</small><strong>INSTANCE SETUP</strong></div></div>
+        <div class="setup-intro">
+          <span class="eyebrow">NEW WORKSPACE</span>
+          <h2>创建新的<br>Minecraft 世界</h2>
+          <p>从版本、加载器到运行环境，按步骤完成配置。任务会进入独立下载列表，随时可以继续其他操作。</p>
+        </div>
+        <div class="download-wizard-steps">
+          <span class="active" data-wizard-indicator="1"><i>01</i><b>版本与加载器</b><small>选择游戏版本和模组环境</small></span>
+          <span data-wizard-indicator="2"><i>02</i><b>运行环境</b><small>配置 Java、内存和下载源</small></span>
+          <span data-wizard-indicator="3"><i>03</i><b>确认任务</b><small>检查内容并加入下载队列</small></span>
+        </div>
+        <div class="setup-sidebar-note"><svg><use href="#i-shield"/></svg><span>不会修改已有实例、存档或模组。所有游戏文件均在创建时从外部来源下载。</span></div>
+      </aside>
+      <section class="setup-workspace">
+        <header class="setup-topbar">
+          <div><span class="eyebrow">VERSION INSTALLER</span><strong class="download-wizard-title">创建 Minecraft 实例</strong></div>
+          <button class="modal-close" data-close-modal><svg><use href="#i-close"/></svg></button>
+        </header>
+        <div class="setup-scroll">
+          <p class="modal-subtitle">选择目标版本与运行环境。提交后可以继续添加其他版本，进度会进入独立下载列表。</p>
+          <div class="download-wizard-panels">
+            <section class="download-wizard-panel active" data-wizard-panel="1">
+              <label class="field-label">目标实例名称</label>
+              <input class="text-input" id="modalInstanceName" maxlength="48" placeholder="例如 Minecraft 1.21.4">
+              <div class="two-fields">
+                <div>
+                  <div class="create-version-label"><label class="field-label">Minecraft 版本</label><div class="create-version-toggle" id="createVersionTypeTabs"><button class="active" data-create-version-type="release" type="button">正式版</button><button data-create-version-type="snapshot" type="button">快照</button><button data-create-version-type="old_beta" type="button">Beta</button><button data-create-version-type="old_alpha" type="button">Alpha</button><button data-create-version-type="all" type="button">全部</button></div></div>
+                  <select class="select" id="modalVersion"></select>
+                </div>
+                <div><label class="field-label">加载器</label><select class="select" id="modalLoader"><option value="vanilla">原版</option><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option></select></div>
+              </div>
+              <div class="wizard-version-preview" id="modalVersionPreview">
+                <span class="version-preview-icon"><svg><use href="#i-cube"/></svg></span>
+                <div><strong>正在读取版本信息</strong><small>Java 要求、文件构成与发布时间</small></div>
+              </div>
+              <div class="wizard-step-note"><svg><use href="#i-info"/></svg><span>目录包含正式版、快照、远古 Beta 与 Alpha。加载器是否可用会在下一步实时检查。</span></div>
+            </section>
+            <section class="download-wizard-panel" data-wizard-panel="2">
+              <label class="field-label">加载器版本 <span class="field-hint" id="modalLoaderVersionHint">自动推荐</span></label>
+              <select class="select" id="modalLoaderVersion"><option value="">自动选择推荐版本</option></select>
+              <div class="two-fields">
+                <div><label class="field-label">内存</label><select class="select" id="modalMemory"><option value="2048">2 GB</option><option value="4096" selected>4 GB</option><option value="6144">6 GB</option><option value="8192">8 GB</option><option value="12288">12 GB</option><option value="16384">16 GB</option></select></div>
+                <div><label class="field-label">下载源</label><select class="select" id="modalSource"><option value="auto">智能测速选源</option><option value="bmclapi">BMCLAPI 国内镜像</option><option value="official">Mojang 官方</option><option value="custom">自定义镜像</option></select></div>
+              </div>
+              <label class="field-label">Java 运行时</label>
+              <select class="select" id="modalJava"><option value="">自动匹配（推荐）</option></select>
+              <div class="wizard-java-requirement" id="modalJavaRequirement"><svg><use href="#i-cpu"/></svg><span>正在确认目标版本所需的 Java。</span></div>
+              <div class="wizard-step-note"><svg><use href="#i-info"/></svg><span>游戏文件不会内置在安装包中。下载始终从所选外部源获取；镜像异常时会自动切换并续传。</span></div>
+            </section>
+            <section class="download-wizard-panel" data-wizard-panel="3">
+              <div class="create-mod-picker">
+                <div class="create-mod-head">
+                  <span class="setting-icon violet"><svg><use href="#i-cube"/></svg></span>
+                  <div><strong>随实例安装模组（可选）</strong><small id="createModHint">连接到 Modrinth 模组库，创建后自动安装所选模组及前置依赖。</small></div>
+                  <button class="btn ghost small" id="openCreateModLibrary" type="button"><svg><use href="#i-search"/></svg>从模组库添加</button>
+                </div>
+                <div class="create-mod-selection" id="createModSelection"><span>尚未选择模组</span><button class="text-action hidden" id="clearCreateMods" type="button">清空</button></div>
+              </div>
+              <div class="wizard-review" id="wizardReview"></div>
+              <div class="modal-note"><svg><use href="#i-info"/></svg><span>新实例会从外部镜像重新下载完整游戏文件；全部完成并提交后才会出现在实例库。</span></div>
+            </section>
           </div>
-          <div class="wizard-version-preview" id="modalVersionPreview">
-            <span class="version-preview-icon"><svg><use href="#i-cube"/></svg></span>
-            <div><strong>正在读取版本信息</strong><small>Java 要求、文件构成与发布时间</small></div>
-          </div>
-          <div class="wizard-step-note"><svg><use href="#i-info"/></svg><span>目录包含正式版、快照、远古 Beta 与 Alpha。加载器是否可用会在下一步实时检查。</span></div>
-        </section>
-        <section class="download-wizard-panel" data-wizard-panel="2">
-          <label class="field-label">加载器版本 <span class="field-hint" id="modalLoaderVersionHint">自动推荐</span></label>
-          <select class="select" id="modalLoaderVersion"><option value="">自动选择推荐版本</option></select>
-          <div class="two-fields">
-            <div><label class="field-label">内存</label><select class="select" id="modalMemory"><option value="2048">2 GB</option><option value="4096" selected>4 GB</option><option value="6144">6 GB</option><option value="8192">8 GB</option><option value="12288">12 GB</option><option value="16384">16 GB</option></select></div>
-            <div><label class="field-label">下载源</label><select class="select" id="modalSource"><option value="auto">智能测速选源</option><option value="bmclapi">BMCLAPI 国内镜像</option><option value="official">Mojang 官方</option><option value="custom">自定义镜像</option></select></div>
-          </div>
-          <label class="field-label">Java 运行时</label>
-          <select class="select" id="modalJava"><option value="">自动匹配（推荐）</option></select>
-          <div class="wizard-java-requirement" id="modalJavaRequirement"><svg><use href="#i-cpu"/></svg><span>正在确认目标版本所需的 Java。</span></div>
-          <div class="wizard-step-note"><svg><use href="#i-info"/></svg><span>游戏文件不会内置在安装包中。下载始终从所选外部源获取；镜像异常时会自动切换并续传。</span></div>
-        </section>
-        <section class="download-wizard-panel" data-wizard-panel="3">
-          <div class="create-mod-picker">
-            <div class="create-mod-head">
-              <span class="setting-icon violet"><svg><use href="#i-cube"/></svg></span>
-              <div><strong>随实例安装模组（可选）</strong><small id="createModHint">连接到 Modrinth 模组库，创建后自动安装所选模组及前置依赖。</small></div>
-              <button class="btn ghost small" id="openCreateModLibrary" type="button"><svg><use href="#i-search"/></svg>从模组库添加</button>
-            </div>
-            <div class="create-mod-selection" id="createModSelection"><span>尚未选择模组</span><button class="text-action hidden" id="clearCreateMods" type="button">清空</button></div>
-          </div>
-          <div class="wizard-review" id="wizardReview"></div>
-          <div class="modal-note"><svg><use href="#i-info"/></svg><span>新实例会从外部镜像重新下载完整游戏文件；全部完成并提交后才会出现在实例库。</span></div>
-        </section>
-      </div>
-      <div class="download-wizard-nav"><button class="btn ghost" id="downloadWizardBack" type="button" disabled><svg><use href="#i-arrow"/></svg>上一步</button><button class="btn primary" id="downloadWizardNext" type="button">下一步<svg><use href="#i-arrow"/></svg></button><button class="btn primary hidden" id="modalCreate"><svg><use href="#i-download"/></svg>加入下载列表</button></div>
+        </div>
+        <footer class="download-wizard-nav"><button class="btn ghost" id="downloadWizardBack" type="button" disabled><svg><use href="#i-arrow"/></svg>上一步</button><button class="btn primary" id="downloadWizardNext" type="button">下一步<svg><use href="#i-arrow"/></svg></button><button class="btn primary hidden" id="modalCreate"><svg><use href="#i-download"/></svg>加入下载列表</button></footer>
+      </section>
     </div>
   </div>
 
