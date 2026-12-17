@@ -758,28 +758,72 @@
   <div class="modal-backdrop" id="accountModal">
     <div class="modal account-modal">
       <button class="modal-close" data-close-modal><svg><use href="#i-close"/></svg></button>
-      <div id="accountOfflineView">
-        <span class="eyebrow">MICROSOFT ACCOUNT</span>
-        <div class="account-hero"><div class="account-avatar offline">S</div><div><h2>登录微软账号</h2><p>使用正版档案进入服务器，并同步你的 Minecraft 玩家名和 UUID。</p></div></div>
-        <div class="account-features"><span>正版验证</span><span>服务器登录</span><span>加密保存</span></div>
-        <button class="btn primary wide" id="microsoftLogin"><svg><use href="#i-bolt"/></svg>使用 Microsoft 登录</button>
-        <p class="fine-print"><svg><use href="#i-info"/></svg>登录将在系统浏览器中完成，启动器不会接触你的微软密码。</p>
+      <header class="account-panel-head">
+        <div><span class="eyebrow">MICROSOFT ACCOUNT</span><h2>账户中心</h2></div>
+        <span>正版档案与登录状态</span>
+      </header>
+      <div id="accountOfflineView" class="account-panel-grid">
+        <section class="account-identity-card">
+          <div class="account-avatar offline">S</div>
+          <span class="account-kicker">OFFLINE PROFILE</span>
+          <h3>登录微软账号</h3>
+          <p>使用正版档案进入服务器，并同步你的 Minecraft 玩家名和 UUID。</p>
+          <div class="account-benefit-list">
+            <div><svg><use href="#i-shield"/></svg><span><strong>正版验证</strong><small>进入需要正版验证的服务器</small></span></div>
+            <div><svg><use href="#i-users"/></svg><span><strong>服务器登录</strong><small>同步玩家名称与账户 UUID</small></span></div>
+            <div><svg><use href="#i-check"/></svg><span><strong>加密保存</strong><small>凭据由 Windows 安全存储保护</small></span></div>
+          </div>
+        </section>
+        <section class="account-action-card">
+          <span class="eyebrow">MICROSOFT SIGN-IN</span>
+          <h3>连接你的正版档案</h3>
+          <p>通过系统浏览器完成 Microsoft 设备代码授权，无需在启动器中输入密码。</p>
+          <button class="btn primary wide" id="microsoftLogin"><svg><use href="#i-bolt"/></svg>使用 Microsoft 登录</button>
+          <div class="account-security-note"><svg><use href="#i-info"/></svg><div><strong>浏览器安全登录</strong><p>登录将在系统浏览器中完成，启动器不会接触你的微软密码。</p></div></div>
+        </section>
       </div>
-      <div id="accountOnlineView" class="hidden">
-        <span class="eyebrow">MICROSOFT ACCOUNT</span>
-        <div class="account-hero"><div class="account-avatar online" id="accountAvatar">M</div><div><h2 id="accountName">Microsoft</h2><p id="accountUuid">—</p></div></div>
-        <div class="account-features"><span class="online-tag">正版已登录</span><span id="accountType">Minecraft Services</span></div>
-        <div class="detail-info-row"><span>账户状态</span><code>Microsoft / Xbox Live / Minecraft Services</code></div>
-        <div class="detail-actions"><button class="btn primary" id="accountLogout"><svg><use href="#i-close"/></svg>退出账号</button><button class="btn ghost" id="accountRefresh"><svg><use href="#i-refresh"/></svg>刷新状态</button></div>
+      <div id="accountOnlineView" class="account-panel-grid hidden">
+        <section class="account-identity-card connected">
+          <div class="account-avatar online" id="accountAvatar">M</div>
+          <span class="account-kicker"><i></i>ONLINE PROFILE</span>
+          <h3 id="accountName">Microsoft</h3>
+          <p id="accountUuid">—</p>
+          <div class="account-connected-tag"><span class="online-tag">正版已登录</span><span id="accountType">Minecraft Services</span></div>
+        </section>
+        <section class="account-action-card">
+          <span class="eyebrow">ACCOUNT STATUS</span>
+          <h3>正版账户已连接</h3>
+          <div class="account-status-list">
+            <div><span>身份验证</span><strong>Microsoft</strong></div>
+            <div><span>玩家服务</span><strong>Xbox Live</strong></div>
+            <div><span>游戏授权</span><strong>Minecraft Services</strong></div>
+          </div>
+          <div class="account-action-row">
+            <button class="btn ghost" id="accountRefresh"><svg><use href="#i-refresh"/></svg>刷新状态</button>
+            <button class="btn primary" id="accountLogout"><svg><use href="#i-close"/></svg>退出账号</button>
+          </div>
+        </section>
       </div>
-      <div id="microsoftLoginView" class="hidden">
-        <span class="eyebrow">DEVICE CODE LOGIN</span>
-        <h2>在浏览器中登录</h2>
-        <p class="modal-subtitle">打开微软登录页面，输入下面的代码完成授权。请在完成前保持此窗口打开。</p>
-        <button class="device-code" id="deviceCode" title="点击复制">ABCD-EFGH</button>
-        <div class="login-steps"><span>1. 打开登录页面</span><span>2. 输入代码</span><span>3. 授权 Minecraft</span></div>
-        <button class="btn primary wide" id="openMicrosoftLogin"><svg><use href="#i-arrow"/></svg>打开微软登录页面</button>
-        <button class="text-action center" id="cancelMicrosoftLogin"><svg><use href="#i-close"/></svg>取消登录</button>
+      <div id="microsoftLoginView" class="account-device-layout hidden">
+        <div class="account-device-heading">
+          <div><span class="eyebrow">DEVICE CODE LOGIN</span><h3>在浏览器中完成授权</h3><p>打开微软登录页面并输入下方代码。请在授权完成前保持此面板打开。</p></div>
+        </div>
+        <div class="account-device-grid">
+          <section class="account-code-card">
+            <span>ONE-TIME CODE</span>
+            <button class="device-code" id="deviceCode" title="点击复制">ABCD-EFGH</button>
+            <small>点击代码即可复制</small>
+          </section>
+          <ol class="account-login-steps">
+            <li><i>1</i><span><strong>打开登录页面</strong><small>进入 Microsoft 官方授权页</small></span></li>
+            <li><i>2</i><span><strong>输入设备代码</strong><small>填写左侧显示的一次性代码</small></span></li>
+            <li><i>3</i><span><strong>授权 Minecraft</strong><small>确认后返回启动器</small></span></li>
+          </ol>
+        </div>
+        <div class="account-action-row">
+          <button class="text-action" id="cancelMicrosoftLogin"><svg><use href="#i-close"/></svg>取消登录</button>
+          <button class="btn primary" id="openMicrosoftLogin"><svg><use href="#i-arrow"/></svg>打开微软登录页面</button>
+        </div>
         <p class="login-status" id="microsoftLoginStatus">等待微软授权...</p>
       </div>
     </div>
