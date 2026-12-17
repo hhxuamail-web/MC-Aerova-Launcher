@@ -1,133 +1,188 @@
 # Aether Launcher 2.0.0
 
-Aether Launcher 是一款面向 Windows 的 Minecraft 启动器，重点提供可靠下载、现代化实例管理、Fabric/Forge/NeoForge 支持、Modrinth 内容浏览和灵活 Java 控制。
+**Command Center 界面正式版**
 
-**2.0.0** 是 Aether 2.x 的首个大版本，带来全新界面、16 套主题、NeoForge 支持和模组/整合包分页。
+Aether Launcher 是一款面向 Windows 的 Minecraft Java 版启动器，重点解决下载不稳定、实例维护复杂、内容来源分散和服务器开服步骤繁琐的问题。2.0.0 完整保留 1.0.0 的功能，并以更清晰的 Command Center 界面全面重做所有主页面、弹窗、表单、卡片和任务区域。
 
-## 2.0.0 新增内容
+> 版本说明：1.0.0 是首个正式公开版；2.0.0 是在该版本基础上完成的全面界面与交互升级。
 
-- 对标题栏、侧边栏、首页主视觉、卡片、设置、弹窗和分页全面应用 Aether 2.0 视觉系统。
-- 新增 16 套可持久化主题：极光绿、深海蓝、星云紫、樱花粉、薄荷青、落日橙、绯红、月白、松林绿、冰川蓝、熔岩橙、柠檬黄、云雾白、葡萄紫、珊瑚红、钢铁蓝。
-- 未选中的主题卡片也会显示自身主题色，而不是统一灰色。
-- 新增 NeoForge 加载器版本发现与实例创建。
-- 新增 NeoForge 安装器依赖预取，不再依赖安装器内部 Java 进程直连 Maven。
-- 新增 NeoForge 安装十分钟超时保护与明确错误日志。
-- 新增 Modrinth NeoForge 模组搜索与安装。
-- 新增 Modrinth `.mrpack` 整合包的 NeoForge 依赖识别。
-- 模组库与整合包市场新增完整分页：总数、页码、上一页/下一页、当前页高亮、翻页后滚动到列表顶部。
-- 保留高清等比整合包封面、完整详情画廊和缩略图轮播。
-- 保留 Java 选择、内存、JVM 参数、微软登录、实例克隆、镜像回退、断点续传和 SHA1 校验。
+## 产品特点
 
-## 主要功能
+### 可靠下载，而不是只看进度条
 
-- 下载 Minecraft 正式版和快照。
-- 创建原版、Fabric、Forge、NeoForge 实例。
-- 创建实例时手动选择 Fabric、Forge 或 NeoForge 加载器版本。
-- 搜索并安装与实例版本、加载器兼容的 Modrinth 模组，自动安装必需前置。
-- 浏览并安装带原版、Fabric、Forge 或 NeoForge 依赖的 Modrinth 整合包。
-- 高清预览模组与整合包画廊。
-- 每次启动前选择 Java、内存和 JVM 参数。
-- 自动检测 Java 8、11、17、21、25，或下载 Mojang 对应运行时。
-- 支持微软设备代码登录和离线玩家档案。
-- 克隆实例时无需重复下载公共版本文件。
-- 支持 Mojang 官方、BMCLAPI 智能镜像和自定义镜像。
+- 客户端、运行库、Native、资源索引、资源和日志配置使用统一文件清单。
+- 文件必须通过精确大小和 SHA-1 校验才会被认定为完成。
+- 实例提交前执行完整清单审计，避免“任务完成但游戏损坏”。
+- 支持并发文件下载、断点续传、暂停、继续和取消。
+- BMCLAPI、Mojang 官方源和 Maven 回退链自动切换。
+- BMCLAPI 运行库同时尝试 `/maven/` 和 `/libraries/`。
+- 同一版本的新实例会复用已校验的客户端、运行库、资源和 Java。
+- 系统代理失效时自动绕过到直连，修复 `ERR_PROXY_CONNECTION_FAILED` 导致的版本目录空白。
 
-## 下载源
+### 完整实例管理
 
-- **BMCLAPI 智能镜像**：国内网络优先，元数据与客户端文件优先使用 BMCLAPI，Maven 与资源文件使用优化线路。
-- **Mojang 官方**：使用 Mojang 官方元数据与文件地址。
-- **自定义镜像**：填写兼容 BMCLAPI 目录结构的镜像基础地址。
+- 支持原版、Fabric、Forge 和 NeoForge。
+- 支持多个实例同时下载，并在实例列表中统一管理。
+- 实例可设置 Java、内存、JVM 参数、语言和启动服务器地址。
+- 支持实例导出、导入、克隆、备份与恢复。
+- 支持崩溃日志诊断、实例体检、重复模组检测、缺失前置分析与自动修复，以及异常模组的可恢复隔离。
+- 自动匹配游戏所需 Java，必要时从 Mojang 下载运行时。
 
-下载过程支持多源重试、低速检测、HTTP Range 断点续传和 SHA1 校验。NeoForge 安装器依赖会在运行官方安装器前由启动器使用同一套下载管线预取。
+### 正式安装与卸载程序
 
-## NeoForge 实现
+- 使用 Inno Setup 6.7.3 生成正式 Windows 安装器和标准卸载程序。
+- 安装向导采用统一深色品牌侧图、现代动态向导和简体中文/英文双语界面。
+- 支持选择安装目录、桌面快捷方式、开始菜单入口和安装后启动程序。
+- 安装时自动识别并替换旧的 NSIS 测试版，不会额外保留旧启动器程序。
+- 从 Windows“应用和功能”打开的标准卸载程序负责移除程序、快捷方式和注册信息。
+- 卸载时可选择是否同时删除实例、存档、模组、账户、配置和下载缓存；默认保留用户数据。
+- 不额外安装第二个卸载工具；卸载、清理和注册信息删除全部由配套卸载程序完成。
 
-NeoForge 不是占位配置，而是完整安装流程：
+### 内容中心
 
-1. 解析 Minecraft 版本对应的 NeoForge 版本。
-2. 下载官方 NeoForge 安装器。
-3. 读取安装器内的 `version.json` 与 `install_profile.json`。
-4. 把所需 Maven 依赖预下载到游戏 `libraries` 目录。
-5. 在超时监控下运行官方 NeoForge 安装器。
-6. 校验生成的 NeoForge 版本档案。
-7. 创建可启动、可安装 NeoForge 模组的实例。
+- PCL 式模组中心，可按目标实例、游戏版本、加载器、分类和排序筛选。
+- 支持指定模组版本安装和安装前依赖计划。
+- 整合包市场支持具体版本、加载器和目标环境选择。
+- 资源包、光影和数据包拥有独立详情页、版本选择和安装流程。
+- 内容下载继续使用验证、回退和任务进度机制。
 
-已验证 Minecraft 26.3 + NeoForge 26.3.0.99 + Java 25 的安装与进入游戏流程。
+### 高级工具箱
 
-## 模组库与整合包
+- **安全模式启动**：临时移出全部模组，游戏退出后自动恢复，用于快速定位模组冲突。
+- **存档时光机**：一键备份实例全部世界，并从历史快照单独回滚；回滚前自动创建保险快照。
+- **一键开服**：按 Minecraft 版本下载官方服务端，自动准备 Java、EULA、服务器配置和启动脚本。
+- **服务器管家**：编辑核心 server.properties 设置，并创建、回滚或删除世界与配置备份。
+- **正版/离线验证切换**：离线档案使用离线验证，正版联机使用正版验证，可对已创建服务器直接切换。
+- Java 环境扫描、服务器状态、日志诊断、实例体检和种子地图查询。
 
-1. 打开 **下载中心 -> 模组库**。
-2. 选择 Fabric、Forge 或 NeoForge 实例。
-3. 搜索与当前版本和加载器兼容的内容。
-4. 使用分页控件浏览更多结果。
-5. 选择 **预览** 查看详情和画廊，或选择 **安装** 加入实例。
-6. Modrinth 声明的必需前置依赖会自动解析并安装。
+### 界面与体验
 
-整合包市场支持原版、Fabric、Forge 与 NeoForge 整合包。Quilt 整合包暂不支持。
+- 16 套主题，所有主要卡片和状态跟随主题色。
+- 统一使用微软雅黑，英文装饰文字使用 Times New Roman。
+- 首页、实例库、下载中心、多人游戏、工具箱与设置统一采用 Command Center 视觉系统。
+- 全局命令面板支持 `Ctrl + K`，侧栏支持 `Ctrl + B` 收起，首页提供快捷启动台。
+- 更大字号、更高对比度的控件，以及更清晰的卡片与页面层级。
+- 实例库、下载中心、内容中心、弹窗、备份流程和任务列表全部重新设计。
+- 下载浮窗支持整个窗口收起，任务继续在下载列表运行。
+- 顶部直接显示实际版本，例如 `v2.0.0`。
 
-## Java 与加载器
+## 安装
 
-- Java 可在全局设置、实例设置或每次启动时选择。
-- 可通过文件选择器指定任意本地 Java。
-- 每次启动可覆盖内存与 JVM 参数。
-- 游戏配置需要 Java 24/25 时，会自动加入 `--sun-misc-unsafe-memory-access=allow`。
+系统要求：
 
-| 加载器 | 状态 |
-| --- | --- |
-| 原版 | 支持 |
-| Fabric | 支持 |
-| Forge | 通过官方 Forge 安装器支持 |
-| NeoForge | 通过官方 NeoForge 安装器与依赖预取支持 |
-| Quilt | 暂不支持 |
+- Windows 10 或 Windows 11 x64
+- 可用网络连接
+- 建议至少 4 GB 内存；大型整合包建议 8 GB 或更多
 
-## 实例与游戏目录
+安装步骤：
 
-默认路径：
+1. 运行 `Aether-Launcher-2.0.0-setup.exe`。
+2. 选择安装目录。
+3. 可选择是否清理旧测试版用户数据；默认不勾选。
+4. 完成安装并启动 Aether Launcher。
 
-- 启动器数据：`%APPDATA%\Aether Launcher`
-- 游戏文件：`%APPDATA%\Aether Launcher\game`
-- 实例目录：`%APPDATA%\Aether Launcher\game\instances`
-- 公共运行库：`%APPDATA%\Aether Launcher\game\libraries`
-- 微软账户令牌：`%APPDATA%\Aether Launcher\account.enc`
-
-可在设置中修改游戏目录。实例与下载资源会保存在配置的游戏根目录中。
+安装包不包含 Minecraft 客户端、运行库、资源、Java 或 Modrinth 内容，所有游戏文件均在安装实例时从外部来源下载。
 
 ## 快速开始
 
-1. 运行 `Aether-Launcher-2.0.0-portable.exe`。
-2. 可选：使用 Microsoft 登录。
-3. 打开 **下载中心**，选择 Minecraft 版本、加载器、加载器版本、Java 与内存。
-4. 点击 **下载并创建**。
-5. 打开 **实例库**，点击 **启动游戏**。
+1. 可选：使用 Microsoft 登录；不登录时使用离线档案。
+2. 打开“下载中心”，选择 Minecraft 版本和加载器。
+3. 选择 Java、内存，然后加入下载列表。
+4. 下载完成后从“实例库”启动游戏。
+5. 排查模组问题时使用“安全模式启动”。
+6. 需要联机服务器时使用“工具箱 → 一键开服”。
 
-便携版 EXE 未进行代码签名。若你信任此构建，Windows SmartScreen 可能需要点击 **更多信息 -> 仍要运行**。
+## 一键开服
 
-## 验证情况
+1. 选择 Minecraft 版本、服务器名称、内存和端口。
+2. 根据账号选择正版或离线验证。
+3. 勾选接受 Minecraft EULA。
+4. 创建完成后打开服务器目录或点击“开服”。
+5. 第一启动成功后，在白名单和权限管理中加入自己的游戏名。
 
-以下 v2.0.0 流程已在 Windows 上实际验证：
+控制台常用命令：
 
-- 预取全部 30 个依赖后，NeoForge 26.3.0.99 官方安装器成功完成。
-- NeoForge 26.3 实例成功创建，并使用 Java 25 进入游戏。
-- Minecraft 26.3 + NeoForge 的 Modrinth 模组搜索返回 5,000+ 个兼容结果。
-- Sodium 成功安装到 NeoForge 26.3 实例，并确认生成对应 JAR。
-- 整合包市场在线分页显示 19,000+ 个结果，并可切换到第 2 页。
-- 模组库在线分页显示 13,000+ 个模组，并可切换到第 2 页。
-- 16 套主题均正确渲染，未选中主题卡片保留自身主题色。
-- 主进程、预加载脚本和渲染器均通过语法检查。
+```text
+whitelist add 玩家名
+whitelist reload
+op 玩家名
+save-all
+stop
+```
 
-## 从源码构建
+正确关闭服务器必须使用 `stop`，不要直接关闭控制台窗口。
+
+## 数据与安全
+
+默认数据目录：
+
+```text
+%APPDATA%\Aether Launcher
+```
+
+主要位置：
+
+- 配置与账户：`%APPDATA%\Aether Launcher`
+- 游戏根目录：`%APPDATA%\Aether Launcher\game`
+- 实例：`%APPDATA%\Aether Launcher\game\instances`
+- 共享运行库：`%APPDATA%\Aether Launcher\game\libraries`
+- 服务器：`%APPDATA%\Aether Launcher\game\servers`
+- 备份：`%APPDATA%\Aether Launcher\game\backups`
+
+如果更改游戏目录，实例、资源、服务器与备份会保存到新目录。卸载工具会自动读取自定义游戏目录并列为单独项目。
+
+## 更新与卸载
+
+- 新版安装器可以选择清理旧版本用户数据。
+- 用户数据清理默认关闭，执行前需要二次确认。
+- 配套卸载程序能够删除程序、实例、存档、模组、缓存、账户、配置、快捷方式和卸载注册信息。
+
+## 发布文件
+
+正式版发布目录：
+
+```text
+release/Aether-Launcher-2.0.0
+```
+
+包含：
+
+- `Aether-Launcher-2.0.0-setup.exe`
+- `README.md`
+- `README.zh-CN.md`
+- `RELEASE-NOTES-2.0.0.md`
+- `RELEASE-NOTES-2.0.0.zh-CN.md`
+- `SHA256.txt`
+
+## 验证
+
+正式版发布前执行：
 
 ```powershell
-npm install
 npm run check
+npm run test:catalog
+npm run test:stable-download
+npm run test:proxy-fallback
+npm run test:advanced-tools
 npm run dist
 ```
 
-构建过程会编译 Windows DPAPI 辅助程序，并输出：
+已验证下载校验、代理直连回退、安全模式恢复、世界快照回滚、服务器创建、927 项当前版本目录读取和安装包版本信息。
 
-```text
-dist/Aether-Launcher-2.0.0-portable.exe
-```
+## 已知限制
+
+- 当前正式版目标平台为 Windows x64。
+- 安装包未进行商业代码签名，Windows SmartScreen 可能要求选择“更多信息 → 仍要运行”。
+- Minecraft、BMCLAPI、Fabric、Forge、NeoForge、Modrinth 和 Terracotta 的可用性取决于第三方服务。
+- 正式开服建议开启正版验证或白名单，不要在无保护状态下公开服务器端口。
+
+## 相关文档
+
+- [下载中心架构](DOWNLOAD-CENTER.zh-CN.md)
+- [模组中心](MOD-CENTER.zh-CN.md)
+- [高级工具箱](ADVANCED-TOOLS.zh-CN.md)
+- [卸载程序](UNINSTALL.zh-CN.md)
+- [2.0.0 更新说明](RELEASE-NOTES-2.0.0.zh-CN.md)
 
 ## 许可证
 

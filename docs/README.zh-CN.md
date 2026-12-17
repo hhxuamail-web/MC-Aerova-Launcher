@@ -1,10 +1,10 @@
-# Aether Launcher 1.0.0
+# Aether Launcher 2.0.0
 
-**首个正式公开版**
+**Command Center 界面正式版**
 
-Aether Launcher 是一款面向 Windows 的 Minecraft Java 版启动器，重点解决下载不稳定、实例维护复杂、内容来源分散和服务器开服步骤繁琐的问题。1.0.0 整合了此前所有测试阶段能力，并作为第一个正式发行版本对外发布。
+Aether Launcher 是一款面向 Windows 的 Minecraft Java 版启动器，重点解决下载不稳定、实例维护复杂、内容来源分散和服务器开服步骤繁琐的问题。2.0.0 完整保留 1.0.0 的功能，并以更清晰的 Command Center 界面全面重做所有主页面、弹窗、表单、卡片和任务区域。
 
-> 版本说明：此前使用 1.x、2.x 等编号的构建均为内部测试版。现在开始启用全新的正式版本线，当前正式版为 **1.0.0**。
+> 版本说明：1.0.0 是首个正式公开版；2.0.0 是在该版本基础上完成的全面界面与交互升级。
 
 ## 产品特点
 
@@ -59,9 +59,12 @@ Aether Launcher 是一款面向 Windows 的 Minecraft Java 版启动器，重点
 
 - 16 套主题，所有主要卡片和状态跟随主题色。
 - 统一使用微软雅黑，英文装饰文字使用 Times New Roman。
-- 实例库、下载中心和任务列表使用新版布局。
+- 首页、实例库、下载中心、多人游戏、工具箱与设置统一采用 Command Center 视觉系统。
+- 全局命令面板支持 `Ctrl + K`，侧栏支持 `Ctrl + B` 收起，首页提供快捷启动台。
+- 更大字号、更高对比度的控件，以及更清晰的卡片与页面层级。
+- 实例库、下载中心、内容中心、弹窗、备份流程和任务列表全部重新设计。
 - 下载浮窗支持整个窗口收起，任务继续在下载列表运行。
-- 顶部直接显示实际版本，例如 `v1.0.0`。
+- 顶部直接显示实际版本，例如 `v2.0.0`。
 
 ## 安装
 
@@ -73,7 +76,7 @@ Aether Launcher 是一款面向 Windows 的 Minecraft Java 版启动器，重点
 
 安装步骤：
 
-1. 运行 `Aether-Launcher-1.0.0-setup.exe`。
+1. 运行 `Aether-Launcher-2.0.0-setup.exe`。
 2. 选择安装目录。
 3. 可选择是否清理旧测试版用户数据；默认不勾选。
 4. 完成安装并启动 Aether Launcher。
@@ -139,16 +142,16 @@ stop
 正式版发布目录：
 
 ```text
-release/Aether-Launcher-1.0.0-official
+release/Aether-Launcher-2.0.0
 ```
 
 包含：
 
-- `Aether-Launcher-1.0.0-setup.exe`
+- `Aether-Launcher-2.0.0-setup.exe`
 - `README.md`
 - `README.zh-CN.md`
-- `RELEASE-NOTES-1.0.0.md`
-- `RELEASE-NOTES-1.0.0.zh-CN.md`
+- `RELEASE-NOTES-2.0.0.md`
+- `RELEASE-NOTES-2.0.0.zh-CN.md`
 - `SHA256.txt`
 
 ## 验证
@@ -179,7 +182,7 @@ npm run dist
 - [模组中心](MOD-CENTER.zh-CN.md)
 - [高级工具箱](ADVANCED-TOOLS.zh-CN.md)
 - [卸载程序](UNINSTALL.zh-CN.md)
-- [1.0.0 更新说明](RELEASE-NOTES-1.0.0.zh-CN.md)
+- [2.0.0 更新说明](RELEASE-NOTES-2.0.0.zh-CN.md)
 
 ## 许可证
 
