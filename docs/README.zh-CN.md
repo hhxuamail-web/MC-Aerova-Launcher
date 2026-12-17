@@ -1,12 +1,12 @@
-# Aether Launcher 2.0.1
+# Aether Launcher 2.0.2
 
 **更完整、更稳定、也更顺手的 Minecraft Java 版启动器**
 
-Aether Launcher 2.0.1 是一款面向 Windows 的 Minecraft Java 版启动器，把可靠下载、实例管理、内容获取、运行环境维护和开服工具集中到一个清晰、现代、可持续使用的桌面工作台中。它希望解决的不是单一问题，而是启动游戏前后那些反复遇到的琐碎操作：下载不稳定、模组冲突难查、内容来源分散、存档缺少备份，以及开服步骤过于零散。
+Aether Launcher 2.0.2 是一款面向 Windows 的 Minecraft Java 版启动器，把可靠下载、实例管理、内容获取、运行环境维护和开服工具集中到一个清晰、现代、可持续使用的桌面工作台中。它希望解决的不是单一问题，而是启动游戏前后那些反复遇到的琐碎操作：下载不稳定、模组冲突难查、内容来源分散、存档缺少备份，以及开服步骤过于零散。
 
-2.0.1 在 2.0.0 的完整功能基础上加入 GitHub Releases 更新检查、下载前连接检测、应用内下载、SHA-256 校验和 Inno Setup 自动安装转接。下载前会先确认 GitHub API 与安装包节点可连接，下载失败可取消或断点续传。对第一次使用的玩家，它应该足够直观；对需要长期维护多个实例的玩家，它也应该足够可靠、高效。
+2.0.2 在 2.0.1 的应用内更新能力基础上，加入启动时自动检查与居中更新弹窗。发现未关闭提醒的新版本后，会在启动后约 3 秒自动推送；同一版本本次运行只弹一次，“稍后提醒”后更高版本仍会再次提示。下载前仍会确认 GitHub API 与安装包节点可连接，并支持取消、断点续传、SHA-256 校验和 Inno Setup 自动安装转接。
 
-> 版本说明：2.0.1 是当前推荐下载的稳定版本，重点新增应用内更新下载与安装流程。
+> 版本说明：2.0.2 是当前推荐下载的稳定版本，新增启动更新推送和居中更新弹窗。
 
 ## 产品特点
 
@@ -51,7 +51,7 @@ Aether Launcher 2.0.1 是一款面向 Windows 的 Minecraft Java 版启动器，
 ### GitHub Releases 更新检查
 
 - 启动后自动检查 `hhxuamail-web/MC-Aether-Launcher` 的最新正式 Release，并缓存 8 小时。
-- 新版本入口只显示在“设置 → 启动器更新”，不占用侧栏；标题栏版本号会显示更新提示。
+- 新版本持续入口只显示在“设置 → 启动器更新”，不占用侧栏；启动检查发现未关闭提醒的新版本时会自动弹出一次更新窗口，标题栏版本号同时显示提示点。
 - 更新面板展示当前版本、最新版本、发布说明、安装包名称、大小和 GitHub 提供的 SHA-256。
 - 点击“下载并安装”后，先检测 GitHub Releases 与安装包下载节点，再在启动器内下载并显示进度、速度和取消操作。
 - 下载完成后校验文件大小和 SHA-256，通过后启动 Inno Setup 安装器；Windows 可能弹出管理员确认。
@@ -77,7 +77,7 @@ Aether Launcher 2.0.1 是一款面向 Windows 的 Minecraft Java 版启动器，
 - 更大字号、更高对比度的控件，以及更清晰的卡片与页面层级。
 - 实例库、下载中心、内容中心、弹窗、备份流程和任务列表全部重新设计。
 - 下载浮窗支持整个窗口收起，任务继续在下载列表运行。
-- 顶部直接显示实际版本，例如 `v2.0.1`。
+- 顶部直接显示实际版本，例如 `v2.0.2`。
 
 ## 安装
 
@@ -89,7 +89,7 @@ Aether Launcher 2.0.1 是一款面向 Windows 的 Minecraft Java 版启动器，
 
 安装步骤：
 
-1. 运行 `Aether-Launcher-2.0.1-setup.exe`。
+1. 运行 `Aether-Launcher-2.0.2-setup.exe`。
 2. 选择安装目录。
 3. 可选择是否清理旧测试版用户数据；默认不勾选。
 4. 完成安装并启动 Aether Launcher。
@@ -155,16 +155,16 @@ stop
 正式版发布目录：
 
 ```text
-release/Aether-Launcher-2.0.1
+release/Aether-Launcher-2.0.2
 ```
 
 包含：
 
-- `Aether-Launcher-2.0.1-setup.exe`
+- `Aether-Launcher-2.0.2-setup.exe`
 - `README.md`
 - `README.zh-CN.md`
-- `RELEASE-NOTES-2.0.1.md`
-- `RELEASE-NOTES-2.0.1.zh-CN.md`
+- `RELEASE-NOTES-2.0.2.md`
+- `RELEASE-NOTES-2.0.2.zh-CN.md`
 - `SHA256.txt`
 
 ## 验证
@@ -196,7 +196,7 @@ npm run dist
 - [高级工具箱](ADVANCED-TOOLS.zh-CN.md)
 - [启动器更新与发布](LAUNCHER-UPDATES.zh-CN.md)
 - [卸载程序](UNINSTALL.zh-CN.md)
-- [2.0.1 更新说明](RELEASE-NOTES-2.0.1.zh-CN.md)
+- [2.0.2 更新说明](RELEASE-NOTES-2.0.2.zh-CN.md)
 
 ## 许可证
 

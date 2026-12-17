@@ -122,7 +122,7 @@ const state = {
     savedServers: { instanceId: null, items: [], loading: false, error: '', loaded: false }
   },
   account: { type: 'offline' },
-  launcherVersion: '2.0.1',
+  launcherVersion: '2.0.2',
   updates: {
     data: null,
     checking: false,
@@ -6309,9 +6309,10 @@ function applyUpdateState(nextState, { announce = false } = {}) {
   state.updates.checking = false;
   if (nextState.currentVersion) state.launcherVersion = nextState.currentVersion;
   renderLauncherUpdateState();
-  if (announce && nextState.updateAvailable && !nextState.dismissed && nextState.latestVersion && state.updates.lastPromptedVersion !== nextState.latestVersion) {
+  if (announce && nextState.ok !== false && nextState.status === 'available' && nextState.updateAvailable && !nextState.dismissed && nextState.latestVersion && state.updates.lastPromptedVersion !== nextState.latestVersion) {
     state.updates.lastPromptedVersion = nextState.latestVersion;
-    showToast('发现启动器新版本', `${updateVersionLabel(nextState.latestVersion)} 已发布，可点击版本号查看并下载`);
+    renderUpdateModal();
+    openModal('updateModal');
   }
 }
 
@@ -7184,7 +7185,7 @@ async function initialize() {
     state.settings = boot.settings;
     state.account = boot.account || { type: 'offline' };
     state.launcherVersion = String(boot.appVersion || state.launcherVersion).replace(/^v/i, '');
-    if ($('#versionPill')) $('#versionPill').textContent = `v${boot.appVersion || '2.0.1'}`;
+    if ($('#versionPill')) $('#versionPill').textContent = `v${boot.appVersion || '2.0.2'}`;
     renderLauncherUpdateState();
     refreshLauncherUpdates();
     state.versions = boot.versions?.versions || [];

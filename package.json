@@ -1,7 +1,7 @@
 {
   "name": "aether-launcher",
-  "version": "2.0.1",
-  "description": "Aether Launcher 2.0.1 - a modern Windows Minecraft launcher with GitHub update checks, in-app verified update installation, instance health repair, content centers, server tools, and Microsoft sign-in.",
+  "version": "2.0.2",
+  "description": "Aether Launcher 2.0.2 - a modern Windows Minecraft launcher with startup update prompts, in-app verified update installation, instance health repair, content centers, server tools, and Microsoft sign-in.",
   "main": "src/main/main.js",
   "author": "Aether Launcher",
   "license": "MIT",
