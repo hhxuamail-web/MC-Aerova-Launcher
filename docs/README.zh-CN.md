@@ -1,12 +1,12 @@
-# Aether Launcher 2.0.0
+# Aether Launcher 2.0.1
 
 **更完整、更稳定、也更顺手的 Minecraft Java 版启动器**
 
-Aether Launcher 2.0.0 是一款面向 Windows 的 Minecraft Java 版启动器，把可靠下载、实例管理、内容获取、运行环境维护和开服工具集中到一个清晰、现代、可持续使用的桌面工作台中。它希望解决的不是单一问题，而是启动游戏前后那些反复遇到的琐碎操作：下载不稳定、模组冲突难查、内容来源分散、存档缺少备份，以及开服步骤过于零散。
+Aether Launcher 2.0.1 是一款面向 Windows 的 Minecraft Java 版启动器，把可靠下载、实例管理、内容获取、运行环境维护和开服工具集中到一个清晰、现代、可持续使用的桌面工作台中。它希望解决的不是单一问题，而是启动游戏前后那些反复遇到的琐碎操作：下载不稳定、模组冲突难查、内容来源分散、存档缺少备份，以及开服步骤过于零散。
 
-2.0.0 完整保留 1.0.0 的下载引擎、实例维护、内容中心、联机与开服能力，并从界面代码、交互结构到高频任务渲染链路进行了整体升级。对第一次使用的玩家，它应该足够直观；对需要长期维护多个实例的玩家，它也应该足够可靠、高效。
+2.0.1 在 2.0.0 的完整功能基础上加入 GitHub Releases 更新检查、下载前连接检测、应用内下载、SHA-256 校验和 Inno Setup 自动安装转接。下载前会先确认 GitHub API 与安装包节点可连接，下载失败可取消或断点续传。对第一次使用的玩家，它应该足够直观；对需要长期维护多个实例的玩家，它也应该足够可靠、高效。
 
-> 版本说明：1.0.0 是首个正式公开版；2.0.0 是在该版本基础上完成的全面体验升级，也是当前推荐下载的稳定版本。
+> 版本说明：2.0.1 是当前推荐下载的稳定版本，重点新增应用内更新下载与安装流程。
 
 ## 产品特点
 
@@ -77,7 +77,7 @@ Aether Launcher 2.0.0 是一款面向 Windows 的 Minecraft Java 版启动器，
 - 更大字号、更高对比度的控件，以及更清晰的卡片与页面层级。
 - 实例库、下载中心、内容中心、弹窗、备份流程和任务列表全部重新设计。
 - 下载浮窗支持整个窗口收起，任务继续在下载列表运行。
-- 顶部直接显示实际版本，例如 `v2.0.0`。
+- 顶部直接显示实际版本，例如 `v2.0.1`。
 
 ## 安装
 
@@ -89,7 +89,7 @@ Aether Launcher 2.0.0 是一款面向 Windows 的 Minecraft Java 版启动器，
 
 安装步骤：
 
-1. 运行 `Aether-Launcher-2.0.0-setup.exe`。
+1. 运行 `Aether-Launcher-2.0.1-setup.exe`。
 2. 选择安装目录。
 3. 可选择是否清理旧测试版用户数据；默认不勾选。
 4. 完成安装并启动 Aether Launcher。
@@ -155,16 +155,16 @@ stop
 正式版发布目录：
 
 ```text
-release/Aether-Launcher-2.0.0
+release/Aether-Launcher-2.0.1
 ```
 
 包含：
 
-- `Aether-Launcher-2.0.0-setup.exe`
+- `Aether-Launcher-2.0.1-setup.exe`
 - `README.md`
 - `README.zh-CN.md`
-- `RELEASE-NOTES-2.0.0.md`
-- `RELEASE-NOTES-2.0.0.zh-CN.md`
+- `RELEASE-NOTES-2.0.1.md`
+- `RELEASE-NOTES-2.0.1.zh-CN.md`
 - `SHA256.txt`
 
 ## 验证
@@ -196,7 +196,7 @@ npm run dist
 - [高级工具箱](ADVANCED-TOOLS.zh-CN.md)
 - [启动器更新与发布](LAUNCHER-UPDATES.zh-CN.md)
 - [卸载程序](UNINSTALL.zh-CN.md)
-- [2.0.0 更新说明](RELEASE-NOTES-2.0.0.zh-CN.md)
+- [2.0.1 更新说明](RELEASE-NOTES-2.0.1.zh-CN.md)
 
 ## 许可证
 

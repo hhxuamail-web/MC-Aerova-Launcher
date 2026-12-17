@@ -1,5 +1,5 @@
 #define MyAppName "Aether Launcher"
-#define MyAppVersion "2.0.0"
+#define MyAppVersion "2.0.1"
 #define MyAppPublisher "Aether Launcher"
 #define MyAppExeName "Aether Launcher.exe"
 #define MyAppId "{{A83D6876-73B7-49E3-9F62-4ACB69D4EF13}"
@@ -30,7 +30,7 @@ AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 AppCopyright=Copyright (C) 2026 Aether Launcher
-VersionInfoVersion=2.0.0.0
+VersionInfoVersion=2.0.1.0
 VersionInfoProductVersion={#MyAppVersion}
 VersionInfoProductName={#MyAppName}
 VersionInfoDescription={#MyAppName} official installer
@@ -112,10 +112,10 @@ const
 
 procedure InitializeWizard;
 begin
-  WizardForm.Caption := 'Aether Launcher 2.0.0';
+  WizardForm.Caption := 'Aether Launcher {#MyAppVersion}';
   if ActiveLanguage = 'chinesesimp' then
   begin
-    WizardForm.WelcomeLabel1.Caption := '安装 Aether Launcher 2.0.0';
+    WizardForm.WelcomeLabel1.Caption := '安装 Aether Launcher {#MyAppVersion}';
     WizardForm.WelcomeLabel2.Caption :=
       '全面重做的 Command Center 界面。'#13#10#13#10 +
       '统一的信息层级、更大的字号与控件、命令面板、快捷启动台、' +
@@ -124,7 +124,7 @@ begin
   end
   else
   begin
-    WizardForm.WelcomeLabel1.Caption := 'Install Aether Launcher 2.0.0';
+    WizardForm.WelcomeLabel1.Caption := 'Install Aether Launcher {#MyAppVersion}';
     WizardForm.WelcomeLabel2.Caption :=
       'A fully redesigned Command Center interface.'#13#10#13#10 +
       'Clearer hierarchy, larger controls, a global command palette, quick launch deck, ' +
