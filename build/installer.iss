@@ -82,17 +82,17 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#ProjectRoot}\dist\win-unpacked\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#ProjectRoot}\docs\README.zh-CN.md"; DestDir: "{app}\docs"; DestName: "README.zh-CN.md"; Flags: ignoreversion
-Source: "{#ProjectRoot}\docs\README.md"; DestDir: "{app}\docs"; DestName: "README.md"; Flags: ignoreversion
-Source: "{#ProjectRoot}\docs\RELEASE-NOTES-2.0.0.zh-CN.md"; DestDir: "{app}\docs"; Flags: ignoreversion
-Source: "{#ProjectRoot}\docs\RELEASE-NOTES-2.0.0.md"; DestDir: "{app}\docs"; Flags: ignoreversion
-Source: "{#ProjectRoot}\docs\UNINSTALL.zh-CN.md"; DestDir: "{app}\docs"; Flags: ignoreversion
-Source: "{#ProjectRoot}\docs\UNINSTALL.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 
 [InstallDelete]
 Type: files; Name: "{app}\resources\Aether-Launcher-Full-Uninstall.exe"
 Type: files; Name: "{group}\Aether Launcher 完整卸载工具.lnk"
 Type: files; Name: "{group}\Aether Launcher Full Uninstaller.lnk"
+Type: files; Name: "{app}\docs\README.zh-CN.md"
+Type: files; Name: "{app}\docs\README.md"
+Type: files; Name: "{app}\docs\RELEASE-NOTES-2.0.0.zh-CN.md"
+Type: files; Name: "{app}\docs\RELEASE-NOTES-2.0.0.md"
+Type: files; Name: "{app}\docs\UNINSTALL.zh-CN.md"
+Type: files; Name: "{app}\docs\UNINSTALL.md"
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
