@@ -21,10 +21,14 @@ async function main() {
     ['id="commandPaletteTrigger"', '缺少命令面板入口'],
     ['id="commandPaletteModal"', '缺少全局命令面板'],
     ['id="heroDeckLaunch"', '缺少首页快捷启动台'],
-    ['id="heroDeckFeatured"', '缺少首页最近实例卡片']
+    ['id="heroDeckFeatured"', '缺少首页最近实例卡片'],
+    ['id="toolHealth"', '缺少实例维护体检与修复入口']
   ];
   for (const [needle, message] of htmlChecks) {
     if (!html.includes(needle)) throw new Error(message);
+  }
+  if (html.includes('id="toolboxHealth"')) {
+    throw new Error('实例体检仍残留在工具箱中');
   }
   const rendererChecks = [
     ['function commandPaletteCommands()', '缺少命令注册表'],
@@ -41,6 +45,10 @@ async function main() {
     ['.sidebar-nav', '缺少侧栏导航样式'],
     ['.dashboard-grid', '缺少仪表盘布局样式'],
     ['.command-palette', '缺少命令面板样式'],
+    ['.task-foot-actions button', '缺少任务浮窗操作按钮布局'],
+    ['.window-btn .maximize-icon', '缺少标题栏最大化图标样式'],
+    ['.segmented button.active', '缺少分段标签激活态样式'],
+    ['.fine-print {', '缺少弹窗提示信息图标排版样式'],
     ['prefers-reduced-motion', '缺少减少动态效果适配']
   ];
   for (const [needle, message] of cssChecks) {

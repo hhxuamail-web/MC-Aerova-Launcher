@@ -10,8 +10,10 @@ Version 2.0.0 is the Command Center UI release. It keeps the verified download e
 - Added a global command palette with `Ctrl + K` and `/`, searchable across pages, tools, content centers, settings, actions, and installed instances.
 - Added a dashboard-style home page with a quick launch card, environment metrics, recent instances, shortcuts, calendar, and pinned worlds.
 - Rebuilt the instance creation flow as a two-column setup studio and converted common dialogs into right-side workspace sheets.
+- Consolidated instance health scanning and repair into the Instance Library maintenance toolbar and removed the duplicate toolbox card.
 - Reworked every main page: Home, Instance Library, Download Center, Multiplayer, Toolbox, and Settings.
 - Restyled high-traffic dialogs including instance creation, health repair, Server Control Room, mod center details, backup flows, and task management.
+- Fixed task-dock action wrapping, unified segmented-tab active states across pages, and corrected icon/text spacing in account and fine-print notices.
 - Kept all 16 theme accents and made the new surfaces respond to each theme.
 
 ## Existing product capabilities
@@ -35,5 +37,5 @@ Version 2.0.0 is the Command Center UI release. It keeps the verified download e
 
 - `npm run check` passed.
 - Server manager, instance health repair, advanced tools, and task-state tests passed.
-- Electron visual checks covered all main pages, collapsed navigation, command palette, creation wizard, health repair, and server management.
+- Electron visual checks covered all main pages, the left navigation, command palette, creation wizard, task dock, health repair, and server management.
 - Installer version, embedded assets, and SHA-256 were verified for the 2.0.0 build.
