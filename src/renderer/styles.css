@@ -64,6 +64,7 @@ button:focus-visible, input: focus-visible, select: focus-visible, textarea: foc
   box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .23);
 }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+img { -webkit-user-drag: none; user-select: none; }
 .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 ::selection { color: var(--lime-ink); background: var(--lime); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }

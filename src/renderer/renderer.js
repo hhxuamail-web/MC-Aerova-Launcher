@@ -6523,6 +6523,11 @@ function bindAppEvents() {
       button.disabled = false;
     }
   });
+  document.addEventListener('dragstart', (event) => {
+    if (event.target instanceof HTMLImageElement || event.target.closest?.('img')) {
+      event.preventDefault();
+    }
+  });
   document.addEventListener('keydown', (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
