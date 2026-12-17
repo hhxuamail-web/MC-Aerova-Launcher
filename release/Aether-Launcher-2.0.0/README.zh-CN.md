@@ -48,6 +48,15 @@ Aether Launcher 2.0.0 是一款面向 Windows 的 Minecraft Java 版启动器，
 - 资源包、光影和数据包拥有独立详情页、版本选择和安装流程。
 - 内容下载继续使用验证、回退和任务进度机制。
 
+### GitHub Releases 更新检查
+
+- 启动后自动检查 `hhxuamail-web/MC-Aether-Launcher` 的最新正式 Release，并缓存 8 小时。
+- 新版本入口只显示在“设置 → 启动器更新”，不占用侧栏；标题栏版本号会显示更新提示。
+- 更新面板展示当前版本、最新版本、发布说明、安装包名称、大小和 GitHub 提供的 SHA-256。
+- 点击“前往下载”后由系统浏览器打开 GitHub 安装包下载地址，不自动下载或运行安装器。
+- 网络不可用时会回退到上次缓存；检查失败不会影响启动器正常使用。
+- 完整发布步骤见 [启动器更新与发布](LAUNCHER-UPDATES.zh-CN.md)。
+
 ### 高级工具箱
 
 - **安全模式启动**：临时移出全部模组，游戏退出后自动恢复，用于快速定位模组冲突。
@@ -184,6 +193,7 @@ npm run dist
 - [下载中心架构](DOWNLOAD-CENTER.zh-CN.md)
 - [模组中心](MOD-CENTER.zh-CN.md)
 - [高级工具箱](ADVANCED-TOOLS.zh-CN.md)
+- [启动器更新与发布](LAUNCHER-UPDATES.zh-CN.md)
 - [卸载程序](UNINSTALL.zh-CN.md)
 - [2.0.0 更新说明](RELEASE-NOTES-2.0.0.zh-CN.md)
 

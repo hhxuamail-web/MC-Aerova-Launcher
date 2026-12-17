@@ -26,6 +26,14 @@ contextBridge.exposeInMainWorld('aether', {
     resume: (taskId) => ipcRenderer.invoke('tasks:resume', taskId),
     cancel: (taskId) => ipcRenderer.invoke('tasks:cancel', taskId)
   },
+  updates: {
+    getState: () => ipcRenderer.invoke('updates:get-state'),
+    check: () => ipcRenderer.invoke('updates:check'),
+    dismiss: (version) => ipcRenderer.invoke('updates:dismiss', version),
+    openDownload: () => ipcRenderer.invoke('updates:open-download'),
+    openReleasePage: () => ipcRenderer.invoke('updates:open-release'),
+    onState: (callback) => subscribe('update:state', callback)
+  },
   loaderVersions: (mcVersion, loader) => ipcRenderer.invoke('loaders:list', mcVersion, loader),
   javaRuntimes: () => ipcRenderer.invoke('java:list'),
   instances: {
