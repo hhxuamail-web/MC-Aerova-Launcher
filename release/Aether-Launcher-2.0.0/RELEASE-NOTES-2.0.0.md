@@ -1,55 +1,68 @@
 # Aether Launcher 2.0.0 Release Notes
 
-Version 2.0.0 is the Command Center UI release. It keeps the verified download engine, instance maintenance tools, content centers, multiplayer tools, and server management added in the 1.0.0 line while redesigning the complete visible interface.
+## About this release
 
-## Interface overhaul
+Aether Launcher 2.0.0 is the official Windows upgrade for Minecraft Java Edition players who want reliable downloads, practical instance maintenance, unified content discovery, and server tools in one focused desktop application.
 
-- Rebuilt the visual system from scratch as Graphite Studio: flat graphite surfaces, crisp borders, restrained accent usage, stronger contrast, and larger controls.
-- Redesigned the title bar, sidebar, page headers, primary buttons, inputs, selects, tabs, cards, lists, status chips, task dock, and modals.
-- Kept the left navigation sidebar layout while replacing its markup and styling with a new flat navigation rail.
-- Added a global command palette with `Ctrl + K` and `/`, searchable across pages, tools, content centers, settings, actions, and installed instances.
-- Added a dashboard-style home page with a quick launch card, environment metrics, recent instances, shortcuts, calendar, and pinned worlds.
-- Rebuilt the instance creation flow as a two-column setup studio and converted common dialogs into right-side workspace sheets.
-- Rebuilt the Microsoft account flow as a two-column account center with separate identity, security, and device-code authorization sections.
-- Consolidated instance health scanning and repair into the Instance Library maintenance toolbar and removed the duplicate toolbox card.
-- Reworked every main page: Home, Instance Library, Download Center, Multiplayer, Toolbox, and Settings.
-- Restyled high-traffic dialogs including instance creation, health repair, Server Control Room, mod center details, backup flows, and task management.
-- Fixed task-dock action wrapping, unified segmented-tab active states across pages, and corrected icon/text spacing in account and fine-print notices.
-- Disabled native browser image dragging across instance cards, content cards, previews, and dialogs.
-- Kept all 16 theme accents and made the new surfaces respond to each theme.
+Version 2.0.0 is more than a visual refresh. It keeps the complete 1.0.0 download engine, instance tools, content centers, multiplayer support, and server workflows while rebuilding the interface structure and the high-frequency task rendering path from the ground up.
 
-## Existing product capabilities
+## What is new in 2.0.0
 
-- Verified mirror-aware Minecraft downloads with pause, resume, cancellation, source fallback, and shared caches.
-- Vanilla, Fabric, Forge, and NeoForge instances.
-- Mod Center, modpacks, resource packs, shaders, and data packs.
-- Instance health scan and automatic repair for missing dependencies, corrupt JARs, and duplicate mod IDs.
-- Safe Mode Launch and World Time Machine.
-- One-Click Server Forge and Server Control Room.
+### 1. A code-level rebuild with Graphite Studio
+
+- Kept the familiar left navigation rail while rebuilding every primary page, dialog, form, card, list, tab, and status surface.
+- Turned the home page into a quick-launch dashboard with recent instances, runtime health, shortcuts, play history, and pinned worlds.
+- Added a global command palette opened with `Ctrl + K` or `/` for pages, instances, tools, content, and common actions.
+- Rebuilt Microsoft sign-in as a two-column account center with identity, login status, and device-code authorization sections.
+- Consolidated health scan and repair into the Instance Library maintenance toolbar and unified task, server, backup, and content-detail panels.
+- Retained all 16 theme accents with Microsoft YaHei for interface text and Times New Roman for decorative English labels.
+
+### 2. A friendlier instance creation studio
+
+- Replaced engineering labels with icon-based steps, natural wording, and a live instance preview card.
+- Separated release, snapshot, Legacy Beta, and Alpha choices from the game-version and loader fields for clearer alignment.
+- Simplified the version card to the information players need: version type, Java requirement, total download size, and readiness.
+- Reorganized the review step and fixed crowded fields, mod chips, and dynamically generated remove/clear buttons that previously fell back to default Windows styling.
+- The launcher remains usable while installation runs in the background.
+
+### 3. Faster and more reliable downloads
+
+- One verification inventory covers the client, libraries, natives, asset index, assets, and logging configuration.
+- Concurrent downloads, pause and resume, cancellation, retries, proxy bypass, and external mirror fallback remain built in.
+- The main process batches task events and the renderer merges updates into one animation frame; 240 progress events now render in a single frame.
+- The download list, task dock, and live details update existing nodes instead of rebuilding full markup, preserving scroll position, expanded rows, and keyboard focus.
+- Download management and details now use single-scroll layouts with cleaner rows, timelines, and multi-task totals.
+- Off-screen cards skip unnecessary rendering, remote images load lazily, and the continuously updating task dock no longer uses backdrop blur.
+
+### 4. The complete launcher feature set remains
+
+- Vanilla, Fabric, Forge, and NeoForge instances with multi-instance management, import/export, cloning, backup, and restore.
+- Instance health scan, duplicate-mod detection, corrupt JAR quarantine, dependency repair, crash diagnosis, and Java preparation.
+- Mod Center, modpacks, resource packs, shaders, and data packs with target-version compatibility filtering.
+- Safe Mode Launch, World Time Machine, seed maps, one-click server creation, Server Control Room, and authentication switching.
 - Terracotta multiplayer and saved-server management.
-- Inno Setup 2.0.0 installer with paired uninstaller and optional user-data cleanup.
 
-## Display and performance refinements
+### 5. Official installer and uninstaller
 
-- Batched task updates in the main process and coalesced renderer refreshes to one animation frame, avoiding repeated full-frame work during concurrent downloads.
-- Rebuilt the download list as incremental task-node updates; progress changes preserve scroll position, expanded rows, and keyboard focus instead of replacing the full `innerHTML`.
-- Reused existing nodes for overview metrics, the task dock, and live details; the detail timeline now rebuilds only when a new stage record arrives.
-- Unified the download manager and detail sheet into single-scroll layouts and fixed the task-row default button background, duplicate multi-task byte totals, and cramped detail fields.
-- Enabled off-screen render skipping for long card lists, paint containment for media frames, and lazy loading for remote card images.
-- Removed backdrop blur from the continuously updating task dock and paused its loading animation while hidden.
-- Unified keyboard focus outlines, scroll boundaries, and task-status colors across all 16 themes.
-- Rebuilt the instance creation studio with game-style icon steps, a live instance preview card, friendlier copy, clearer version/loader controls, cleaner review cards, and custom styling for dynamically generated mod remove/clear buttons instead of browser-default gray controls.
+- Inno Setup 6.7.3 provides a modern Simplified Chinese and English installation wizard.
+- Existing instances, worlds, mods, accounts, settings, and downloads are preserved by default.
+- The standard Windows uninstaller removes program files, shortcuts, and registry entries, with optional user-data cleanup.
+- Minecraft, Java, mods, assets, and server files are never bundled; they are downloaded from external sources.
 
 ## Upgrade notes
 
-- Installing 2.0.0 preserves existing instances, worlds, mods, accounts, settings, and downloads by default.
-- Deleting user data remains an explicit optional choice in the installer or paired uninstaller.
-- Game files, Java runtimes, mods, and server files remain external downloads and are not bundled in the installer.
+- Installing 2.0.0 preserves existing user data by default.
+- User-data deletion is available only through an explicit option and confirmation in the installer or paired uninstaller.
+- The previous test build is replaced without keeping a second launcher installation.
+- Close Minecraft, the launcher, and any local server before upgrading.
+
+## Who this release is for
+
+Version 2.0.0 is intended for Minecraft Java Edition players who want one clear, dependable Windows launcher for downloading versions, managing mods and instances, repairing problems, backing up worlds, and running local servers.
 
 ## Verification
 
-- `npm run check` passed.
-- `npm run test:ui-performance` passed: 240 task events rendered in one frame with zero list structure rebuilds and 100% node reuse.
-- Server manager, instance health repair, advanced tools, and task-state tests passed.
-- Electron visual checks covered all main pages, the left navigation, command palette, creation wizard, task dock, health repair, and server management.
-- Installer version, embedded assets, and SHA-256 were verified for the 2.0.0 build.
+- Syntax, UI structure, UI performance, task state, health repair, server manager, and advanced-tools checks passed.
+- A 240-event task stress test produced one rendered frame, zero list structure rebuilds, and 100% node reuse.
+- Electron visual checks covered all primary pages, 16 themes, the creation studio, task dock, live download details, health repair, and server management.
+- Installer version, built-in files, and SHA-256 were verified.

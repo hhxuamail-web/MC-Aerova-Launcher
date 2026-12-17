@@ -1,10 +1,12 @@
 # Aether Launcher 2.0.0
 
-**Command Center UI release**
+**A more complete, dependable, and practical Minecraft Java launcher**
 
-Aether Launcher is a Windows launcher for Minecraft Java Edition focused on reliable downloads, straightforward instance maintenance, unified content discovery, and practical server tools. Version 2.0.0 keeps the complete 1.0.0 feature set and redesigns every primary page, modal, form, card, and task surface around a clearer Command Center interface.
+Aether Launcher 2.0.0 is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
 
-> Version note: 1.0.0 was the first official public release. Version 2.0.0 is the comprehensive interface and interaction upgrade built on that release.
+Version 2.0.0 retains the complete 1.0.0 download engine, maintenance tools, content centers, multiplayer support, and server workflows while rebuilding the interface structure and high-frequency task rendering path from the ground up. It is designed to feel straightforward for a first-time player and dependable for users who maintain many instances over time.
+
+> Version note: 1.0.0 was the first official public release. Version 2.0.0 is the comprehensive experience upgrade built on it and the recommended stable release.
 
 ## Highlights
 
