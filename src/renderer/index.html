@@ -186,7 +186,7 @@
                 <button class="btn ghost small" id="toolWorlds"><svg><use href="#i-grid"/></svg>世界</button>
                 <button class="btn ghost small" id="toolModUpdates"><svg><use href="#i-bolt"/></svg>模组更新</button>
                 <button class="btn ghost small" id="toolImportMods"><svg><use href="#i-download"/></svg>导入模组</button>
-                <button class="btn ghost small" id="toolRepair"><svg><use href="#i-refresh"/></svg>修复</button>
+                <button class="btn primary small" id="toolHealth"><svg><use href="#i-shield"/></svg>体检与修复</button>
               </div>
               <div class="instance-v3-grid" id="instanceGrid"></div>
               <div class="library-v3-empty hidden" id="instancesEmpty"><span><svg><use href="#i-box"/></svg></span><h2 id="instancesEmptyTitle">实例库还是空的</h2><p id="instancesEmptyText">从版本目录下载一个 Minecraft 实例，它会自动出现在这里。</p><button class="btn primary" data-page-jump="discover"><svg><use href="#i-download"/></svg>打开版本目录</button></div>
@@ -415,7 +415,7 @@
         </section>
 
         <section class="page" id="page-tools">
-          <div class="page-head"><div><span class="eyebrow">AETHER TOOLBOX</span><h1>工具箱</h1><p>运行环境、服务器状态、实例维护与种子探索，都在一个地方完成。</p></div><span class="source-badge" id="toolsBadge"><span></span>9 TOOLS</span></div>
+          <div class="page-head"><div><span class="eyebrow">AETHER TOOLBOX</span><h1>工具箱</h1><p>运行环境、服务器状态与种子探索，都在一个地方完成。</p></div><span class="source-badge" id="toolsBadge"><span></span>8 TOOLS</span></div>
           <section class="toolbox-suite">
             <button class="toolbox-card" id="toolboxJava">
               <span class="toolbox-card-icon lime"><svg><use href="#i-bolt"/></svg></span>
@@ -450,12 +450,6 @@
             <button class="toolbox-card toolbox-server-card" id="toolboxServerManager">
               <span class="toolbox-card-icon server"><svg><use href="#i-server"/></svg></span>
               <span class="toolbox-card-copy"><small>SERVER CONTROL ROOM · NEW</small><strong>服务器管家</strong><em>编辑核心配置，备份世界并安全回滚</em></span>
-              <span class="toolbox-card-arrow"><svg><use href="#i-arrow"/></svg></span>
-            </button>
-            <button class="toolbox-card toolbox-health-card" id="toolboxHealth">
-              <span class="toolbox-card-icon health"><svg><use href="#i-shield"/></svg></span>
-              <span class="toolbox-card-copy"><small>INSTANCE MAINTENANCE · NEW</small><strong>实例体检与空间分析</strong><em>检查重复模组、缺失前置、损坏 JAR、磁盘占用与临时文件</em></span>
-              <span class="health-card-tags"><i>模组冲突</i><i>缺失依赖</i><i>空间分析</i><i>安全清理</i></span>
               <span class="toolbox-card-arrow"><svg><use href="#i-arrow"/></svg></span>
             </button>
           </section>

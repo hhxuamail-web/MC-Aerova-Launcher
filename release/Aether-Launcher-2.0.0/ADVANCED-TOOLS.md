@@ -27,6 +27,7 @@
 
 ## Instance Health Repair
 
+- Opens from **Instance Library → Instance Tools → Health & Repair** for the selected instance.
 - Resolves missing mandatory dependencies by exact Modrinth project lookup with the target Minecraft version and loader.
 - Maps Fabric API module dependencies to the compatible Fabric API release and recognizes nested Fabric API modules so repaired instances are not reported again.
 - Moves unreadable JAR files and duplicate mod-ID copies into a timestamped directory under the launcher backup root; files are not permanently deleted.

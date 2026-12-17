@@ -50,7 +50,7 @@ Aether Launcher is a Windows launcher for Minecraft Java Edition focused on reli
 - **One-Click Server Forge**: downloads the official server, prepares Java, EULA, server properties, and launch files.
 - **Server Control Room**: edits core server settings and creates, restores, or removes world-and-configuration backups.
 - Online/offline server authentication switching.
-- Java scanning, server ping, log diagnosis, instance health analysis, and seed maps.
+- Instance health scan and repair from the Instance Library maintenance toolbar, plus Java scanning, server ping, log diagnosis, and seed maps.
 
 ### Interface
 

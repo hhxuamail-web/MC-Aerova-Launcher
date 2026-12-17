@@ -468,7 +468,7 @@ function commandPaletteCommands() {
     { id: 'page-settings', section: '页面', title: '设置', subtitle: '主题、下载源、Java 与性能设置', icon: 'settings', keywords: 'settings 设置 主题', run: () => navigate('settings') },
     { id: 'action-create', section: '操作', title: '新建 Minecraft 实例', subtitle: '打开版本与加载器安装向导', icon: 'plus', keywords: 'create new instance 新建 安装', run: () => openCreate() },
     { id: 'action-downloads', section: '操作', title: '打开下载列表', subtitle: '查看正在运行、暂停和完成的任务', icon: 'download', keywords: 'download queue tasks 下载 任务', run: () => { renderDownloadQueue(); openModal('downloadManagerModal'); } },
-    { id: 'action-health', section: '工具', title: '实例体检与修复', subtitle: '检查模组冲突、缺失前置和磁盘占用', icon: 'shield', keywords: 'health scan repair 体检 修复', run: () => openHealthTool() },
+    { id: 'action-health', section: '工具', title: '实例体检与修复', subtitle: '检查模组冲突、缺失前置和磁盘占用', icon: 'shield', keywords: 'health scan repair 体检 修复', run: () => openHealthTool($('#toolInstanceSelect')?.value || '') },
     { id: 'action-java', section: '工具', title: 'Java 运行环境', subtitle: '扫描本机 Java 与运行时', icon: 'bolt', keywords: 'java runtime 运行环境', run: () => openJavaTool() },
     { id: 'action-log', section: '工具', title: '启动日志诊断', subtitle: '分析最近一次游戏日志', icon: 'info', keywords: 'log diagnosis crash 日志 崩溃', run: () => openLogTool() },
     { id: 'action-safe', section: '工具', title: '安全模式启动', subtitle: '临时移除模组并自动恢复', icon: 'shield', keywords: 'safe mode mods 安全模式', run: () => openSafeModeTool() },
@@ -1051,10 +1051,10 @@ async function runLogTool() {
   await openCrashDiagnosis(id);
 }
 
-function populateHealthInstances() {
+function populateHealthInstances(preferredId = '') {
   const select = $('#healthInstance');
   if (!select) return;
-  const previous = select.value || state.health.instanceId;
+  const previous = preferredId || select.value || state.health.instanceId;
   select.innerHTML = state.instances
     .map((instance) => `<option value="${escapeHtml(instance.id)}">${escapeHtml(instance.name)} · ${escapeHtml(instance.mcVersion)} · ${escapeHtml(loaderLabels[instance.loader] || instance.loader)}</option>`)
     .join('');
@@ -1327,12 +1327,12 @@ async function runHealthRepair() {
   }
 }
 
-function openHealthTool() {
+function openHealthTool(preferredInstanceId = '') {
   if (!state.instances.length) {
     showToast('还没有实例', '创建实例后才能进行体检', 'error');
     return;
   }
-  populateHealthInstances();
+  populateHealthInstances(preferredInstanceId);
   openModal('healthModal');
   runHealthCheck();
 }
@@ -2671,7 +2671,7 @@ function populateToolInstanceSelect() {
   if (state.instances.some((instance) => instance.id === current)) select.value = current;
   select.disabled = !state.instances.length;
   const disabled = !state.instances.length;
-  for (const id of ['toolWorlds', 'toolModUpdates', 'toolImportMods', 'toolRepair']) {
+  for (const id of ['toolWorlds', 'toolModUpdates', 'toolImportMods', 'toolHealth']) {
     const button = document.getElementById(id);
     if (button) button.disabled = disabled;
   }
@@ -6256,7 +6256,6 @@ function bindAppEvents() {
     openModal('serverPingModal');
   });
   $('#toolboxLogs').addEventListener('click', openLogTool);
-  $('#toolboxHealth').addEventListener('click', openHealthTool);
   $('#toolboxSafeMode').addEventListener('click', openSafeModeTool);
   $('#toolboxWorldVault').addEventListener('click', openWorldVaultTool);
   $('#toolboxServerBuilder').addEventListener('click', openServerBuilderTool);
@@ -6419,10 +6418,10 @@ function bindAppEvents() {
     state.modManager.installed = [];
     importLocalModsFromDialog();
   });
-  $('#toolRepair').addEventListener('click', () => {
+  $('#toolHealth').addEventListener('click', () => {
     const instance = toolSelectedInstance();
     if (!instance) return showToast('请选择实例', '', 'error');
-    repairInstance(instance.id);
+    openHealthTool(instance.id);
   });
   const seedMapFrame = $('#seedMapFrame');
   if (seedMapFrame) {
