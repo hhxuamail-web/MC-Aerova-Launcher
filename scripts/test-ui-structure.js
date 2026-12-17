@@ -28,7 +28,9 @@ async function main() {
     ['id="downloadWizardStepLabel"', '缺少创建向导步骤提示'],
     ['id="checkLauncherUpdate"', '缺少设置页检查更新入口'],
     ['id="updateModal"', '缺少启动器更新面板'],
-    ['id="updateDownload"', '缺少新版本下载转接按钮']
+    ['id="updateDownload"', '缺少新版本下载安装按钮'],
+    ['id="updateDownloadProgress"', '缺少更新下载进度区域'],
+    ['id="updateCancelDownload"', '缺少更新下载取消按钮']
   ];
   for (const [needle, message] of htmlChecks) {
     if (!html.includes(needle)) throw new Error(message);
@@ -50,7 +52,9 @@ async function main() {
     ['repairHealthReport', '缺少实例修复入口'],
     ['function updateCreateWorldPreview()', '缺少创建实例实时预览逻辑'],
     ['function refreshLauncherUpdates(', '缺少启动器更新检查逻辑'],
-    ["window.aether.updates?.onState", '缺少启动器更新状态订阅']
+    ["window.aether.updates?.onState", '缺少启动器更新状态订阅'],
+    ['async function startDownloadAndInstallUpdate()', '缺少软件内下载并安装逻辑'],
+    ["window.aether.updates?.onDownloadProgress", '缺少更新下载进度订阅']
   ];
   for (const [needle, message] of rendererChecks) {
     if (!renderer.includes(needle)) throw new Error(message);
@@ -70,7 +74,8 @@ async function main() {
     ['.setup-world-card {', '缺少创建实例预览卡样式'],
     ['.setup-form-surface {', '缺少创建实例新配置面板样式'],
     ['.update-modal {', '缺少启动器更新面板样式'],
-    ['.launcher-update-status {', '缺少设置页更新状态样式']
+    ['.launcher-update-status {', '缺少设置页更新状态样式'],
+    ['.update-download-progress {', '缺少更新下载进度样式']
   ];
   for (const [needle, message] of cssChecks) {
     if (!css.includes(needle)) throw new Error(message);

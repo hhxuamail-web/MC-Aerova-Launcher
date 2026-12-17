@@ -50,7 +50,8 @@ Version 2.0.0 retains the complete 1.0.0 download engine, maintenance tools, con
 - Checks the latest stable Release of `hhxuamail-web/MC-Aether-Launcher` after startup and caches the result for eight hours.
 - The persistent new-version entry lives only in **Settings → Launcher Updates**; the sidebar stays unchanged, while a badge appears on the title-bar version number.
 - The update sheet shows current and latest versions, release notes, installer name and size, plus the SHA-256 digest provided by GitHub.
-- **Go to Download** hands off to the system browser and never downloads or launches the installer automatically.
+- **Download and Install** first verifies connectivity to GitHub Releases and the installer node, then downloads inside the launcher with progress, speed, cancellation, and resume support.
+- After download, the launcher verifies file size and SHA-256 before starting the Inno Setup installer; Windows may request administrator confirmation.
 - Failed checks fall back to the previous cache and never block normal launcher use.
 - See [Launcher Updates and Publishing](LAUNCHER-UPDATES.md) for the release workflow.
 

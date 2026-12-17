@@ -14,7 +14,10 @@ Aether Launcher 直接使用 GitHub Releases 作为更新来源，不需要额�
 - 新版本持续入口位于“设置 → 启动器更新”。
 - 标题栏版本号出现提示点，首次发现版本时可显示一次应用内提示。
 - “稍后提醒”只对当前新版本生效；更高版本发布后仍会再次提示。
-- 下载始终由系统浏览器打开 GitHub Releases 的安装包地址，不自动运行安装器。
+- 点击“下载并安装”后，先强制刷新 GitHub Release 元数据，并探测 GitHub API 与安装包重定向节点；下载优先使用 `api.github.com` 的二进制附件接口，浏览器下载地址作为备用。
+- 连接正常后下载到 `%LOCALAPPDATA%\aether-launcher-updater`；支持进度、速度、取消、断点续传和已校验文件复用。
+- 下载完成后必须同时匹配 GitHub 附件大小与 SHA-256，随后启动 Inno Setup 安装器。
+- 安装器以 `/SILENT /CLOSEAPPLICATIONS /NORESTART` 启动；Windows 可能显示 UAC，确认后旧启动器会自动关闭。
 
 ## 发布新版本
 
@@ -26,7 +29,7 @@ Aether Launcher 直接使用 GitHub Releases 作为更新来源，不需要额�
 6. 在 Release 正文中填写本版本更新内容。
 7. 发布 Release。
 
-GitHub 若在 Release 附件中返回 `digest: sha256:...`，启动器会自动展示该值；没有摘要时仍可正常下载，但更新面板不会显示 SHA-256。
+GitHub 若在 Release 附件中返回 `digest: sha256:...`，启动器会自动展示并使用该值完成安装包校验。没有 SHA-256 时不会允许应用内自动安装，但用户仍可打开 GitHub 发布页手动下载。
 
 ## 验证
 

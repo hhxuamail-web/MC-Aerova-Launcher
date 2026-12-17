@@ -14,7 +14,10 @@ Aether Launcher uses GitHub Releases directly as its update source. No separate 
 - The persistent update entry lives in **Settings → Launcher Updates**.
 - The title-bar version pill receives an update dot, and a new release can produce one in-app notice.
 - **Later** suppresses only the current release; a newer version can prompt again.
-- Downloads are handed off to the system browser and never executed automatically.
+- **Download and Install** first refreshes release metadata and probes both the GitHub API and installer redirect node. It prefers the binary asset endpoint on `api.github.com`, with the browser download URL as a fallback.
+- Files are downloaded to `%LOCALAPPDATA%\aether-launcher-updater` with progress, speed, cancellation, resume, and verified-file reuse.
+- Installation requires an exact size and SHA-256 match before launching the Inno Setup installer.
+- Setup starts with `/SILENT /CLOSEAPPLICATIONS /NORESTART`; Windows may show UAC, after which the old launcher closes automatically.
 
 ## Publishing a release
 
@@ -26,7 +29,7 @@ Aether Launcher uses GitHub Releases directly as its update source. No separate 
 6. Put the release summary and changes in the Release body.
 7. Publish the Release.
 
-When GitHub provides an attachment `digest: sha256:...`, the launcher displays it automatically. Downloads still work when no digest is available.
+When GitHub provides an attachment `digest: sha256:...`, the launcher displays it and uses it for verification. Without a SHA-256 digest, in-app installation is disabled, while the GitHub release page remains available for manual download.
 
 ## Verification
 

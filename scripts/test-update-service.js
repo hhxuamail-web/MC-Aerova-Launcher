@@ -1,10 +1,12 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const crypto = require('crypto');
 const {
   UpdateService,
   compareVersions,
-  isAllowedReleaseUrl
+  isAllowedReleaseUrl,
+  isAllowedAssetApiUrl
 } = require('../src/main/update-service');
 
 function assert(condition, message) {
@@ -27,6 +29,7 @@ async function main() {
     assets: [
       {
         name: 'Aether-Launcher-2.1.0-setup.exe',
+        url: `https://api.github.com/repos/${repository}/releases/assets/12345`,
         browser_download_url: `https://github.com/${repository}/releases/download/v2.1.0/Aether-Launcher-2.1.0-setup.exe`,
         size: 112000000,
         digest: 'sha256:ABCDEF0123456789',
@@ -54,7 +57,9 @@ async function main() {
   assert(compareVersions('2.0.0', '2.0.0') === 0, '应识别相同版本');
   assert(compareVersions('2.0.0-beta.1', '2.0.0') < 0, '预发布应低于正式版');
   assert(isAllowedReleaseUrl(release.html_url, repository), '应允许当前仓库的 Release 页面');
+  assert(isAllowedAssetApiUrl(release.assets[0].url, repository), '应允许当前仓库的附件 API');
   assert(!isAllowedReleaseUrl('https://github.com/other/repo/releases/tag/v9', repository), '应拒绝其他仓库链接');
+  assert(!isAllowedAssetApiUrl('https://api.github.com/repos/other/repo/releases/assets/1', repository), '应拒绝其他仓库附件 API');
   assert(!isAllowedReleaseUrl('http://github.com/' + repository + '/releases/tag/v2.1.0', repository), '应拒绝非 HTTPS 链接');
 
   const first = await service.check({ force: true });
@@ -62,6 +67,7 @@ async function main() {
   assert(first.latestVersion === '2.1.0', '最新版本号错误');
   assert(first.asset?.sha256 === 'abcdef0123456789', '应解析 GitHub 附件 SHA-256');
   assert(first.asset?.url === release.assets[0].browser_download_url, '下载地址错误');
+  assert(first.asset?.apiUrl === release.assets[0].url, '附件 API 地址错误');
   assert(requests.length === 1 && requests[0].url.includes('/releases/latest'), '应请求 GitHub latest release');
   assert(service.downloadUrl() === release.assets[0].browser_download_url, '下载转接地址错误');
   assert(service.releasePageUrl() === release.html_url, '发布页地址错误');
@@ -98,16 +104,126 @@ async function main() {
   const offline = await service.check({ force: true });
   assert(offline.status === 'error' && offline.updateAvailable, '离线时应保留缓存的新版本提示并报告错误');
 
+  const installerBytes = Buffer.from('Aether Launcher installer test payload');
+  const installerDigest = crypto.createHash('sha256').update(installerBytes).digest('hex');
+  const downloadRelease = {
+    ...release,
+    assets: [{
+      ...release.assets[0],
+      size: installerBytes.length,
+      digest: `sha256:${installerDigest}`
+    }]
+  };
+  const downloadDir = path.join(tempDir, 'downloads');
+  const stages = [];
+  const progress = [];
+  let downloadCalls = 0;
+  const downloader = new UpdateService({
+    appVersion: '2.0.0',
+    repository,
+    cachePath: path.join(tempDir, 'download-cache.json'),
+    downloadDir,
+    now: () => now,
+    request: async () => ({ statusCode: 200, headers: {}, body: JSON.stringify(downloadRelease) }),
+    probe: async () => ({ ok: true, status: 200 }),
+    download: async (url, destination, options) => {
+      downloadCalls += 1;
+      fs.mkdirSync(path.dirname(destination), { recursive: true });
+      fs.writeFileSync(destination, installerBytes);
+      options.onProgress?.(installerBytes.length, installerBytes.length, {
+        destination,
+        url,
+        received: installerBytes.length,
+        total: installerBytes.length,
+        resumed: false
+      });
+      return { bytes: installerBytes.length };
+    }
+  });
+  downloader.initialize();
+  await downloader.check({ force: true });
+  const downloaded = await downloader.downloadInstaller({
+    onStage: (event) => stages.push(event.status),
+    onProgress: (event) => progress.push(event.progress),
+    onSpeed: () => {}
+  });
+  assert(downloaded.ok && fs.existsSync(downloaded.path), '应下载更新安装包');
+  assert(downloaded.sha256 === installerDigest && downloaded.size === installerBytes.length, '安装包校验信息错误');
+  assert(downloaded.name === 'Aether-Launcher-2.1.0-setup.exe', '更新安装包文件名错误');
+  assert(stages.includes('downloading') && stages.includes('verifying') && stages.at(-1) === 'ready', '更新下载阶段不完整');
+  assert(progress.includes(100), '更新下载进度应到达 100%');
+  const reused = await downloader.downloadInstaller();
+  assert(reused.ok && downloadCalls === 1, '已下载并通过校验的安装包应直接复用');
+  fs.writeFileSync(downloaded.path, Buffer.alloc(installerBytes.length, 0x58));
+  let tamperRejected = false;
+  try {
+    await downloader.verifyDownloadedInstaller();
+  } catch {
+    tamperRejected = true;
+  }
+  assert(tamperRejected && !fs.existsSync(downloaded.path), '被篡改的安装包必须被删除并拒绝安装');
+
+  const unsignedRelease = {
+    ...downloadRelease,
+    assets: [{ ...downloadRelease.assets[0], digest: null }]
+  };
+  const unsigned = new UpdateService({
+    appVersion: '2.0.0',
+    repository,
+    cachePath: path.join(tempDir, 'unsigned-cache.json'),
+    downloadDir: path.join(tempDir, 'unsigned-downloads'),
+    request: async () => ({ statusCode: 200, headers: {}, body: JSON.stringify(unsignedRelease) }),
+    probe: async () => ({ ok: true, status: 200 })
+  });
+  unsigned.initialize();
+  await unsigned.check({ force: true });
+  let missingDigestRejected = false;
+  try {
+    await unsigned.downloadInstaller();
+  } catch {
+    missingDigestRejected = true;
+  }
+  assert(missingDigestRejected, '缺少 SHA-256 时应拒绝自动下载安装');
+
+  let blockedDownloadCalls = 0;
+  const blocked = new UpdateService({
+    appVersion: '2.0.0',
+    repository,
+    cachePath: path.join(tempDir, 'blocked-cache.json'),
+    downloadDir: path.join(tempDir, 'blocked-downloads'),
+    request: async () => ({ statusCode: 200, headers: {}, body: JSON.stringify(downloadRelease) }),
+    probe: async () => { throw new Error('connection refused'); },
+    download: async () => {
+      blockedDownloadCalls += 1;
+    }
+  });
+  blocked.initialize();
+  let connectionRejected = false;
+  try {
+    await blocked.downloadInstaller();
+  } catch (error) {
+    connectionRejected = /无法连接 GitHub 下载节点/.test(error.message);
+  }
+  assert(connectionRejected && blockedDownloadCalls === 0, 'GitHub 连接失败时必须阻止下载');
+
   fs.rmSync(tempDir, { recursive: true, force: true });
   console.log(JSON.stringify({
     ok: true,
     version: first.latestVersion,
     asset: first.asset.name,
     cacheRequests: requests.length,
+    installerDownload: {
+      name: downloaded.name,
+      size: downloaded.size,
+      sha256: downloaded.sha256,
+      stages
+    },
     checks: {
       versioning: 3,
-      security: 3,
-      updateFlow: 8,
+      security: 5,
+      updateFlow: 10,
+      connectionPreflight: 1,
+      downloadAndVerify: 6,
       persistence: 2
     }
   }, null, 2));

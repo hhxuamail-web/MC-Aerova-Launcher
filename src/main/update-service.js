@@ -1,6 +1,9 @@
 const fs = require('fs');
+const fsp = fs.promises;
 const https = require('https');
+const crypto = require('crypto');
 const path = require('path');
+const { downloadFile: defaultDownloadFile, getNetworkFetch } = require('./download-engine');
 
 const DEFAULT_REPOSITORY = 'hhxuamail-web/MC-Aether-Launcher';
 const CACHE_TTL_MS = 8 * 60 * 60 * 1000;
@@ -68,6 +71,42 @@ function defaultRequest(url, headers = {}) {
   });
 }
 
+function sha256File(filePath) {
+  return new Promise((resolve, reject) => {
+    const hash = crypto.createHash('sha256');
+    const stream = fs.createReadStream(filePath);
+    stream.on('data', (chunk) => hash.update(chunk));
+    stream.on('error', reject);
+    stream.on('end', () => resolve(hash.digest('hex')));
+  });
+}
+
+async function defaultProbe(url, { signal, headers = {} } = {}) {
+  const fetchNetwork = getNetworkFetch();
+  const requestOptions = {
+    redirect: 'follow',
+    signal: signal || AbortSignal.timeout(10000),
+    headers: {
+      'User-Agent': 'Aether-Launcher-Updater',
+      'Accept-Encoding': 'identity',
+      ...headers
+    }
+  };
+  let response = await fetchNetwork(url, { ...requestOptions, method: 'HEAD' });
+  if (response.status === 405 || response.status === 403) {
+    await response.body?.cancel().catch(() => {});
+    response = await fetchNetwork(url, {
+      ...requestOptions,
+      method: 'GET',
+      headers: { ...requestOptions.headers, Range: 'bytes=0-0' }
+    });
+  }
+  const ok = response.status >= 200 && response.status < 400;
+  await response.body?.cancel().catch(() => {});
+  if (!ok) throw new Error(`GitHub 下载节点返回 ${response.status}`);
+  return { ok: true, status: response.status, url: response.url || url };
+}
+
 function isAllowedReleaseUrl(value, repository) {
   try {
     const parsed = new URL(String(value || ''));
@@ -75,6 +114,19 @@ function isAllowedReleaseUrl(value, repository) {
     return parsed.protocol === 'https:'
       && parsed.hostname === 'github.com'
       && parsed.pathname.toLowerCase().startsWith(expectedPrefix);
+  } catch {
+    return false;
+  }
+}
+
+function isAllowedAssetApiUrl(value, repository) {
+  try {
+    const parsed = new URL(String(value || ''));
+    const expectedPrefix = `/repos/${String(repository).toLowerCase()}/releases/assets/`;
+    return parsed.protocol === 'https:'
+      && parsed.hostname === 'api.github.com'
+      && parsed.pathname.toLowerCase().startsWith(expectedPrefix)
+      && /^\d+$/.test(parsed.pathname.slice(expectedPrefix.length));
   } catch {
     return false;
   }
@@ -94,6 +146,7 @@ function normalizeRelease(raw, repository) {
     .map((asset) => ({
       name: String(asset.name || 'Aether-Launcher-setup.exe').slice(0, 180),
       url: asset.browser_download_url,
+      apiUrl: isAllowedAssetApiUrl(asset.url, repository) ? asset.url : '',
       size: Math.max(0, Number(asset.size) || 0),
       sha256: String(asset.digest || '').replace(/^sha256:/i, '').toLowerCase() || null,
       downloadCount: Math.max(0, Number(asset.download_count) || 0)
@@ -116,13 +169,21 @@ class UpdateService {
     appVersion,
     repository = DEFAULT_REPOSITORY,
     cachePath,
+    downloadDir,
     request = defaultRequest,
+    download = defaultDownloadFile,
+    hashFile = sha256File,
+    probe = defaultProbe,
     now = () => Date.now()
   }) {
     this.appVersion = String(appVersion || '0.0.0').replace(/^v/i, '');
     this.repository = String(repository || DEFAULT_REPOSITORY);
     this.cachePath = cachePath;
+    this.downloadDir = downloadDir || path.join(path.dirname(cachePath || process.cwd()), 'updates');
     this.request = request;
+    this.download = download;
+    this.hashFile = hashFile;
+    this.probe = probe;
     this.now = now;
     this.cache = {};
     this.inFlight = null;
@@ -310,6 +371,176 @@ class UpdateService {
     const candidate = state.release?.htmlUrl || '';
     return isAllowedReleaseUrl(candidate, this.repository) ? candidate : '';
   }
+
+  installerTarget() {
+    const state = this.getState();
+    if (!state.updateAvailable || !state.asset) {
+      throw new Error('当前没有可下载的新版本');
+    }
+    const asset = state.asset;
+    if (!isAllowedReleaseUrl(asset.url, this.repository)) {
+      throw new Error('安装包地址不属于当前 GitHub 仓库');
+    }
+    if (!Number.isFinite(Number(asset.size)) || Number(asset.size) <= 0) {
+      throw new Error('发布页面未提供有效的安装包大小');
+    }
+    if (!/^[a-f0-9]{64}$/i.test(String(asset.sha256 || ''))) {
+      throw new Error('该 Release 未提供 SHA-256，无法安全自动安装');
+    }
+    const safeName = path.basename(String(asset.name || ''));
+    if (!/^Aether-Launcher-.*-setup\.exe$/i.test(safeName)) {
+      throw new Error('发布附件不是 Aether Launcher 安装程序');
+    }
+    return {
+      path: path.join(this.downloadDir, safeName),
+      asset: {
+        ...asset,
+        size: Number(asset.size),
+        sha256: String(asset.sha256).toLowerCase()
+      },
+      version: state.latestVersion
+    };
+  }
+
+  async verifyDownloadedInstaller() {
+    const target = this.installerTarget();
+    let stat;
+    try {
+      stat = await fsp.stat(target.path);
+    } catch {
+      throw new Error('更新安装包尚未下载');
+    }
+    if (!stat.isFile() || stat.size !== target.asset.size) {
+      await fsp.rm(target.path, { force: true }).catch(() => {});
+      throw new Error('更新安装包大小不正确，请重新下载');
+    }
+    const digest = await this.hashFile(target.path);
+    if (String(digest).toLowerCase() !== target.asset.sha256) {
+      await fsp.rm(target.path, { force: true }).catch(() => {});
+      throw new Error('更新安装包 SHA-256 校验失败，已删除损坏文件');
+    }
+    return {
+      ok: true,
+      path: target.path,
+      name: target.asset.name,
+      size: target.asset.size,
+      sha256: target.asset.sha256,
+      version: target.version
+    };
+  }
+
+  async testDownloadConnection(signal) {
+    const fresh = await this.check({ force: true });
+    if (signal?.aborted) throw new Error('更新下载已取消');
+    if (!fresh || fresh.status === 'error' || !fresh.ok) {
+      throw new Error(`无法连接 GitHub Releases：${fresh?.error || '网络或代理不可用'}`);
+    }
+    if (!fresh.updateAvailable || !fresh.asset) {
+      throw new Error('当前没有可下载的新版本');
+    }
+    const target = this.installerTarget();
+    if (signal?.aborted) throw new Error('更新下载已取消');
+    const candidates = target.asset.apiUrl
+      ? [
+        { url: target.asset.apiUrl, headers: { Accept: 'application/octet-stream' } },
+        { url: target.asset.url, headers: {} }
+      ]
+      : [{ url: target.asset.url, headers: {} }];
+    let lastProbeError;
+    for (const candidate of candidates) {
+      if (signal?.aborted) throw new Error('更新下载已取消');
+      try {
+        const probe = await this.probe(candidate.url, { signal, headers: candidate.headers });
+        if (probe?.ok) return fresh;
+        throw new Error('下载地址不可用');
+      } catch (error) {
+        lastProbeError = error;
+      }
+    }
+    if (signal?.aborted) throw new Error('更新下载已取消');
+    throw new Error(`无法连接 GitHub 下载节点：${lastProbeError?.message || '网络或代理不可用'}`);
+  }
+
+  async downloadInstaller({ signal, onProgress, onSpeed, onStage } = {}) {
+    onStage?.({ status: 'connecting' });
+    const fresh = await this.testDownloadConnection(signal);
+    onStage?.({ status: 'connected', version: fresh.latestVersion, fileName: fresh.asset.name });
+    const target = this.installerTarget();
+    try {
+      const existing = await this.verifyDownloadedInstaller();
+      onStage?.({ status: 'ready', version: target.version, fileName: target.asset.name });
+      return existing;
+    } catch {}
+    await fsp.mkdir(this.downloadDir, { recursive: true });
+    let received = 0;
+    let totalBytes = target.asset.size;
+    onStage?.({ status: 'downloading', version: target.version, fileName: target.asset.name });
+    onProgress?.({
+      bytes: 0,
+      totalBytes,
+      progress: 0,
+      speed: 0
+    });
+    try {
+      await this.download(target.asset.apiUrl || target.asset.url, target.path, {
+        fallbackUrl: target.asset.apiUrl ? target.asset.url : '',
+        headers: target.asset.apiUrl ? { Accept: 'application/octet-stream' } : {},
+        expectedSize: target.asset.size,
+        signal,
+        retries: 5,
+        timeout: 30 * 60 * 1000,
+        onProgress: (amount, reportedTotal, info = {}) => {
+          if (info.resumed && Number(info.received) === 0) {
+            received = Math.max(0, Number(info.resumedBytes) || 0);
+          } else {
+            received += Math.max(0, Number(amount) || 0);
+          }
+          totalBytes = Math.max(0, Number(reportedTotal) || target.asset.size);
+          onProgress?.({
+            bytes: Math.min(totalBytes || received, received),
+            totalBytes,
+            progress: totalBytes > 0 ? Math.min(99, Math.max(0, received / totalBytes * 100)) : 0,
+            speed: 0,
+            resumed: Boolean(info.resumed)
+          });
+        },
+        onSpeed: ({ speed }) => onSpeed?.({ speed: Math.max(0, Number(speed) || 0) })
+      });
+      onStage?.({ status: 'verifying', version: target.version, fileName: target.asset.name });
+      onProgress?.({
+        bytes: target.asset.size,
+        totalBytes: target.asset.size,
+        progress: 99,
+        speed: 0
+      });
+      const verified = await this.verifyDownloadedInstaller();
+      try {
+        const entries = await fsp.readdir(this.downloadDir, { withFileTypes: true });
+        for (const entry of entries) {
+          if (!entry.isFile() || !/\.exe$/i.test(entry.name)) continue;
+          const candidate = path.join(this.downloadDir, entry.name);
+          if (candidate.toLowerCase() !== target.path.toLowerCase()) await fsp.rm(candidate, { force: true });
+        }
+      } catch {}
+      onProgress?.({
+        bytes: target.asset.size,
+        totalBytes: target.asset.size,
+        progress: 100,
+        speed: 0
+      });
+      onStage?.({ status: 'ready', version: target.version, fileName: target.asset.name });
+      return verified;
+    } catch (error) {
+      const cancelled = signal?.aborted || /取消/.test(error?.message || '');
+      onStage?.({
+        status: cancelled ? 'cancelled' : 'error',
+        version: target.version,
+        fileName: target.asset.name,
+        error: error?.message || '更新下载失败'
+      });
+      throw error;
+    }
+  }
 }
 
 module.exports = {
@@ -319,5 +550,7 @@ module.exports = {
   compareVersions,
   parseVersion,
   isAllowedReleaseUrl,
-  normalizeRelease
+  isAllowedAssetApiUrl,
+  normalizeRelease,
+  sha256File
 };
