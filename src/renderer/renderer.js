@@ -5,6 +5,8 @@ const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => 
 
 const state = {
   settings: null,
+  sidebarCollapsed: false,
+  commandPalette: { items: [], index: 0 },
   versions: [],
   latest: null,
   instances: [],
@@ -454,6 +456,128 @@ function navigate(page) {
   } else {
     clearInterval(state.multiplayer.pollTimer);
     state.multiplayer.pollTimer = null;
+  }
+}
+
+function applySidebarState(collapsed = state.sidebarCollapsed) {
+  state.sidebarCollapsed = Boolean(collapsed);
+  $('.app-shell')?.classList.toggle('sidebar-collapsed', state.sidebarCollapsed);
+  $('#sidebarToggle')?.setAttribute('aria-expanded', String(!state.sidebarCollapsed));
+  $('#sidebarToggle')?.classList.toggle('active', state.sidebarCollapsed);
+  try {
+    localStorage.setItem('aether-sidebar-collapsed', state.sidebarCollapsed ? '1' : '0');
+  } catch {}
+}
+
+function toggleSidebar() {
+  applySidebarState(!state.sidebarCollapsed);
+}
+
+function commandPaletteCommands() {
+  const commands = [
+    { id: 'page-home', section: '页面', title: '首页', subtitle: '概览、最近实例和快捷入口', icon: 'home', keywords: 'home 首页 dashboard', run: () => navigate('home') },
+    { id: 'page-instances', section: '页面', title: '实例库', subtitle: '启动、维护和管理全部实例', icon: 'grid', keywords: 'instances 实例 游戏', run: () => navigate('instances') },
+    { id: 'page-discover', section: '页面', title: '下载中心', subtitle: 'Minecraft 版本、整合包和内容中心', icon: 'download', keywords: 'download 下载 版本', run: () => navigate('discover') },
+    { id: 'page-multiplayer', section: '页面', title: '多人游戏', subtitle: '陶瓦联机、服务器与多人游戏列表', icon: 'users', keywords: 'multiplayer 联机 服务器', run: () => navigate('multiplayer') },
+    { id: 'page-tools', section: '页面', title: '工具箱', subtitle: 'Java、体检、备份和服务器工具', icon: 'bolt', keywords: 'tools 工具 工具箱', run: () => navigate('tools') },
+    { id: 'page-settings', section: '页面', title: '设置', subtitle: '主题、下载源、Java 与性能设置', icon: 'settings', keywords: 'settings 设置 主题', run: () => navigate('settings') },
+    { id: 'action-create', section: '操作', title: '新建 Minecraft 实例', subtitle: '打开版本与加载器安装向导', icon: 'plus', keywords: 'create new instance 新建 安装', run: () => openCreate() },
+    { id: 'action-downloads', section: '操作', title: '打开下载列表', subtitle: '查看正在运行、暂停和完成的任务', icon: 'download', keywords: 'download queue tasks 下载 任务', run: () => { renderDownloadQueue(); openModal('downloadManagerModal'); } },
+    { id: 'action-health', section: '工具', title: '实例体检与修复', subtitle: '检查模组冲突、缺失前置和磁盘占用', icon: 'shield', keywords: 'health scan repair 体检 修复', run: () => openHealthTool() },
+    { id: 'action-java', section: '工具', title: 'Java 运行环境', subtitle: '扫描本机 Java 与运行时', icon: 'bolt', keywords: 'java runtime 运行环境', run: () => openJavaTool() },
+    { id: 'action-log', section: '工具', title: '启动日志诊断', subtitle: '分析最近一次游戏日志', icon: 'info', keywords: 'log diagnosis crash 日志 崩溃', run: () => openLogTool() },
+    { id: 'action-safe', section: '工具', title: '安全模式启动', subtitle: '临时移除模组并自动恢复', icon: 'shield', keywords: 'safe mode mods 安全模式', run: () => openSafeModeTool() },
+    { id: 'action-vault', section: '工具', title: '存档时光机', subtitle: '备份和回滚实例世界', icon: 'box', keywords: 'world backup restore 存档 备份 回滚', run: () => openWorldVaultTool() },
+    { id: 'action-server-builder', section: '工具', title: '一键开服', subtitle: '创建 Minecraft Java 服务端', icon: 'server', keywords: 'server forge 开服 服务器', run: () => openServerBuilderTool() },
+    { id: 'action-server-manager', section: '工具', title: '服务器管家', subtitle: '编辑服务器配置与备份', icon: 'server', keywords: 'server manager config 服务器 配置 管家', run: () => openServerManagerTool() },
+    { id: 'action-ping', section: '工具', title: '服务器状态检测', subtitle: '检测延迟、版本和在线人数', icon: 'globe', keywords: 'ping server status 服务器状态 延迟', run: () => openModal('serverPingModal') },
+    { id: 'tab-modpacks', section: '内容', title: '整合包市场', subtitle: '搜索并安装 Modrinth 整合包', icon: 'cube', keywords: 'modpack 整合包 market', run: () => { navigate('discover'); switchDiscoverTab('modpacks'); } },
+    { id: 'tab-mods', section: '内容', title: '模组中心', subtitle: '搜索兼容模组并解析前置', icon: 'box', keywords: 'mod 模组 library', run: () => { navigate('discover'); switchDiscoverTab('mods'); } },
+    { id: 'tab-resourcepacks', section: '内容', title: '资源包中心', subtitle: '查找和安装资源包', icon: 'grid', keywords: 'resourcepack 资源包', run: () => { navigate('discover'); switchDiscoverTab('resourcepacks'); } },
+    { id: 'tab-shaders', section: '内容', title: '光影中心', subtitle: '查找和安装光影包', icon: 'bolt', keywords: 'shader 光影', run: () => { navigate('discover'); switchDiscoverTab('shaders'); } },
+    { id: 'action-sidebar', section: '界面', title: state.sidebarCollapsed ? '展开侧栏' : '收起侧栏', subtitle: '切换导航栏宽度以获得更多内容空间', icon: 'menu', keywords: 'sidebar collapse 侧栏 收起 展开', run: () => toggleSidebar() }
+  ];
+  for (const instance of state.instances.slice(0, 10)) {
+    commands.push({
+      id: 'instance-' + instance.id,
+      section: '实例',
+      title: instance.name,
+      subtitle: `Minecraft ${instance.mcVersion} · ${loaderLabels[instance.loader] || instance.loader}`,
+      icon: 'play',
+      keywords: `${instance.name} ${instance.mcVersion} ${instance.loader} ${instance.modpack?.name || ''}`,
+      run: () => playInstance(instance.id)
+    });
+  }
+  return commands;
+}
+
+function renderCommandPalette(query = '') {
+  const terms = String(query || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const items = commandPaletteCommands()
+    .map((command, order) => {
+      const title = command.title.toLowerCase();
+      const haystack = `${command.title} ${command.subtitle} ${command.keywords} ${command.section}`.toLowerCase();
+      if (terms.some((term) => !haystack.includes(term))) return null;
+      let score = order * 0.01;
+      if (!terms.length) score += command.section === '页面' ? 0 : 4;
+      else {
+        if (terms.every((term) => title.includes(term))) score -= 30;
+        if (title.startsWith(terms[0])) score -= 20;
+        if (command.section === '页面') score -= 3;
+      }
+      return { command, score };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.score - b.score)
+    .slice(0, 18)
+    .map((item) => item.command);
+  state.commandPalette.items = items;
+  state.commandPalette.index = Math.min(state.commandPalette.index, Math.max(0, items.length - 1));
+  const results = $('#commandResults');
+  if (!items.length) {
+    results.innerHTML = '<div class="command-empty"><span><svg><use href="#i-search"/></svg></span><strong>没有匹配的命令</strong><p>试试输入“实例”“下载”“体检”“服务器”或“设置”。</p></div>';
+    return;
+  }
+  results.innerHTML = items.map((command, index) => `
+    <button class="command-item ${index === state.commandPalette.index ? 'selected' : ''}" type="button" data-command-index="${index}">
+      <span class="command-item-icon"><svg><use href="#i-${escapeHtml(command.icon)}"/></svg></span>
+      <span class="command-item-copy"><strong>${escapeHtml(command.title)}</strong><small>${escapeHtml(command.subtitle)}</small></span>
+      <em>${escapeHtml(command.section)}</em>
+      <svg class="command-item-arrow"><use href="#i-arrow"/></svg>
+    </button>`).join('');
+  results.querySelector('.command-item.selected')?.scrollIntoView({ block: 'nearest' });
+}
+
+function updateCommandPaletteSelection(nextIndex) {
+  const items = state.commandPalette.items;
+  if (!items.length) return;
+  state.commandPalette.index = (nextIndex + items.length) % items.length;
+  $$('#commandResults .command-item').forEach((item) => {
+    item.classList.toggle('selected', Number(item.dataset.commandIndex) === state.commandPalette.index);
+  });
+  $(`#commandResults .command-item[data-command-index="${state.commandPalette.index}"]`)?.scrollIntoView({ block: 'nearest' });
+}
+
+function openCommandPalette(initialQuery = '') {
+  const input = $('#commandPaletteInput');
+  input.value = initialQuery;
+  state.commandPalette.index = 0;
+  renderCommandPalette(initialQuery);
+  openModal('commandPaletteModal');
+  requestAnimationFrame(() => {
+    input.focus();
+    input.select();
+  });
+}
+
+async function runCommandPaletteItem(index = state.commandPalette.index) {
+  const command = state.commandPalette.items[index];
+  if (!command) return;
+  closeModal('commandPaletteModal');
+  try {
+    await command.run();
+  } catch (error) {
+    showToast('命令执行失败', error.message, 'error');
   }
 }
 
@@ -2807,6 +2931,34 @@ function renderHome() {
 
   const selected = state.instances.find((instance) => instance.id === state.lastPlayedId) || state.instances[0];
   $('#heroPlay span').textContent = selected ? (state.running.has(selected.id) ? '游戏运行中' : '快速开始') : '创建实例';
+  updateHeroDeck(selected);
+}
+
+function updateHeroDeck(selected = null) {
+  const totalPlaySeconds = state.instances.reduce((sum, instance) => sum + (Number(instance.playSeconds) || 0), 0);
+  $('#heroInstanceCount').textContent = String(state.instances.length);
+  $('#heroPlaytime').textContent = formatPlayDuration(totalPlaySeconds);
+  $('#heroJavaState').textContent = state.java ? '已就绪' : '未检测';
+  $('#heroDeckState').textContent = state.java ? '运行环境已就绪' : '需要检查 Java';
+  const featured = $('#heroDeckFeatured');
+  const launch = $('#heroDeckLaunch');
+  if (!selected) {
+    featured.innerHTML = `
+      <span class="hero-deck-icon"><svg><use href="#i-cube"/></svg></span>
+      <div><small>最近实例</small><strong>还没有可用实例</strong><span>从版本中心创建一个世界</span></div>`;
+    delete launch.dataset.play;
+    launch.disabled = true;
+    launch.innerHTML = '<svg><use href="#i-plus"/></svg><span>创建第一个实例</span>';
+    return;
+  }
+  const running = state.running.has(selected.id) || selected.running;
+  const loader = loaderLabels[selected.loader] || selected.loader || '原版';
+  featured.innerHTML = `
+    <span class="hero-deck-icon"><img src="./assets/instance-landscape.png" alt=""></span>
+    <div><small>${running ? '当前正在运行' : '最近实例'}</small><strong>${escapeHtml(selected.name)}</strong><span>Minecraft ${escapeHtml(selected.mcVersion)} · ${escapeHtml(loader)}</span></div>`;
+  launch.dataset.play = selected.id;
+  launch.disabled = running;
+  launch.innerHTML = `<svg><use href="#i-${running ? 'refresh' : 'play'}"/></svg><span>${running ? '游戏运行中' : `启动 ${escapeHtml(selected.name)}`}</span>`;
 }
 
 function instanceCard(instance) {
@@ -4721,6 +4873,33 @@ function bindEvents() {
     if (action === 'maximize') window.aether.window.toggleMaximize();
     if (action === 'close') window.aether.window.close();
   }));
+  try {
+    applySidebarState(localStorage.getItem('aether-sidebar-collapsed') === '1');
+  } catch {
+    applySidebarState(false);
+  }
+  $('#sidebarToggle').addEventListener('click', toggleSidebar);
+  $('#commandPaletteTrigger').addEventListener('click', () => openCommandPalette());
+  $('#commandPaletteInput').addEventListener('input', (event) => {
+    state.commandPalette.index = 0;
+    renderCommandPalette(event.target.value);
+  });
+  $('#commandPaletteInput').addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      updateCommandPaletteSelection(state.commandPalette.index + 1);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      updateCommandPaletteSelection(state.commandPalette.index - 1);
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      runCommandPaletteItem();
+    }
+  });
+  $('#commandResults').addEventListener('click', (event) => {
+    const item = event.target.closest('[data-command-index]');
+    if (item) runCommandPaletteItem(Number(item.dataset.commandIndex));
+  });
 
   document.addEventListener('click', async (event) => {
     if (!event.target.closest('[data-menu]') && !event.target.closest('.instance-menu')) {
@@ -6368,6 +6547,23 @@ function bindAppEvents() {
     }
   });
   document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if ($('#commandPaletteModal').classList.contains('open')) closeModal('commandPaletteModal');
+      else openCommandPalette();
+      return;
+    }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') {
+      event.preventDefault();
+      toggleSidebar();
+      return;
+    }
+    const typing = /^(?:INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
+    if (event.key === '/' && !typing && !$('.modal-backdrop.open')) {
+      event.preventDefault();
+      openCommandPalette();
+      return;
+    }
     if (event.key === 'Escape' && $('.seed-map-panel')?.classList.contains('map-fullscreen')) {
       setSeedMapFullscreen(false);
       return;
@@ -6389,7 +6585,7 @@ async function initialize() {
     const boot = await window.aether.bootstrap();
     state.settings = boot.settings;
     state.account = boot.account || { type: 'offline' };
-    if ($('#versionPill')) $('#versionPill').textContent = `v${boot.appVersion || '1.0.0'}`;
+    if ($('#versionPill')) $('#versionPill').textContent = `v${boot.appVersion || '2.0.0'}`;
     state.versions = boot.versions?.versions || [];
     state.latest = boot.versions?.latest || null;
     state.selectedVersion = state.latest?.release || state.versions.find((version) => version.type === 'release')?.id || null;

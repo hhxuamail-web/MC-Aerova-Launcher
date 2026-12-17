@@ -1,0 +1,64 @@
+const fs = require('fs/promises');
+const path = require('path');
+
+async function main() {
+  const root = process.cwd();
+  const [pkgText, html, css, renderer, main] = await Promise.all([
+    fs.readFile(path.join(root, 'package.json'), 'utf8'),
+    fs.readFile(path.join(root, 'src', 'renderer', 'index.html'), 'utf8'),
+    fs.readFile(path.join(root, 'src', 'renderer', 'styles.css'), 'utf8'),
+    fs.readFile(path.join(root, 'src', 'renderer', 'renderer.js'), 'utf8'),
+    fs.readFile(path.join(root, 'src', 'main', 'main.js'), 'utf8')
+  ]);
+  const pkg = JSON.parse(pkgText);
+  if (pkg.version !== '2.0.0') throw new Error('UI 发布版本必须为 2.0.0');
+  const htmlChecks = [
+    ['class="ui-v2"', '缺少 2.0 界面作用域'],
+    ['id="sidebarToggle"', '缺少侧栏收起按钮'],
+    ['id="commandPaletteTrigger"', '缺少命令面板入口'],
+    ['id="commandPaletteModal"', '缺少全局命令面板'],
+    ['id="heroDeckLaunch"', '缺少首页快捷启动台'],
+    ['id="heroDeckFeatured"', '缺少首页最近实例卡片']
+  ];
+  for (const [needle, message] of htmlChecks) {
+    if (!html.includes(needle)) throw new Error(message);
+  }
+  const rendererChecks = [
+    ['function commandPaletteCommands()', '缺少命令注册表'],
+    ['function applySidebarState(', '缺少侧栏状态持久化'],
+    ['function updateHeroDeck(', '缺少首页启动台更新逻辑'],
+    ["event.key.toLowerCase() === 'k'", '缺少 Ctrl+K 快捷键'],
+    ["event.key.toLowerCase() === 'b'", '缺少 Ctrl+B 快捷键'],
+    ['repairHealthReport', '缺少实例修复入口']
+  ];
+  for (const [needle, message] of rendererChecks) {
+    if (!renderer.includes(needle)) throw new Error(message);
+  }
+  const cssChecks = [
+    ['Aether Launcher 2.0 — Command Center UI', '缺少 2.0 视觉系统'],
+    ['body.ui-v2 .command-palette', '缺少命令面板样式'],
+    ['body.ui-v2 .hero-command-deck', '缺少首页启动台样式'],
+    ['body.ui-v2 .app-shell.sidebar-collapsed', '缺少侧栏收起样式'],
+    ['@media(prefers-reduced-motion:reduce)', '缺少减少动态效果适配']
+  ];
+  for (const [needle, message] of cssChecks) {
+    if (!css.includes(needle)) throw new Error(message);
+  }
+  if (!main.includes("screenshotPage === 'ui-interaction-audit'")) {
+    throw new Error('缺少 UI 交互验收入口');
+  }
+  console.log(JSON.stringify({
+    ok: true,
+    version: pkg.version,
+    checks: {
+      structure: htmlChecks.length,
+      interactions: rendererChecks.length,
+      visualSystem: cssChecks.length
+    }
+  }, null, 2));
+}
+
+main().catch((error) => {
+  console.error(error.stack || error);
+  process.exit(1);
+});

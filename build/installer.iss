@@ -1,5 +1,5 @@
 #define MyAppName "Aether Launcher"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "2.0.0"
 #define MyAppPublisher "Aether Launcher"
 #define MyAppExeName "Aether Launcher.exe"
 #define MyAppId "{{A83D6876-73B7-49E3-9F62-4ACB69D4EF13}"
@@ -30,7 +30,7 @@ AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 AppCopyright=Copyright (C) 2026 Aether Launcher
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion=2.0.0.0
 VersionInfoProductVersion={#MyAppVersion}
 VersionInfoProductName={#MyAppName}
 VersionInfoDescription={#MyAppName} official installer
@@ -84,8 +84,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#ProjectRoot}\dist\win-unpacked\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#ProjectRoot}\docs\README.zh-CN.md"; DestDir: "{app}\docs"; DestName: "README.zh-CN.md"; Flags: ignoreversion
 Source: "{#ProjectRoot}\docs\README.md"; DestDir: "{app}\docs"; DestName: "README.md"; Flags: ignoreversion
-Source: "{#ProjectRoot}\docs\RELEASE-NOTES-1.0.0.zh-CN.md"; DestDir: "{app}\docs"; Flags: ignoreversion
-Source: "{#ProjectRoot}\docs\RELEASE-NOTES-1.0.0.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "{#ProjectRoot}\docs\RELEASE-NOTES-2.0.0.zh-CN.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "{#ProjectRoot}\docs\RELEASE-NOTES-2.0.0.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "{#ProjectRoot}\docs\UNINSTALL.zh-CN.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "{#ProjectRoot}\docs\UNINSTALL.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 
@@ -112,23 +112,23 @@ const
 
 procedure InitializeWizard;
 begin
-  WizardForm.Caption := 'Aether Launcher 1.0.0';
+  WizardForm.Caption := 'Aether Launcher 2.0.0';
   if ActiveLanguage = 'chinesesimp' then
   begin
-    WizardForm.WelcomeLabel1.Caption := '安装 Aether Launcher 1.0.0';
+    WizardForm.WelcomeLabel1.Caption := '安装 Aether Launcher 2.0.0';
     WizardForm.WelcomeLabel2.Caption :=
-      '首个正式公开版。'#13#10#13#10 +
-      '可靠的镜像下载与文件校验、完整实例管理、Modrinth 内容中心、' +
-      '安全模式、存档时光机和一键开服都已整合到这一个版本中。'#13#10#13#10 +
+      '全面重做的 Command Center 界面。'#13#10#13#10 +
+      '统一的信息层级、更大的字号与控件、命令面板、快捷启动台、' +
+      '内容中心、实例体检修复、服务器管家和存档备份。'#13#10#13#10 +
       '安装程序会自动替换旧测试版，同时默认保留你的实例、存档和模组。';
   end
   else
   begin
-    WizardForm.WelcomeLabel1.Caption := 'Install Aether Launcher 1.0.0';
+    WizardForm.WelcomeLabel1.Caption := 'Install Aether Launcher 2.0.0';
     WizardForm.WelcomeLabel2.Caption :=
-      'The first official public release.'#13#10#13#10 +
-      'Verified mirror downloads, complete instance management, Modrinth content centers, ' +
-      'Safe Mode, World Time Machine, and One-Click Server Forge are included.'#13#10#13#10 +
+      'A fully redesigned Command Center interface.'#13#10#13#10 +
+      'Clearer hierarchy, larger controls, a global command palette, quick launch deck, ' +
+      'content centers, instance health repair, Server Control Room, and world backups.'#13#10#13#10 +
       'Setup replaces the previous test build while preserving existing instances, saves, and mods by default.';
   end;
 end;
