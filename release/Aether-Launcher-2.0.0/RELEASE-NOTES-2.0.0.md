@@ -10,6 +10,7 @@ Version 2.0.0 is the Command Center UI release. It keeps the verified download e
 - Added a global command palette with `Ctrl + K` and `/`, searchable across pages, tools, content centers, settings, actions, and installed instances.
 - Added a dashboard-style home page with a quick launch card, environment metrics, recent instances, shortcuts, calendar, and pinned worlds.
 - Rebuilt the instance creation flow as a two-column setup studio and converted common dialogs into right-side workspace sheets.
+- Rebuilt the Microsoft account flow as a two-column account center with separate identity, security, and device-code authorization sections.
 - Consolidated instance health scanning and repair into the Instance Library maintenance toolbar and removed the duplicate toolbox card.
 - Reworked every main page: Home, Instance Library, Download Center, Multiplayer, Toolbox, and Settings.
 - Restyled high-traffic dialogs including instance creation, health repair, Server Control Room, mod center details, backup flows, and task management.
