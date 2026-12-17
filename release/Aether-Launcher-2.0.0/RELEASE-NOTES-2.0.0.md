@@ -38,6 +38,7 @@ Version 2.0.0 is the Command Center UI release. It keeps the verified download e
 - Enabled off-screen render skipping for long card lists, paint containment for media frames, and lazy loading for remote card images.
 - Removed backdrop blur from the continuously updating task dock and paused its loading animation while hidden.
 - Unified keyboard focus outlines, scroll boundaries, and task-status colors across all 16 themes.
+- Rebuilt the instance creation studio with game-style icon steps, a live instance preview card, friendlier copy, clearer version/loader controls, cleaner review cards, and custom styling for dynamically generated mod remove/clear buttons instead of browser-default gray controls.
 
 ## Upgrade notes
 

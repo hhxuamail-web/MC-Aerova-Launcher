@@ -22,7 +22,10 @@ async function main() {
     ['id="commandPaletteModal"', '缺少全局命令面板'],
     ['id="heroDeckLaunch"', '缺少首页快捷启动台'],
     ['id="heroDeckFeatured"', '缺少首页最近实例卡片'],
-    ['id="toolHealth"', '缺少实例维护体检与修复入口']
+    ['id="toolHealth"', '缺少实例维护体检与修复入口'],
+    ['class="setup-world-card"', '缺少创建实例预览卡片'],
+    ['class="setup-form-surface"', '缺少创建实例配置面板'],
+    ['id="downloadWizardStepLabel"', '缺少创建向导步骤提示']
   ];
   for (const [needle, message] of htmlChecks) {
     if (!html.includes(needle)) throw new Error(message);
@@ -30,12 +33,16 @@ async function main() {
   if (html.includes('id="toolboxHealth"')) {
     throw new Error('实例体检仍残留在工具箱中');
   }
+  if (html.includes('VERSION INSTALLER') || html.includes('NEW WORKSPACE')) {
+    throw new Error('创建实例界面重新出现了工程化英文标签');
+  }
   const rendererChecks = [
     ['function commandPaletteCommands()', '缺少命令注册表'],
     ['function updateHeroDeck(', '缺少首页启动台更新逻辑'],
     ["event.key.toLowerCase() === 'k'", '缺少 Ctrl+K 快捷键'],
     ["addEventListener('dragstart'", '缺少图片拖拽拦截'],
-    ['repairHealthReport', '缺少实例修复入口']
+    ['repairHealthReport', '缺少实例修复入口'],
+    ['function updateCreateWorldPreview()', '缺少创建实例实时预览逻辑']
   ];
   for (const [needle, message] of rendererChecks) {
     if (!renderer.includes(needle)) throw new Error(message);
@@ -51,7 +58,9 @@ async function main() {
     ['.segmented button.active', '缺少分段标签激活态样式'],
     ['.fine-print {', '缺少弹窗提示信息图标排版样式'],
     ['-webkit-user-drag: none', '缺少全局图片禁止拖拽样式'],
-    ['prefers-reduced-motion', '缺少减少动态效果适配']
+    ['prefers-reduced-motion', '缺少减少动态效果适配'],
+    ['.setup-world-card {', '缺少创建实例预览卡样式'],
+    ['.setup-form-surface {', '缺少创建实例新配置面板样式']
   ];
   for (const [needle, message] of cssChecks) {
     if (!css.includes(needle)) throw new Error(message);
