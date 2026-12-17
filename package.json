@@ -8,7 +8,7 @@
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",
-    "check": "node --check src/main/main.js && node --check src/main/accounts.js && node --check src/main/download.js && node --check src/main/download-engine.js && node --check src/main/download-inventory.js && node --check src/main/images.js && node --check src/main/minecraft.js && node --check src/main/mirror.js && node --check src/main/multiplayer.js && node --check src/main/modrinth.js && node --check src/main/seed-map.js && node --check src/main/server-list.js && node --check src/main/server-ping.js && node --check src/main/store.js && node --check src/main/tasks.js && node --check src/preload.js && node --check src/renderer/renderer.js",
+    "check": "node --check src/main/main.js && node --check src/main/accounts.js && node --check src/main/download.js && node --check src/main/download-engine.js && node --check src/main/download-inventory.js && node --check src/main/images.js && node --check src/main/minecraft.js && node --check src/main/mirror.js && node --check src/main/multiplayer.js && node --check src/main/modrinth.js && node --check src/main/seed-map.js && node --check src/main/server-list.js && node --check src/main/server-ping.js && node --check src/main/store.js && node --check src/main/tasks.js && node --check src/preload.js && node --check src/renderer/task-coalescer.js && node --check src/renderer/renderer.js",
     "test:catalog": "node scripts/test-download-catalog.js",
     "test:all-versions": "node scripts/test-all-version-metadata.js",
     "test:concurrent": "node scripts/test-concurrent-downloads.js",
@@ -18,6 +18,7 @@
     "test:instance-java": "node scripts/test-instance-java.js",
     "test:task-state": "node scripts/test-task-state.js",
     "test:ui": "node scripts/test-ui-structure.js",
+    "test:ui-performance": "node scripts/test-ui-performance.js",
     "test:single-parent-task": "node scripts/test-single-parent-task.js",
     "test:fresh-download": "node scripts/test-fresh-instance-download.js",
     "test:rebuilt-download": "node scripts/test-rebuilt-download.js",
