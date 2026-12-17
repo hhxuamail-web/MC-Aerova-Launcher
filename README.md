@@ -1,13 +1,13 @@
-[README.md](https://github.com/user-attachments/files/36489721/README.md)
-# Aether Launcher 2.0.0
+[README.md](https://github.com/user-attachments/files/36508139/README.md)
+# Aether Launcher 2.0.2
 
 **A more complete, dependable, and practical Minecraft Java launcher**
 
-Aether Launcher 2.0.0 is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
+Aether Launcher 2.0.2 is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
 
-Version 2.0.0 retains the complete 1.0.0 download engine, maintenance tools, content centers, multiplayer support, and server workflows while rebuilding the interface structure and high-frequency task rendering path from the ground up. It is designed to feel straightforward for a first-time player and dependable for users who maintain many instances over time.
+Version 2.0.2 builds on the 2.0.1 in-app update flow with a startup release check and a centered update prompt. An undismissed release opens automatically about three seconds after launch, appears once per version per session, and returns for a newer release after **Later** is chosen. Connectivity preflight, resume, cancellation, SHA-256 verification, and Inno Setup installation remain included.
 
-> Version note: 1.0.0 was the first official public release. Version 2.0.0 is the comprehensive experience upgrade built on it and the recommended stable release.
+> Version note: 2.0.2 is the current recommended stable release, adding startup update push and a centered update sheet.
 
 ## Highlights
 
@@ -46,6 +46,16 @@ Version 2.0.0 retains the complete 1.0.0 download engine, maintenance tools, con
 - Modpack market with compatible versions, loaders, target runtime, and new-instance installation.
 - Resource packs, shaders, and data packs with project details and exact file-version selection.
 
+### GitHub Releases update checks
+
+- Checks the latest stable Release of `hhxuamail-web/MC-Aether-Launcher` after startup and caches the result for eight hours.
+- The persistent new-version entry lives only in **Settings → Launcher Updates**; the sidebar stays unchanged. An undismissed new release opens the update sheet automatically once after the startup check, and the title-bar version pill receives a badge.
+- The update sheet shows current and latest versions, release notes, installer name and size, plus the SHA-256 digest provided by GitHub.
+- **Download and Install** first verifies connectivity to GitHub Releases and the installer node, then downloads inside the launcher with progress, speed, cancellation, and resume support.
+- After download, the launcher verifies file size and SHA-256 before starting the Inno Setup installer; Windows may request administrator confirmation.
+- Failed checks fall back to the previous cache and never block normal launcher use.
+- See [Launcher Updates and Publishing](LAUNCHER-UPDATES.md) for the release workflow.
+
 ### Advanced toolbox
 
 - **Safe Mode Launch**: temporarily removes mods and restores them after game exit.
@@ -75,7 +85,7 @@ Requirements:
 - Internet access
 - At least 4 GB RAM; 8 GB or more is recommended for large modpacks
 
-1. Run `Aether-Launcher-2.0.0-setup.exe`.
+1. Run `Aether-Launcher-2.0.2-setup.exe`.
 2. Choose the installation directory.
 3. Optionally clear old test-build user data; this is disabled by default.
 4. Finish installation and launch Aether.
@@ -130,14 +140,14 @@ Always stop the server with `stop`; do not close the console window directly.
 ## Official release folder
 
 ```text
-release/Aether-Launcher-2.0.0
+release/Aether-Launcher-2.0.2
 ```
 
 It contains:
 
-- `Aether-Launcher-2.0.0-setup.exe`
+- `Aether-Launcher-2.0.2-setup.exe`
 - English and Chinese README files
-- English and Chinese 2.0.0 release notes
+- English and Chinese 2.0.2 release notes
 - `SHA256.txt`
 
 ## Verification
