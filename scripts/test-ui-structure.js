@@ -11,7 +11,7 @@ async function main() {
     fs.readFile(path.join(root, 'src', 'main', 'main.js'), 'utf8')
   ]);
   const pkg = JSON.parse(pkgText);
-  if (pkg.version !== '2.0.0') throw new Error('UI 发布版本必须为 2.0.0');
+  if (pkg.version !== '2.0.1') throw new Error('UI 发布版本必须为 2.0.1');
   const htmlChecks = [
     ['class="ui-v2"', '缺少 2.0 界面作用域'],
     ['class="app-body"', '缺少应用主体布局'],
