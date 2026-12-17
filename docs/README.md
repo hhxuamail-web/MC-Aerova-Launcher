@@ -45,6 +45,15 @@ Version 2.0.0 retains the complete 1.0.0 download engine, maintenance tools, con
 - Modpack market with compatible versions, loaders, target runtime, and new-instance installation.
 - Resource packs, shaders, and data packs with project details and exact file-version selection.
 
+### GitHub Releases update checks
+
+- Checks the latest stable Release of `hhxuamail-web/MC-Aether-Launcher` after startup and caches the result for eight hours.
+- The persistent new-version entry lives only in **Settings → Launcher Updates**; the sidebar stays unchanged, while a badge appears on the title-bar version number.
+- The update sheet shows current and latest versions, release notes, installer name and size, plus the SHA-256 digest provided by GitHub.
+- **Go to Download** hands off to the system browser and never downloads or launches the installer automatically.
+- Failed checks fall back to the previous cache and never block normal launcher use.
+- See [Launcher Updates and Publishing](LAUNCHER-UPDATES.md) for the release workflow.
+
 ### Advanced toolbox
 
 - **Safe Mode Launch**: temporarily removes mods and restores them after game exit.
@@ -162,6 +171,7 @@ npm run dist
 - [Download Center](DOWNLOAD-CENTER.md)
 - [Mod Center](MOD-CENTER.md)
 - [Advanced Toolbox](ADVANCED-TOOLS.md)
+- [Launcher Updates and Publishing](LAUNCHER-UPDATES.md)
 - [Uninstaller](UNINSTALL.md)
 - [2.0.0 release notes](RELEASE-NOTES-2.0.0.md)
 

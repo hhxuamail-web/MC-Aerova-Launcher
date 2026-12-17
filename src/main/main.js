@@ -23,6 +23,8 @@ const { fetchImageDataUrl } = require('./images');
 const { SEED_MAP_ISOLATION_SCRIPT } = require('./seed-map');
 const { MultiplayerService } = require('./multiplayer');
 const { pingMinecraftServer } = require('./server-ping');
+const { UpdateService, DEFAULT_REPOSITORY, CACHE_TTL_MS } = require('./update-service');
+const { getNetworkFetch } = require('./download-engine');
 
 app.setName('Aether Launcher');
 const devMode = process.argv.includes('--dev') || process.argv.includes('--screenshot');
@@ -47,6 +49,9 @@ let multiplayerShutdownComplete = false;
 let activeMicrosoftLogin = null;
 let microsoftLoginStarting = false;
 let seedMapGuest = null;
+let updateService = null;
+let updateCheckTimer = null;
+let updateRepeatTimer = null;
 const pendingTaskUpdates = new Map();
 let taskUpdateFlushTimer = null;
 
@@ -173,6 +178,38 @@ async function createServices() {
   });
   await minecraft.initialize();
   modrinth = new ModrinthService({ minecraft, tasks });
+}
+
+function scheduleUpdateChecks() {
+  clearTimeout(updateCheckTimer);
+  clearInterval(updateRepeatTimer);
+  updateCheckTimer = null;
+  updateRepeatTimer = null;
+  if (!updateService || screenshotPage || process.env.AETHER_DISABLE_UPDATE_CHECK === '1') return;
+  const runCheck = async () => {
+    const state = await updateService.check();
+    send('update:state', state);
+  };
+  updateCheckTimer = setTimeout(runCheck, 6000);
+  updateRepeatTimer = setInterval(runCheck, CACHE_TTL_MS);
+}
+
+async function requestGitHubUpdate(url, headers) {
+  const response = await getNetworkFetch()(url, {
+    headers,
+    signal: AbortSignal.timeout(7000)
+  });
+  const body = await response.text();
+  if (Buffer.byteLength(body, 'utf8') > 512 * 1024) throw new Error('更新信息响应过大');
+  const normalizedHeaders = {};
+  response.headers.forEach((value, key) => {
+    normalizedHeaders[String(key).toLowerCase()] = value;
+  });
+  return {
+    statusCode: response.status,
+    headers: normalizedHeaders,
+    body
+  };
 }
 
 async function isolateSeedMapGuest(guest, maxAttempts = 24) {
@@ -309,6 +346,7 @@ function createWindow() {
   mainWindow.webContents.on('render-process-gone', (_event, details) => startupLog('render-process-gone', details));
   mainWindow.on('closed', () => startupLog('window-closed'));
   mainWindow.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
+  mainWindow.webContents.once('did-finish-load', scheduleUpdateChecks);
   mainWindow.once('ready-to-show', () => {
     startupLog('ready-to-show');
     if (screenshotPath) {
@@ -433,6 +471,10 @@ function createWindow() {
                           ? "(async()=>{navigate('tools'); const server={name:'Aether 26.3 Server',folderName:'Aether 26.3 Server',mcVersion:'26.3',port:25567,onlineMode:false,running:false,jarBytes:52428800}; const settings={motd:'Aether 生存服',port:25567,maxPlayers:20,difficulty:'normal',gamemode:'survival',viewDistance:10,simulationDistance:10,spawnProtection:16,pvp:true,whiteList:true,enforceWhitelist:true,onlineMode:false,enableCommandBlock:true}; const backups=[{path:'C:/preview/backup.aetherbackup',fileName:'Aether-2026-12-16.aetherbackup',serverName:server.name,mcVersion:'26.3',worldName:'world',createdAt:new Date().toISOString(),size:83886080},{path:'C:/preview/backup2.aetherbackup',fileName:'Aether-2026-12-15.aetherbackup',serverName:server.name,mcVersion:'26.3',worldName:'world',createdAt:new Date(Date.now()-86400000).toISOString(),size:79691776}]; state.serverManager.servers=[server]; state.serverManager.folderName=server.folderName; $('#serverManagerSelect').innerHTML='<option value=\"'+server.folderName+'\">'+server.name+' · '+server.mcVersion+' · '+server.port+'</option>'; $('#serverManagerSelect').value=server.folderName; renderServerManagerDetails({server,settings,worldName:'world',worldReady:true,backups}); switchServerManagerTab('backups'); openModal('serverManagerModal'); await new Promise(r=>setTimeout(r,500));})();"
 : screenshotPage === 'command-palette'
                           ? "(async()=>{navigate('home'); await new Promise(r=>setTimeout(r,600)); openCommandPalette(); await new Promise(r=>setTimeout(r,500));})();"
+: screenshotPage === 'update-available'
+                          ? "(async()=>{const now=new Date().toISOString();const releaseUrl='https://github.com/hhxuamail-web/MC-Aether-Launcher/releases/tag/v2.1.0';const assetUrl='https://github.com/hhxuamail-web/MC-Aether-Launcher/releases/download/v2.1.0/Aether-Launcher-2.1.0-setup.exe';const asset={name:'Aether-Launcher-2.1.0-setup.exe',url:assetUrl,size:112454478,sha256:'139a6d81caaf3c27eb5385915626020917bca1c8300202155a41baf85864bd7b',downloadCount:128};applyUpdateState({ok:true,status:'available',currentVersion:'2.0.0',latestVersion:'2.1.0',updateAvailable:true,dismissed:false,fromCache:false,checkedAt:Date.now(),error:'',release:{version:'2.1.0',tagName:'v2.1.0',title:'Aether Launcher 2.1.0',notes:'## 更新内容\\n- 新增启动器更新检查与浏览器下载转接\\n- 优化实例创建和任务管理体验\\n- 修复若干显示与下载问题',htmlUrl:releaseUrl,publishedAt:now,prerelease:false,installer:asset},asset,releasePageUrl:releaseUrl});navigate('settings');await new Promise(r=>setTimeout(r,200));openModal('updateModal');await new Promise(r=>setTimeout(r,350));})();"
+: screenshotPage === 'update-settings'
+                          ? "(async()=>{const now=new Date().toISOString();const releaseUrl='https://github.com/hhxuamail-web/MC-Aether-Launcher/releases/tag/v2.1.0';const asset={name:'Aether-Launcher-2.1.0-setup.exe',url:'https://github.com/hhxuamail-web/MC-Aether-Launcher/releases/download/v2.1.0/Aether-Launcher-2.1.0-setup.exe',size:112454478,sha256:'139a6d81caaf3c27eb5385915626020917bca1c8300202155a41baf85864bd7b'};applyUpdateState({ok:true,status:'available',currentVersion:'2.0.0',latestVersion:'2.1.0',updateAvailable:true,dismissed:false,release:{version:'2.1.0',tagName:'v2.1.0',title:'Aether Launcher 2.1.0',notes:'',htmlUrl:releaseUrl,publishedAt:now,installer:asset},asset,releasePageUrl:releaseUrl});navigate('settings');await new Promise(r=>setTimeout(r,250));document.querySelector('.launcher-update-section')?.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,350));})();"
 : screenshotPage === 'ui-interaction-audit'
                           ? "(async()=>{navigate('home'); await new Promise(r=>setTimeout(r,200)); const sidebar=document.querySelector('.sidebar'); const navActive=document.querySelector('.sidebar .nav-item.active')?.dataset.page; openCommandPalette('体检'); await new Promise(r=>setTimeout(r,150)); const filtered=[...document.querySelectorAll('#commandResults .command-item strong')].map(el=>el.textContent); $('#commandPaletteInput').value='服务器'; $('#commandPaletteInput').dispatchEvent(new Event('input',{bubbles:true})); await new Promise(r=>setTimeout(r,100)); const serverCommands=[...document.querySelectorAll('#commandResults .command-item strong')].map(el=>el.textContent); closeModal('commandPaletteModal'); const deck=document.querySelector('#heroDeckLaunch'); console.log('UI_AUDIT '+JSON.stringify({sidebar:Boolean(sidebar),navItems:document.querySelectorAll('.sidebar .nav-item').length,navActive,filtered,serverCommands,heroDeckDisabled:deck?.disabled,heroDeckLabel:deck?.textContent?.trim()})); await new Promise(r=>setTimeout(r,300));})();"
 : screenshotPage === 'ui-drag-audit'
@@ -478,7 +520,7 @@ function createWindow() {
             await new Promise((resolve) => setTimeout(resolve, screenshotPage === 'modpacks' ? 9000 : screenshotPage === 'mods' ? 4200 : screenshotPage === 'library' ? 5200 : screenshotPage === 'create-fabric' ? 4200 : screenshotPage === 'preview' ? 6500 : screenshotPage === 'modpack-forge' ? 8500 : 900));
           }
           if (screenshotPage) {
-            const debug = await mainWindow.webContents.executeJavaScript(`JSON.stringify({ pages: [...document.querySelectorAll('.page')].map(p => ({ id: p.id, cls: p.className, display: getComputedStyle(p).display, height: p.offsetHeight, rect: p.getBoundingClientRect().toJSON() })), pagination: [...document.querySelectorAll('.pagination-v2')].map(p => ({ id: p.id, text: p.innerText, buttons: [...p.querySelectorAll('.pagination-page')].map(b => ({ page: b.dataset.pageTarget, active: b.classList.contains('active'), disabled: b.disabled })) })), content: { scrollTop: document.querySelector('.content').scrollTop, height: document.querySelector('.content').offsetHeight }, seedMap: (() => { const frame = document.querySelector('#seedMapFrame'); const loading = document.querySelector('#seedMapLoading'); const empty = document.querySelector('#seedMapEmpty'); return { frame: frame?.getBoundingClientRect().toJSON() || null, frameDisplay: frame ? getComputedStyle(frame).display : null, loading: loading ? getComputedStyle(loading).display : null, empty: empty ? getComputedStyle(empty).display : null, seedInput: document.querySelector('#toolSeedInput')?.value || '', featureInput: document.querySelector('#seedFeatureSearch')?.value || '', currentSeed: document.querySelector('#seedMapCurrentSeed')?.textContent || '', status: document.querySelector('#seedMapStatus')?.textContent || '' }; })(), terracottaThemeAudit: window.__terracottaThemeAudit || null, healthScanElapsed: window.__healthScanElapsed || null, migrationLivePlan: window.__migrationLivePlan || null, toolDebug: window.__toolDebug || null, confirmZ: (()=>{const el=document.querySelector('#confirmModal');return el?{open:el.classList.contains('open'),z:getComputedStyle(el).zIndex}:null;})(), zoomState: window.__zoomState || null, staleTaskStatus: window.__staleTaskStatus || null, performanceAudit: window.__performanceAudit || null, liveDownload: [...state.tasks.values()].map(task=>({id:task.id,title:task.title,stage:task.stage,detail:task.detail,progress:task.progress,bytes:task.bytes,totalBytes:task.totalBytes,networkBytes:task.networkBytes,speed:task.speed,status:task.status,currentFile:task.currentFile,revision:task.revision})), liveDownloadComplete: window.__liveDownloadComplete || null, liveDownloadError: window.__liveDownloadError || null, error: window.__lastError || null })`);
+            const debug = await mainWindow.webContents.executeJavaScript(`JSON.stringify({ pages: [...document.querySelectorAll('.page')].map(p => ({ id: p.id, cls: p.className, display: getComputedStyle(p).display, height: p.offsetHeight, rect: p.getBoundingClientRect().toJSON() })), pagination: [...document.querySelectorAll('.pagination-v2')].map(p => ({ id: p.id, text: p.innerText, buttons: [...p.querySelectorAll('.pagination-page')].map(b => ({ page: b.dataset.pageTarget, active: b.classList.contains('active'), disabled: b.disabled })) })), content: { scrollTop: document.querySelector('.content').scrollTop, height: document.querySelector('.content').offsetHeight }, seedMap: (() => { const frame = document.querySelector('#seedMapFrame'); const loading = document.querySelector('#seedMapLoading'); const empty = document.querySelector('#seedMapEmpty'); return { frame: frame?.getBoundingClientRect().toJSON() || null, frameDisplay: frame ? getComputedStyle(frame).display : null, loading: loading ? getComputedStyle(loading).display : null, empty: empty ? getComputedStyle(empty).display : null, seedInput: document.querySelector('#toolSeedInput')?.value || '', featureInput: document.querySelector('#seedFeatureSearch')?.value || '', currentSeed: document.querySelector('#seedMapCurrentSeed')?.textContent || '', status: document.querySelector('#seedMapStatus')?.textContent || '' }; })(), terracottaThemeAudit: window.__terracottaThemeAudit || null, healthScanElapsed: window.__healthScanElapsed || null, migrationLivePlan: window.__migrationLivePlan || null, toolDebug: window.__toolDebug || null, launcherUpdate: state.updates.data ? { status: state.updates.data.status, currentVersion: state.updates.data.currentVersion, latestVersion: state.updates.data.latestVersion, updateAvailable: state.updates.data.updateAvailable, dismissed: state.updates.data.dismissed } : null, confirmZ: (()=>{const el=document.querySelector('#confirmModal');return el?{open:el.classList.contains('open'),z:getComputedStyle(el).zIndex}:null;})(), zoomState: window.__zoomState || null, staleTaskStatus: window.__staleTaskStatus || null, performanceAudit: window.__performanceAudit || null, liveDownload: [...state.tasks.values()].map(task=>({id:task.id,title:task.title,stage:task.stage,detail:task.detail,progress:task.progress,bytes:task.bytes,totalBytes:task.totalBytes,networkBytes:task.networkBytes,speed:task.speed,status:task.status,currentFile:task.currentFile,revision:task.revision})), liveDownloadComplete: window.__liveDownloadComplete || null, liveDownloadError: window.__liveDownloadError || null, error: window.__lastError || null })`);
             console.log('SCREENSHOT_DEBUG', debug);
           }
           const image = await mainWindow.webContents.capturePage();
@@ -526,6 +568,24 @@ function registerIpc() {
 
   ipcMain.handle('versions:list', async (_event, force) => minecraft.getVersionCatalog(Boolean(force)));
   ipcMain.handle('versions:details', async (_event, versionId) => minecraft.getVersionDownloadInfo(versionId));
+  ipcMain.handle('updates:get-state', async () => updateService?.getState() || null);
+  ipcMain.handle('updates:check', async () => {
+    const state = await updateService.check({ force: true });
+    return state;
+  });
+  ipcMain.handle('updates:dismiss', async (_event, version) => updateService?.dismiss(version) || null);
+  ipcMain.handle('updates:open-download', async () => {
+    const url = updateService?.downloadUrl();
+    if (!url) throw new Error('当前没有可下载的新版本');
+    await shell.openExternal(url);
+    return true;
+  });
+  ipcMain.handle('updates:open-release', async () => {
+    const url = updateService?.releasePageUrl();
+    if (!url) throw new Error('当前没有可查看的发布页面');
+    await shell.openExternal(url);
+    return true;
+  });
   ipcMain.handle('tasks:get', async (_event, taskId) => tasks.get(taskId));
   ipcMain.handle('tasks:list', async () => tasks.list());
   ipcMain.handle('tasks:pause', async (_event, taskId) => tasks.pause(taskId));
@@ -822,6 +882,13 @@ if (!gotSingleInstanceLock) {
     const accountStorage = accountService.getStorageState();
     if (accountStorage.warning) startupLog('account-storage-warning', accountStorage.warning);
     tasks = new TaskManager(send, path.join(app.getPath('userData'), 'logs', 'downloads.log'));
+    updateService = new UpdateService({
+      appVersion: app.getVersion(),
+      repository: process.env.AETHER_UPDATE_REPOSITORY || DEFAULT_REPOSITORY,
+      cachePath: path.join(app.getPath('userData'), 'update-cache.json'),
+      request: requestGitHubUpdate
+    });
+    updateService.initialize();
     multiplayerService = new MultiplayerService({
       dataDir: app.getPath('userData'),
       getPlayerName: () => accountService?.getPublicAccount()?.name || settingsStore?.get('playerName') || 'Steve',
@@ -848,6 +915,8 @@ app.on('window-all-closed', () => {
 });
 
 app.on('before-quit', (event) => {
+  clearTimeout(updateCheckTimer);
+  clearInterval(updateRepeatTimer);
   if (multiplayerShutdownComplete || !multiplayerService?.port) return;
   event.preventDefault();
   multiplayerService.stop()

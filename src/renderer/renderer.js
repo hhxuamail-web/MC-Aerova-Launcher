@@ -122,6 +122,8 @@ const state = {
     savedServers: { instanceId: null, items: [], loading: false, error: '', loaded: false }
   },
   account: { type: 'offline' },
+  launcherVersion: '2.0.0',
+  updates: { data: null, checking: false, lastPromptedVersion: '' },
   microsoftLogin: null,
   bootError: null
 };
@@ -494,6 +496,7 @@ function commandPaletteCommands() {
     { id: 'page-settings', section: '页面', title: '设置', subtitle: '主题、下载源、Java 与性能设置', icon: 'settings', keywords: 'settings 设置 主题', run: () => navigate('settings') },
     { id: 'action-create', section: '操作', title: '新建 Minecraft 实例', subtitle: '打开版本与加载器安装向导', icon: 'plus', keywords: 'create new instance 新建 安装', run: () => openCreate() },
     { id: 'action-downloads', section: '操作', title: '打开下载列表', subtitle: '查看正在运行、暂停和完成的任务', icon: 'download', keywords: 'download queue tasks 下载 任务', run: () => { openModal('downloadManagerModal'); renderDownloadQueue(); } },
+    { id: 'action-update', section: '操作', title: '检查启动器更新', subtitle: '从 GitHub Releases 检查新的正式版本', icon: 'refresh', keywords: 'update upgrade version 更新 升级 新版本', run: () => refreshLauncherUpdates({ force: true, open: true, announce: true }) },
     { id: 'action-health', section: '工具', title: '实例体检与修复', subtitle: '检查模组冲突、缺失前置和磁盘占用', icon: 'shield', keywords: 'health scan repair 体检 修复', run: () => openHealthTool($('#toolInstanceSelect')?.value || '') },
     { id: 'action-java', section: '工具', title: 'Java 运行环境', subtitle: '扫描本机 Java 与运行时', icon: 'bolt', keywords: 'java runtime 运行环境', run: () => openJavaTool() },
     { id: 'action-log', section: '工具', title: '启动日志诊断', subtitle: '分析最近一次游戏日志', icon: 'info', keywords: 'log diagnosis crash 日志 崩溃', run: () => openLogTool() },
@@ -6095,7 +6098,223 @@ async function showTaskCompleted(detail = '下载与创建完成', taskId = stat
   if (latest?.status === 'success') scheduleTaskDockClose(5000);
 }
 
+function updateVersionLabel(value) {
+  const version = String(value || '').replace(/^v/i, '');
+  return version ? `v${version}` : '—';
+}
+
+function formatUpdateDate(value) {
+  const timestamp = Date.parse(value || '');
+  if (!Number.isFinite(timestamp)) return '';
+  return new Date(timestamp).toLocaleString('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  });
+}
+
+function cleanReleaseNotes(value) {
+  return String(value || '')
+    .replace(/\r/g, '')
+    .replace(/^#{1,6}\s*(?:更新内容|更新说明|更新亮点|What's new)\s*$/gim, '')
+    .replace(/^#{1,6}\s*/gm, '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/^\s*[-*]\s+/gm, '• ')
+    .trim()
+    .slice(0, 6000);
+}
+
+function launcherUpdateSummary(data) {
+  const status = state.updates.checking ? 'checking' : data?.status || 'idle';
+  const checked = formatUpdateDate(data?.release?.publishedAt || data?.checkedAt);
+  if (status === 'checking') return '正在连接 GitHub Releases 检查新版本...';
+  if (status === 'available') return `发现新版本 ${updateVersionLabel(data.latestVersion)}${checked ? ` · 发布于 ${checked}` : ''}`;
+  if (status === 'up-to-date') return `已经是最新版本${checked ? ` · 最近更新于 ${checked}` : ''}`;
+  if (status === 'no-release') return 'GitHub Releases 中暂时没有已发布的版本';
+  if (status === 'error') return `检查失败：${data?.error || '无法连接 GitHub'}`;
+  return '尚未检查更新';
+}
+
+function renderUpdateModal() {
+  const modal = $('#updateModal');
+  if (!modal) return;
+  const data = state.updates.data;
+  const checking = state.updates.checking;
+  const status = checking ? 'checking' : data?.status || 'idle';
+  const available = Boolean(data?.updateAvailable);
+  const current = data?.currentVersion || state.launcherVersion;
+  const latest = data?.latestVersion || '';
+  const titles = {
+    checking: '正在检查更新',
+    available: `发现新版本 ${updateVersionLabel(latest)}`,
+    'up-to-date': '当前已经是最新版本',
+    'no-release': '暂未发布新版本',
+    error: '检查更新失败',
+    idle: '启动器更新'
+  };
+  setTextIfChanged($('#updateModalTitle'), titles[status] || titles.idle);
+  setTextIfChanged($('#updateModalSubtitle'), available
+    ? 'GitHub Releases 已提供新的 Windows 安装程序，可查看说明后前往浏览器下载。'
+    : launcherUpdateSummary(data));
+  setTextIfChanged($('#updateCurrentVersion'), updateVersionLabel(current));
+  setTextIfChanged($('#updateLatestVersion'), updateVersionLabel(latest));
+  setTextIfChanged($('#updateRouteLabel'), status === 'available' ? '可以更新' : status === 'up-to-date' ? '已是最新' : status === 'checking' ? '检查中' : status === 'error' ? '连接失败' : status === 'no-release' ? '暂无发布' : '尚未检查');
+  const routeState = $('#updateRouteState');
+  if (routeState) routeState.className = `update-route-state ${status}`;
+  const published = formatUpdateDate(data?.release?.publishedAt);
+  setTextIfChanged($('#updatePublishedAt'), published ? `发布于 ${published}` : '');
+  const asset = data?.asset;
+  const assetCard = $('#updateAssetCard');
+  assetCard?.classList.toggle('unavailable', !asset);
+  if (asset) {
+    setTextIfChanged($('#updateAssetName'), asset.name);
+    const pieces = [];
+    if (asset.size) pieces.push(formatBytes(asset.size));
+    if (asset.sha256) pieces.push(`SHA-256 ${asset.sha256.slice(0, 12)}…`);
+    pieces.push('由 GitHub Releases 提供');
+    setTextIfChanged($('#updateAssetMeta'), pieces.join(' · '));
+  } else if (available) {
+    setTextIfChanged($('#updateAssetName'), '前往 GitHub Releases 选择安装包');
+    setTextIfChanged($('#updateAssetMeta'), '将打开该版本的发布页面');
+  } else {
+    setTextIfChanged($('#updateAssetName'), '等待新的正式版本');
+    setTextIfChanged($('#updateAssetMeta'), status === 'error' ? '请稍后重试' : '当前没有可下载的新版本');
+  }
+  let notes = '';
+  if (status === 'checking') notes = '正在连接 api.github.com，读取最新正式 Release 与下载文件信息...';
+  else if (status === 'error') notes = `${data?.error || '检查更新失败'}\n\n请检查网络连接，或稍后手动重试。更新检查失败不会影响启动器正常使用。`;
+  else if (status === 'no-release') notes = 'GitHub Releases 中还没有已发布的正式版本。\n\n发布首个 Release 后，旧版本启动器会自动看到这条更新提示。';
+  else if (status === 'up-to-date') notes = '你正在使用最新的正式版本，不需要下载或覆盖任何文件。';
+  else if (available) notes = cleanReleaseNotes(data?.release?.notes) || '新版本已经发布，可前往 GitHub Releases 查看详情并下载安装包。';
+  else notes = '点击“检查更新”可从 GitHub Releases 获取最新版本信息。';
+  setTextIfChanged($('#updateNotes'), notes);
+  const downloadButton = $('#updateDownload');
+  downloadButton.disabled = checking || !available;
+  $('#updateDismiss').classList.toggle('hidden', !available);
+  $('#updateReleasePage').classList.toggle('hidden', !(available && data?.release?.htmlUrl));
+}
+
+function renderLauncherUpdateState() {
+  const data = state.updates.data;
+  const current = data?.currentVersion || state.launcherVersion;
+  const latest = data?.latestVersion || '';
+  const available = Boolean(data?.updateAvailable && !data?.dismissed);
+  const checking = state.updates.checking;
+  const versionPill = $('#versionPill');
+  setTextIfChanged(versionPill, updateVersionLabel(current));
+  versionPill?.classList.toggle('has-update', available);
+  if (versionPill) versionPill.title = available ? `发现新版本 ${updateVersionLabel(latest)}` : '检查启动器更新';
+  setTextIfChanged($('#launcherUpdateCurrent'), `当前版本 ${updateVersionLabel(current)}`);
+  let settingsMessage = launcherUpdateSummary(data);
+  if (data?.updateAvailable && data?.dismissed) settingsMessage = `${updateVersionLabel(latest)} 已发布 · 已选择稍后提醒`;
+  setTextIfChanged($('#launcherUpdateLatest'), settingsMessage);
+  const checkButton = $('#checkLauncherUpdate');
+  if (checkButton) checkButton.disabled = checking;
+  $('#settingsUpdateAction').classList.toggle('hidden', !available);
+  renderUpdateModal();
+}
+
+function applyUpdateState(nextState, { announce = false } = {}) {
+  if (!nextState || typeof nextState !== 'object') return;
+  state.updates.data = nextState;
+  state.updates.checking = false;
+  if (nextState.currentVersion) state.launcherVersion = nextState.currentVersion;
+  renderLauncherUpdateState();
+  if (announce && nextState.updateAvailable && !nextState.dismissed && nextState.latestVersion && state.updates.lastPromptedVersion !== nextState.latestVersion) {
+    state.updates.lastPromptedVersion = nextState.latestVersion;
+    showToast('发现启动器新版本', `${updateVersionLabel(nextState.latestVersion)} 已发布，可点击版本号查看并下载`);
+  }
+}
+
+async function refreshLauncherUpdates({ force = false, open = false, announce = false } = {}) {
+  if (state.updates.checking) {
+    if (open) openModal('updateModal');
+    return state.updates.data;
+  }
+  state.updates.checking = true;
+  if (open) openModal('updateModal');
+  renderLauncherUpdateState();
+  try {
+    const result = force ? await window.aether.updates.check() : await window.aether.updates.getState();
+    applyUpdateState(result, { announce: announce && !force });
+    if (force) {
+      if (result?.updateAvailable) {
+        showToast('发现新版本', `${updateVersionLabel(result.latestVersion)} 可以下载`);
+      } else if (result?.status === 'no-release') {
+        showToast('暂无可下载版本', 'GitHub Releases 中还没有正式发布版本');
+      } else if (result?.status === 'up-to-date') {
+        showToast('已是最新版本', `当前版本 ${updateVersionLabel(result.currentVersion)}`);
+      } else if (result?.status === 'error') {
+        showToast('检查更新失败', result.error || '无法连接 GitHub Releases', 'error');
+      }
+    }
+    return result;
+  } catch (error) {
+    const failed = {
+      ok: false,
+      status: 'error',
+      currentVersion: state.launcherVersion,
+      latestVersion: state.updates.data?.latestVersion || null,
+      updateAvailable: Boolean(state.updates.data?.updateAvailable),
+      dismissed: Boolean(state.updates.data?.dismissed),
+      error: error.message || '检查更新失败'
+    };
+    state.updates.data = failed;
+    state.updates.checking = false;
+    renderLauncherUpdateState();
+    if (force) showToast('检查更新失败', failed.error, 'error');
+    return failed;
+  } finally {
+    state.updates.checking = false;
+    renderLauncherUpdateState();
+  }
+}
+
+async function openLauncherUpdateDownload() {
+  try {
+    await window.aether.updates.openDownload();
+    showToast('已转交浏览器下载', '安装程序不会自动运行');
+  } catch (error) {
+    showToast('无法打开下载', error.message, 'error');
+  }
+}
+
+async function openLauncherReleasePage() {
+  try {
+    await window.aether.updates.openReleasePage();
+  } catch (error) {
+    showToast('无法打开发布页', error.message, 'error');
+  }
+}
+
+async function dismissLauncherUpdate() {
+  const version = state.updates.data?.latestVersion;
+  if (!version) return;
+  try {
+    const result = await window.aether.updates.dismiss(version);
+    applyUpdateState(result);
+    closeModal('updateModal');
+    showToast('稍后提醒', '仍可在设置中查看新版本');
+  } catch (error) {
+    showToast('无法关闭更新提示', error.message, 'error');
+  }
+}
+
 function bindAppEvents() {
+  $('#versionPill').addEventListener('click', () => refreshLauncherUpdates({ force: true, open: true, announce: true }));
+  $('#checkLauncherUpdate').addEventListener('click', () => refreshLauncherUpdates({ force: true, open: true, announce: true }));
+  $('#settingsUpdateAction').addEventListener('click', () => {
+    renderUpdateModal();
+    openModal('updateModal');
+  });
+  $('#updateDownload').addEventListener('click', openLauncherUpdateDownload);
+  $('#updateReleasePage').addEventListener('click', openLauncherReleasePage);
+  $('#updateDismiss').addEventListener('click', dismissLauncherUpdate);
+  window.aether.updates?.onState((payload) => applyUpdateState(payload, { announce: true }));
   $('#accountButton').addEventListener('click', () => {
     renderAccount();
     openModal('accountModal');
@@ -6760,7 +6979,10 @@ async function initialize() {
     const boot = await window.aether.bootstrap();
     state.settings = boot.settings;
     state.account = boot.account || { type: 'offline' };
+    state.launcherVersion = String(boot.appVersion || state.launcherVersion).replace(/^v/i, '');
     if ($('#versionPill')) $('#versionPill').textContent = `v${boot.appVersion || '2.0.0'}`;
+    renderLauncherUpdateState();
+    refreshLauncherUpdates();
     state.versions = boot.versions?.versions || [];
     state.latest = boot.versions?.latest || null;
     state.selectedVersion = state.latest?.release || state.versions.find((version) => version.type === 'release')?.id || null;

@@ -49,6 +49,13 @@ Version 2.0.0 is more than a visual refresh. It keeps the complete 1.0.0 downloa
 - The standard Windows uninstaller removes program files, shortcuts, and registry entries, with optional user-data cleanup.
 - Minecraft, Java, mods, assets, and server files are never bundled; they are downloaded from external sources.
 
+### 6. GitHub Releases update checks and download handoff
+
+- Checks the latest stable Release of `hhxuamail-web/MC-Aether-Launcher` after startup with ETag support and an eight-hour local cache.
+- The persistent update entry lives in **Settings → Launcher Updates** without changing the sidebar; a subtle badge appears on the title-bar version number when an update is available.
+- The update sheet shows version changes, release notes, installer name, size, and SHA-256, with a link to the GitHub release page.
+- Download opens the GitHub installer in the system browser; the launcher never runs or replaces itself automatically.
+
 ## Upgrade notes
 
 - Installing 2.0.0 preserves existing user data by default.
