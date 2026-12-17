@@ -32,7 +32,11 @@ contextBridge.exposeInMainWorld('aether', {
     dismiss: (version) => ipcRenderer.invoke('updates:dismiss', version),
     openDownload: () => ipcRenderer.invoke('updates:open-download'),
     openReleasePage: () => ipcRenderer.invoke('updates:open-release'),
-    onState: (callback) => subscribe('update:state', callback)
+    download: () => ipcRenderer.invoke('updates:download'),
+    cancelDownload: () => ipcRenderer.invoke('updates:cancel-download'),
+    installDownloaded: () => ipcRenderer.invoke('updates:install'),
+    onState: (callback) => subscribe('update:state', callback),
+    onDownloadProgress: (callback) => subscribe('update:download-progress', callback)
   },
   loaderVersions: (mcVersion, loader) => ipcRenderer.invoke('loaders:list', mcVersion, loader),
   javaRuntimes: () => ipcRenderer.invoke('java:list'),

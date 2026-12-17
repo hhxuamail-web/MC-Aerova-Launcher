@@ -123,7 +123,22 @@ const state = {
   },
   account: { type: 'offline' },
   launcherVersion: '2.0.0',
-  updates: { data: null, checking: false, lastPromptedVersion: '' },
+  updates: {
+    data: null,
+    checking: false,
+    lastPromptedVersion: '',
+    download: {
+      status: 'idle',
+      version: null,
+      fileName: '',
+      bytes: 0,
+      totalBytes: 0,
+      progress: 0,
+      speed: 0,
+      error: '',
+      installStarted: false
+    }
+  },
   microsoftLogin: null,
   bootError: null
 };
@@ -6144,10 +6159,15 @@ function renderUpdateModal() {
   if (!modal) return;
   const data = state.updates.data;
   const checking = state.updates.checking;
+  const download = state.updates.download;
   const status = checking ? 'checking' : data?.status || 'idle';
   const available = Boolean(data?.updateAvailable);
   const current = data?.currentVersion || state.launcherVersion;
   const latest = data?.latestVersion || '';
+  const downloadStatus = download.version && download.version === latest ? download.status : 'idle';
+  const downloadBusy = ['connecting', 'connected', 'downloading', 'verifying', 'ready', 'installing', 'cancelling'].includes(downloadStatus);
+  const asset = data?.asset;
+  const canInstall = Boolean(available && asset?.url && Number(asset.size) > 0 && /^[a-f0-9]{64}$/i.test(String(asset.sha256 || '')));
   const titles = {
     checking: '正在检查更新',
     available: `发现新版本 ${updateVersionLabel(latest)}`,
@@ -6158,7 +6178,7 @@ function renderUpdateModal() {
   };
   setTextIfChanged($('#updateModalTitle'), titles[status] || titles.idle);
   setTextIfChanged($('#updateModalSubtitle'), available
-    ? 'GitHub Releases 已提供新的 Windows 安装程序，可查看说明后前往浏览器下载。'
+    ? '可在启动器内下载更新，校验安装包后启动 Inno Setup 安装器。'
     : launcherUpdateSummary(data));
   setTextIfChanged($('#updateCurrentVersion'), updateVersionLabel(current));
   setTextIfChanged($('#updateLatestVersion'), updateVersionLabel(latest));
@@ -6167,7 +6187,6 @@ function renderUpdateModal() {
   if (routeState) routeState.className = `update-route-state ${status}`;
   const published = formatUpdateDate(data?.release?.publishedAt);
   setTextIfChanged($('#updatePublishedAt'), published ? `发布于 ${published}` : '');
-  const asset = data?.asset;
   const assetCard = $('#updateAssetCard');
   assetCard?.classList.toggle('unavailable', !asset);
   if (asset) {
@@ -6175,7 +6194,7 @@ function renderUpdateModal() {
     const pieces = [];
     if (asset.size) pieces.push(formatBytes(asset.size));
     if (asset.sha256) pieces.push(`SHA-256 ${asset.sha256.slice(0, 12)}…`);
-    pieces.push('由 GitHub Releases 提供');
+    pieces.push(canInstall ? '将在启动器内下载并校验' : '缺少 SHA-256，请使用发布页下载');
     setTextIfChanged($('#updateAssetMeta'), pieces.join(' · '));
   } else if (available) {
     setTextIfChanged($('#updateAssetName'), '前往 GitHub Releases 选择安装包');
@@ -6189,13 +6208,57 @@ function renderUpdateModal() {
   else if (status === 'error') notes = `${data?.error || '检查更新失败'}\n\n请检查网络连接，或稍后手动重试。更新检查失败不会影响启动器正常使用。`;
   else if (status === 'no-release') notes = 'GitHub Releases 中还没有已发布的正式版本。\n\n发布首个 Release 后，旧版本启动器会自动看到这条更新提示。';
   else if (status === 'up-to-date') notes = '你正在使用最新的正式版本，不需要下载或覆盖任何文件。';
-  else if (available) notes = cleanReleaseNotes(data?.release?.notes) || '新版本已经发布，可前往 GitHub Releases 查看详情并下载安装包。';
+  else if (available) notes = cleanReleaseNotes(data?.release?.notes) || '新版本已经发布，可在启动器内下载、校验并启动安装器。';
   else notes = '点击“检查更新”可从 GitHub Releases 获取最新版本信息。';
   setTextIfChanged($('#updateNotes'), notes);
+  const progressPanel = $('#updateDownloadProgress');
+  const showProgress = ['connecting', 'connected', 'downloading', 'verifying', 'ready', 'installing', 'error', 'cancelled', 'cancelling'].includes(downloadStatus);
+  progressPanel?.classList.toggle('hidden', !showProgress);
+  if (progressPanel) progressPanel.className = `update-download-progress ${showProgress ? '' : 'hidden'} ${downloadStatus}`.trim();
+  const shownProgress = ['verifying', 'ready', 'installing'].includes(downloadStatus) ? 100 : Math.max(0, Math.min(100, Number(download.progress) || 0));
+  const stageLabels = {
+    connecting: '正在检测与 GitHub 的连接',
+    connected: 'GitHub 连接正常',
+    downloading: '正在下载更新',
+    verifying: '正在校验 SHA-256',
+    ready: '校验通过，准备安装',
+    installing: '正在启动安装器',
+    cancelling: '正在取消下载',
+    cancelled: '下载已取消',
+    error: '下载或安装失败'
+  };
+  setTextIfChanged($('#updateDownloadStage'), stageLabels[downloadStatus] || '准备下载更新');
+  setTextIfChanged($('#updateDownloadPercent'), downloadStatus === 'error' || downloadStatus === 'cancelled' ? '!' : `${Math.round(shownProgress)}%`);
+  setWidthIfChanged($('#updateDownloadBar'), shownProgress);
+  let progressMeta = '正在准备下载...';
+  if (downloadStatus === 'connecting') progressMeta = '正在验证 GitHub Releases 与安装包下载节点...';
+  else if (downloadStatus === 'connected') progressMeta = '连接正常，正在请求安装包...';
+  else if (downloadStatus === 'downloading') {
+    const speed = Number(download.speed) > 1024 ? ` · ${formatBytes(download.speed)}/s` : '';
+    progressMeta = `${formatBytes(Number(download.bytes) || 0)} / ${formatBytes(Number(download.totalBytes) || Number(asset?.size) || 0)}${speed}`;
+  } else if (downloadStatus === 'verifying') progressMeta = '正在核对文件大小与 GitHub 提供的 SHA-256...';
+  else if (downloadStatus === 'ready') progressMeta = '安装包完整，正在启动系统安装器...';
+  else if (downloadStatus === 'installing') progressMeta = '若出现 Windows 用户账户控制窗口，请选择“是”；安装时启动器会自动关闭。';
+  else if (downloadStatus === 'cancelling') progressMeta = '正在停止网络连接并保留安装器缓存...';
+  else if (downloadStatus === 'cancelled') progressMeta = '可以重新点击“下载并安装”。';
+  else if (downloadStatus === 'error') progressMeta = download.error || '下载失败，请重试';
+  setTextIfChanged($('#updateDownloadMeta'), progressMeta);
   const downloadButton = $('#updateDownload');
-  downloadButton.disabled = checking || !available;
-  $('#updateDismiss').classList.toggle('hidden', !available);
+  downloadButton.disabled = checking || !available || !canInstall || downloadBusy;
+  let downloadLabel = '下载并安装';
+  if (available && !canInstall) downloadLabel = '缺少校验信息';
+  else if (downloadStatus === 'connecting') downloadLabel = '正在连接 GitHub...';
+  else if (downloadStatus === 'connected') downloadLabel = '连接正常';
+  else if (downloadStatus === 'downloading') downloadLabel = '正在下载...';
+  else if (downloadStatus === 'verifying') downloadLabel = '正在校验...';
+  else if (downloadStatus === 'ready' || downloadStatus === 'installing') downloadLabel = '正在启动安装器';
+  else if (downloadStatus === 'error') downloadLabel = '重试下载并安装';
+  else if (downloadStatus === 'cancelled') downloadLabel = '重新下载并安装';
+  setTextIfChanged($('#updateDownloadLabel'), downloadLabel);
+  $('#updateCancelDownload').classList.toggle('hidden', !['connecting', 'connected', 'downloading', 'verifying'].includes(downloadStatus));
+  $('#updateDismiss').classList.toggle('hidden', !available || downloadBusy);
   $('#updateReleasePage').classList.toggle('hidden', !(available && data?.release?.htmlUrl));
+  $('#updateReleasePage').disabled = downloadBusy;
 }
 
 function renderLauncherUpdateState() {
@@ -6211,6 +6274,14 @@ function renderLauncherUpdateState() {
   setTextIfChanged($('#launcherUpdateCurrent'), `当前版本 ${updateVersionLabel(current)}`);
   let settingsMessage = launcherUpdateSummary(data);
   if (data?.updateAvailable && data?.dismissed) settingsMessage = `${updateVersionLabel(latest)} 已发布 · 已选择稍后提醒`;
+  const download = state.updates.download;
+  if (data?.updateAvailable && download.version === latest) {
+    if (download.status === 'connecting' || download.status === 'connected') settingsMessage = '正在检测与 GitHub 的连接...';
+    else if (download.status === 'downloading') settingsMessage = `正在下载更新 ${Math.round(Number(download.progress) || 0)}% · ${formatBytes(Number(download.bytes) || 0)} / ${formatBytes(Number(download.totalBytes) || 0)}`;
+    else if (download.status === 'verifying') settingsMessage = '更新已下载，正在校验 SHA-256...';
+    else if (download.status === 'installing' || download.status === 'ready') settingsMessage = `正在启动 ${updateVersionLabel(latest)} 安装器...`;
+    else if (download.status === 'error') settingsMessage = `更新安装失败：${download.error || '请重试'}`;
+  }
   setTextIfChanged($('#launcherUpdateLatest'), settingsMessage);
   const checkButton = $('#checkLauncherUpdate');
   if (checkButton) checkButton.disabled = checking;
@@ -6220,6 +6291,20 @@ function renderLauncherUpdateState() {
 
 function applyUpdateState(nextState, { announce = false } = {}) {
   if (!nextState || typeof nextState !== 'object') return;
+  const download = state.updates.download;
+  if (nextState.latestVersion && download.version && download.version !== nextState.latestVersion && !['connecting', 'connected', 'downloading', 'verifying', 'installing', 'cancelling'].includes(download.status)) {
+    state.updates.download = {
+      status: 'idle',
+      version: nextState.latestVersion,
+      fileName: '',
+      bytes: 0,
+      totalBytes: 0,
+      progress: 0,
+      speed: 0,
+      error: '',
+      installStarted: false
+    };
+  }
   state.updates.data = nextState;
   state.updates.checking = false;
   if (nextState.currentVersion) state.launcherVersion = nextState.currentVersion;
@@ -6274,12 +6359,129 @@ async function refreshLauncherUpdates({ force = false, open = false, announce = 
   }
 }
 
-async function openLauncherUpdateDownload() {
+function applyUpdateDownloadProgress(payload) {
+  if (!payload?.status) return;
+  const previous = state.updates.download;
+  const version = payload.version || state.updates.data?.latestVersion || previous.version;
+  const next = {
+    ...previous,
+    version,
+    fileName: payload.fileName || previous.fileName,
+    status: payload.status,
+    error: payload.status === 'error' || payload.status === 'cancelled' ? payload.error || '' : ''
+  };
+  if (payload.status === 'connecting') {
+    next.progress = 0;
+    next.bytes = 0;
+    next.speed = 0;
+  } else if (payload.status === 'connected') {
+    next.speed = 0;
+  } else if (payload.status === 'downloading') {
+    if (payload.bytes !== undefined) next.bytes = Math.max(0, Number(payload.bytes) || 0);
+    if (payload.totalBytes !== undefined) next.totalBytes = Math.max(0, Number(payload.totalBytes) || 0);
+    if (payload.progress !== undefined) next.progress = Math.max(0, Math.min(100, Number(payload.progress) || 0));
+    if (payload.speed !== undefined) next.speed = Math.max(0, Number(payload.speed) || 0);
+  } else if (payload.status === 'verifying') {
+    next.progress = Math.max(95, next.progress);
+    next.speed = 0;
+  } else if (payload.status === 'ready') {
+    next.progress = 100;
+    next.bytes = next.totalBytes || Number(state.updates.data?.asset?.size) || next.bytes;
+    next.totalBytes = next.bytes;
+    next.speed = 0;
+  } else if (payload.status === 'installing') {
+    next.progress = 100;
+    next.speed = 0;
+    next.installStarted = true;
+  } else if (payload.status === 'cancelled') {
+    next.speed = 0;
+    next.installStarted = false;
+  } else if (payload.status === 'error') {
+    next.speed = 0;
+    next.installStarted = false;
+  }
+  state.updates.download = next;
+  renderLauncherUpdateState();
+  if (payload.status === 'ready' && !next.installStarted) {
+    installDownloadedUpdate();
+  }
+}
+
+async function startDownloadAndInstallUpdate() {
+  const data = state.updates.data;
+  const asset = data?.asset;
+  if (!data?.updateAvailable || !asset?.url || !Number(asset.size) || !/^[a-f0-9]{64}$/i.test(String(asset.sha256 || ''))) {
+    showToast('无法安全自动安装', '该 Release 缺少有效的安装包大小或 SHA-256，请使用发布页下载', 'error');
+    return;
+  }
+  if (['connecting', 'connected', 'downloading', 'verifying', 'ready', 'installing', 'cancelling'].includes(state.updates.download.status)) return;
+  state.updates.download = {
+    status: 'connecting',
+    version: data.latestVersion,
+    fileName: asset.name,
+    bytes: 0,
+    totalBytes: Number(asset.size),
+    progress: 0,
+    speed: 0,
+    error: '',
+    installStarted: false
+  };
+  renderLauncherUpdateState();
   try {
-    await window.aether.updates.openDownload();
-    showToast('已转交浏览器下载', '安装程序不会自动运行');
+    await window.aether.updates.download();
+    if (state.updates.download.version === data.latestVersion && !state.updates.download.installStarted) {
+      state.updates.download.status = 'ready';
+      state.updates.download.progress = 100;
+      state.updates.download.speed = 0;
+      renderLauncherUpdateState();
+      await installDownloadedUpdate();
+    }
   } catch (error) {
-    showToast('无法打开下载', error.message, 'error');
+    const cancelled = state.updates.download.status === 'cancelled' || /取消/.test(error?.message || '');
+    if (state.updates.download.status !== 'cancelled' && state.updates.download.status !== 'error') {
+      state.updates.download.status = cancelled ? 'cancelled' : 'error';
+      state.updates.download.error = cancelled ? '更新下载已取消' : error.message || '更新下载失败';
+      state.updates.download.speed = 0;
+      state.updates.download.installStarted = false;
+      renderLauncherUpdateState();
+    }
+    if (cancelled) showToast('已取消更新下载', '临时文件已保留，下次可继续');
+    else showToast('更新下载失败', error.message || '无法下载安装包', 'error');
+  }
+}
+
+async function cancelUpdateDownload() {
+  if (!['connecting', 'connected', 'downloading', 'verifying'].includes(state.updates.download.status)) return;
+  state.updates.download.status = 'cancelling';
+  state.updates.download.speed = 0;
+  renderLauncherUpdateState();
+  try {
+    await window.aether.updates.cancelDownload();
+  } catch (error) {
+    showToast('无法取消下载', error.message, 'error');
+  }
+}
+
+async function installDownloadedUpdate() {
+  if (state.updates.download.installStarted && state.updates.download.status === 'installing') return;
+  state.updates.download.installStarted = true;
+  state.updates.download.status = 'installing';
+  state.updates.download.progress = 100;
+  state.updates.download.speed = 0;
+  state.updates.download.error = '';
+  renderLauncherUpdateState();
+  try {
+    const result = await window.aether.updates.installDownloaded();
+    state.updates.download.version = result.version || state.updates.download.version;
+    state.updates.download.fileName = result.fileName || state.updates.download.fileName;
+    showToast('更新安装器已启动', '请在 Windows 确认窗口中允许，安装时启动器会自动关闭');
+    renderLauncherUpdateState();
+  } catch (error) {
+    state.updates.download.installStarted = false;
+    state.updates.download.status = 'error';
+    state.updates.download.error = `无法启动安装器：${error.message || '系统拒绝了操作'}`;
+    renderLauncherUpdateState();
+    showToast('无法启动安装器', error.message || '系统拒绝了操作', 'error');
   }
 }
 
@@ -6311,10 +6513,12 @@ function bindAppEvents() {
     renderUpdateModal();
     openModal('updateModal');
   });
-  $('#updateDownload').addEventListener('click', openLauncherUpdateDownload);
+  $('#updateDownload').addEventListener('click', startDownloadAndInstallUpdate);
+  $('#updateCancelDownload').addEventListener('click', cancelUpdateDownload);
   $('#updateReleasePage').addEventListener('click', openLauncherReleasePage);
   $('#updateDismiss').addEventListener('click', dismissLauncherUpdate);
   window.aether.updates?.onState((payload) => applyUpdateState(payload, { announce: true }));
+  window.aether.updates?.onDownloadProgress((payload) => applyUpdateDownloadProgress(payload));
   $('#accountButton').addEventListener('click', () => {
     renderAccount();
     openModal('accountModal');

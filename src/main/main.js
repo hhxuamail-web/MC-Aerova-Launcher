@@ -4,6 +4,7 @@ const fs = require('fs/promises');
 const crypto = require('crypto');
 const fsSync = require('fs');
 const os = require('os');
+const { spawn } = require('child_process');
 
 const startupLogPath = path.join(os.tmpdir(), 'aether-launcher-startup.log');
 function startupLog(...parts) {
@@ -52,6 +53,8 @@ let seedMapGuest = null;
 let updateService = null;
 let updateCheckTimer = null;
 let updateRepeatTimer = null;
+let updateDownloadPromise = null;
+let updateDownloadController = null;
 const pendingTaskUpdates = new Map();
 let taskUpdateFlushTimer = null;
 
@@ -209,6 +212,82 @@ async function requestGitHubUpdate(url, headers) {
     statusCode: response.status,
     headers: normalizedHeaders,
     body
+  };
+}
+
+async function downloadUpdateInstaller() {
+  if (!updateService) throw new Error('更新服务尚未就绪');
+  if (updateDownloadPromise) return updateDownloadPromise;
+  const controller = new AbortController();
+  updateDownloadController = controller;
+  let lastProgressAt = 0;
+  let lastSpeedAt = 0;
+  const emit = (payload) => send('update:download-progress', payload);
+  updateDownloadPromise = updateService.downloadInstaller({
+    signal: controller.signal,
+    onStage: (payload) => emit(payload),
+    onProgress: (payload) => {
+      const now = Date.now();
+      if (now - lastProgressAt < 100 && payload.progress < 100) return;
+      lastProgressAt = now;
+      emit({ status: 'downloading', ...payload });
+    },
+    onSpeed: ({ speed }) => {
+      const now = Date.now();
+      if (now - lastSpeedAt < 300) return;
+      lastSpeedAt = now;
+      emit({ status: 'downloading', speed });
+    }
+  }).then((result) => {
+    emit({
+      status: 'ready',
+      version: result.version,
+      fileName: result.name,
+      bytes: result.size,
+      totalBytes: result.size,
+      progress: 100
+    });
+    return result;
+  }).catch((error) => {
+    const cancelled = controller.signal.aborted || /取消/.test(error?.message || '');
+    emit({
+      status: cancelled ? 'cancelled' : 'error',
+      error: cancelled ? '更新下载已取消' : error.message || '更新下载失败'
+    });
+    throw error;
+  }).finally(() => {
+    updateDownloadPromise = null;
+    updateDownloadController = null;
+  });
+  return updateDownloadPromise;
+}
+
+async function launchDownloadedInstaller() {
+  const verified = await updateService.verifyDownloadedInstaller();
+  if (process.platform !== 'win32') throw new Error('自动安装仅支持 Windows');
+  send('update:download-progress', {
+    status: 'installing',
+    version: verified.version,
+    fileName: verified.name,
+    progress: 100
+  });
+  const script = "$ErrorActionPreference='Stop'; Start-Process -FilePath $env:AETHER_UPDATE_INSTALLER -ArgumentList '/SILENT','/CLOSEAPPLICATIONS','/NORESTART'";
+  const exitCode = await new Promise((resolve, reject) => {
+    const launcher = spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-WindowStyle', 'Hidden', '-Command', script], {
+      env: { ...process.env, AETHER_UPDATE_INSTALLER: verified.path },
+      stdio: 'ignore',
+      windowsHide: true
+    });
+    launcher.once('error', reject);
+    launcher.once('exit', (code) => resolve(Number(code) || 0));
+  });
+  if (exitCode !== 0) throw new Error(`安装器启动失败 (${exitCode})`);
+  return {
+    ok: true,
+    version: verified.version,
+    fileName: verified.name,
+    size: verified.size,
+    sha256: verified.sha256
   };
 }
 
@@ -475,6 +554,10 @@ function createWindow() {
                           ? "(async()=>{const now=new Date().toISOString();const releaseUrl='https://github.com/hhxuamail-web/MC-Aether-Launcher/releases/tag/v2.1.0';const assetUrl='https://github.com/hhxuamail-web/MC-Aether-Launcher/releases/download/v2.1.0/Aether-Launcher-2.1.0-setup.exe';const asset={name:'Aether-Launcher-2.1.0-setup.exe',url:assetUrl,size:112454478,sha256:'139a6d81caaf3c27eb5385915626020917bca1c8300202155a41baf85864bd7b',downloadCount:128};applyUpdateState({ok:true,status:'available',currentVersion:'2.0.0',latestVersion:'2.1.0',updateAvailable:true,dismissed:false,fromCache:false,checkedAt:Date.now(),error:'',release:{version:'2.1.0',tagName:'v2.1.0',title:'Aether Launcher 2.1.0',notes:'## 更新内容\\n- 新增启动器更新检查与浏览器下载转接\\n- 优化实例创建和任务管理体验\\n- 修复若干显示与下载问题',htmlUrl:releaseUrl,publishedAt:now,prerelease:false,installer:asset},asset,releasePageUrl:releaseUrl});navigate('settings');await new Promise(r=>setTimeout(r,200));openModal('updateModal');await new Promise(r=>setTimeout(r,350));})();"
 : screenshotPage === 'update-settings'
                           ? "(async()=>{const now=new Date().toISOString();const releaseUrl='https://github.com/hhxuamail-web/MC-Aether-Launcher/releases/tag/v2.1.0';const asset={name:'Aether-Launcher-2.1.0-setup.exe',url:'https://github.com/hhxuamail-web/MC-Aether-Launcher/releases/download/v2.1.0/Aether-Launcher-2.1.0-setup.exe',size:112454478,sha256:'139a6d81caaf3c27eb5385915626020917bca1c8300202155a41baf85864bd7b'};applyUpdateState({ok:true,status:'available',currentVersion:'2.0.0',latestVersion:'2.1.0',updateAvailable:true,dismissed:false,release:{version:'2.1.0',tagName:'v2.1.0',title:'Aether Launcher 2.1.0',notes:'',htmlUrl:releaseUrl,publishedAt:now,installer:asset},asset,releasePageUrl:releaseUrl});navigate('settings');await new Promise(r=>setTimeout(r,250));document.querySelector('.launcher-update-section')?.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,350));})();"
+: screenshotPage === 'update-downloading'
+                          ? "(async()=>{const now=new Date().toISOString();const releaseUrl='https://github.com/hhxuamail-web/MC-Aether-Launcher/releases/tag/v2.1.0';const asset={name:'Aether-Launcher-2.1.0-setup.exe',url:'https://github.com/hhxuamail-web/MC-Aether-Launcher/releases/download/v2.1.0/Aether-Launcher-2.1.0-setup.exe',size:112454478,sha256:'139a6d81caaf3c27eb5385915626020917bca1c8300202155a41baf85864bd7b'};applyUpdateState({ok:true,status:'available',currentVersion:'2.0.0',latestVersion:'2.1.0',updateAvailable:true,dismissed:false,release:{version:'2.1.0',tagName:'v2.1.0',title:'Aether Launcher 2.1.0',notes:'## 更新内容\\n- 支持在启动器内下载更新\\n- 校验 SHA-256 后启动安装器\\n- 保留用户实例和存档',htmlUrl:releaseUrl,publishedAt:now,installer:asset},asset,releasePageUrl:releaseUrl});navigate('settings');await new Promise(r=>setTimeout(r,180));openModal('updateModal');applyUpdateDownloadProgress({status:'downloading',version:'2.1.0',fileName:asset.name,bytes:60712448,totalBytes:112454478,progress:54,speed:5242880});await new Promise(r=>setTimeout(r,350));})();"
+: screenshotPage === 'update-connecting'
+                          ? "(async()=>{const now=new Date().toISOString();const releaseUrl='https://github.com/hhxuamail-web/MC-Aether-Launcher/releases/tag/v2.1.0';const asset={name:'Aether-Launcher-2.1.0-setup.exe',url:'https://github.com/hhxuamail-web/MC-Aether-Launcher/releases/download/v2.1.0/Aether-Launcher-2.1.0-setup.exe',size:112454478,sha256:'139a6d81caaf3c27eb5385915626020917bca1c8300202155a41baf85864bd7b'};applyUpdateState({ok:true,status:'available',currentVersion:'2.0.0',latestVersion:'2.1.0',updateAvailable:true,dismissed:false,release:{version:'2.1.0',tagName:'v2.1.0',title:'Aether Launcher 2.1.0',notes:'## 更新内容\\n- 下载前检测 GitHub 连接\\n- 支持断点续传与 SHA-256 校验',htmlUrl:releaseUrl,publishedAt:now,installer:asset},asset,releasePageUrl:releaseUrl});navigate('settings');await new Promise(r=>setTimeout(r,180));openModal('updateModal');applyUpdateDownloadProgress({status:'connecting',version:'2.1.0',fileName:asset.name});await new Promise(r=>setTimeout(r,350));})();"
 : screenshotPage === 'ui-interaction-audit'
                           ? "(async()=>{navigate('home'); await new Promise(r=>setTimeout(r,200)); const sidebar=document.querySelector('.sidebar'); const navActive=document.querySelector('.sidebar .nav-item.active')?.dataset.page; openCommandPalette('体检'); await new Promise(r=>setTimeout(r,150)); const filtered=[...document.querySelectorAll('#commandResults .command-item strong')].map(el=>el.textContent); $('#commandPaletteInput').value='服务器'; $('#commandPaletteInput').dispatchEvent(new Event('input',{bubbles:true})); await new Promise(r=>setTimeout(r,100)); const serverCommands=[...document.querySelectorAll('#commandResults .command-item strong')].map(el=>el.textContent); closeModal('commandPaletteModal'); const deck=document.querySelector('#heroDeckLaunch'); console.log('UI_AUDIT '+JSON.stringify({sidebar:Boolean(sidebar),navItems:document.querySelectorAll('.sidebar .nav-item').length,navActive,filtered,serverCommands,heroDeckDisabled:deck?.disabled,heroDeckLabel:deck?.textContent?.trim()})); await new Promise(r=>setTimeout(r,300));})();"
 : screenshotPage === 'ui-drag-audit'
@@ -586,6 +669,21 @@ function registerIpc() {
     await shell.openExternal(url);
     return true;
   });
+  ipcMain.handle('updates:download', async () => {
+    const result = await downloadUpdateInstaller();
+    return {
+      ok: true,
+      version: result.version,
+      name: result.name,
+      size: result.size,
+      sha256: result.sha256
+    };
+  });
+  ipcMain.handle('updates:cancel-download', async () => {
+    updateDownloadController?.abort();
+    return Boolean(updateDownloadController);
+  });
+  ipcMain.handle('updates:install', async () => launchDownloadedInstaller());
   ipcMain.handle('tasks:get', async (_event, taskId) => tasks.get(taskId));
   ipcMain.handle('tasks:list', async () => tasks.list());
   ipcMain.handle('tasks:pause', async (_event, taskId) => tasks.pause(taskId));
@@ -886,6 +984,7 @@ if (!gotSingleInstanceLock) {
       appVersion: app.getVersion(),
       repository: process.env.AETHER_UPDATE_REPOSITORY || DEFAULT_REPOSITORY,
       cachePath: path.join(app.getPath('userData'), 'update-cache.json'),
+      downloadDir: path.join(process.env.LOCALAPPDATA || app.getPath('appData'), 'aether-launcher-updater'),
       request: requestGitHubUpdate
     });
     updateService.initialize();

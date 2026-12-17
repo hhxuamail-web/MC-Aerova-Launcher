@@ -311,7 +311,8 @@ async function transferFromCandidate(url, destination, options, state) {
     overallTimer = setTimeout(() => abortWith('overall'), options.timeout || 15 * 60 * 1000);
     const headers = {
       'User-Agent': USER_AGENT,
-      'Accept-Encoding': 'identity'
+      'Accept-Encoding': 'identity',
+      ...(options.headers || {})
     };
     if (existing > 0) headers.Range = `bytes=${existing}-`;
 

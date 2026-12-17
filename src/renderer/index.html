@@ -1246,18 +1246,24 @@
       </div>
       <div class="update-asset-card" id="updateAssetCard">
         <span><svg><use href="#i-box"/></svg></span>
-        <div><small>Windows 安装程序</small><strong id="updateAssetName">等待获取发布文件</strong><span id="updateAssetMeta">下载将在浏览器中开始</span></div>
+        <div><small>Windows 安装程序</small><strong id="updateAssetName">等待获取发布文件</strong><span id="updateAssetMeta">下载完成后将校验并启动安装器</span></div>
+      </div>
+      <div class="update-download-progress hidden" id="updateDownloadProgress">
+        <div><span id="updateDownloadStage">准备下载更新</span><strong id="updateDownloadPercent">0%</strong></div>
+        <div class="update-download-track"><i id="updateDownloadBar"></i></div>
+        <small id="updateDownloadMeta">正在准备...</small>
       </div>
       <section class="update-notes-panel">
         <div class="update-section-head"><strong>更新内容</strong><span id="updatePublishedAt"></span></div>
         <div class="update-notes" id="updateNotes">正在读取版本信息...</div>
       </section>
-      <div class="modal-note"><svg><use href="#i-info"/></svg><span>下载会转交系统浏览器，安装器不会自动运行。新版安装默认保留现有实例、存档、模组和配置。</span></div>
+      <div class="modal-note"><svg><use href="#i-info"/></svg><span>安装包会在启动器内下载并校验 SHA-256，随后启动 Inno Setup 安装器。Windows 可能要求管理员确认，安装时会自动关闭启动器。</span></div>
       <div class="update-modal-actions">
         <button class="btn ghost" id="updateReleasePage"><svg><use href="#i-link"/></svg>查看发布页</button>
         <span>
+          <button class="btn ghost hidden" id="updateCancelDownload">取消下载</button>
           <button class="btn ghost" id="updateDismiss">稍后提醒</button>
-          <button class="btn primary" id="updateDownload"><svg><use href="#i-download"/></svg>前往下载</button>
+          <button class="btn primary" id="updateDownload"><svg><use href="#i-download"/></svg><span id="updateDownloadLabel">下载并安装</span></button>
         </span>
       </div>
     </div>
