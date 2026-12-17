@@ -14,6 +14,7 @@ Version 2.0.0 is the Command Center UI release. It keeps the verified download e
 - Reworked every main page: Home, Instance Library, Download Center, Multiplayer, Toolbox, and Settings.
 - Restyled high-traffic dialogs including instance creation, health repair, Server Control Room, mod center details, backup flows, and task management.
 - Fixed task-dock action wrapping, unified segmented-tab active states across pages, and corrected icon/text spacing in account and fine-print notices.
+- Disabled native browser image dragging across instance cards, content cards, previews, and dialogs.
 - Kept all 16 theme accents and made the new surfaces respond to each theme.
 
 ## Existing product capabilities

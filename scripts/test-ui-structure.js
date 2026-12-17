@@ -34,6 +34,7 @@ async function main() {
     ['function commandPaletteCommands()', '缺少命令注册表'],
     ['function updateHeroDeck(', '缺少首页启动台更新逻辑'],
     ["event.key.toLowerCase() === 'k'", '缺少 Ctrl+K 快捷键'],
+    ["addEventListener('dragstart'", '缺少图片拖拽拦截'],
     ['repairHealthReport', '缺少实例修复入口']
   ];
   for (const [needle, message] of rendererChecks) {
@@ -49,6 +50,7 @@ async function main() {
     ['.window-btn .maximize-icon', '缺少标题栏最大化图标样式'],
     ['.segmented button.active', '缺少分段标签激活态样式'],
     ['.fine-print {', '缺少弹窗提示信息图标排版样式'],
+    ['-webkit-user-drag: none', '缺少全局图片禁止拖拽样式'],
     ['prefers-reduced-motion', '缺少减少动态效果适配']
   ];
   for (const [needle, message] of cssChecks) {
