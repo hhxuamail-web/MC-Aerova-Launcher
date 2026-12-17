@@ -158,14 +158,6 @@ npm run dist
 - Minecraft, BMCLAPI, Fabric, Forge, NeoForge, Modrinth, and Terracotta availability depends on third-party services.
 - Public servers should use online authentication or a whitelist.
 
-## Documentation
-
-- [Download Center](DOWNLOAD-CENTER.md)
-- [Mod Center](MOD-CENTER.md)
-- [Advanced Toolbox](ADVANCED-TOOLS.md)
-- [Uninstaller](UNINSTALL.md)
-- [2.0.0 release notes](RELEASE-NOTES-2.0.0.md)
-
 ## License
 
 MIT
