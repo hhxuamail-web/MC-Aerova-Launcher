@@ -29,6 +29,16 @@ Version 2.0.0 is the Command Center UI release. It keeps the verified download e
 - Terracotta multiplayer and saved-server management.
 - Inno Setup 2.0.0 installer with paired uninstaller and optional user-data cleanup.
 
+## Display and performance refinements
+
+- Batched task updates in the main process and coalesced renderer refreshes to one animation frame, avoiding repeated full-frame work during concurrent downloads.
+- Rebuilt the download list as incremental task-node updates; progress changes preserve scroll position, expanded rows, and keyboard focus instead of replacing the full `innerHTML`.
+- Reused existing nodes for overview metrics, the task dock, and live details; the detail timeline now rebuilds only when a new stage record arrives.
+- Unified the download manager and detail sheet into single-scroll layouts and fixed the task-row default button background, duplicate multi-task byte totals, and cramped detail fields.
+- Enabled off-screen render skipping for long card lists, paint containment for media frames, and lazy loading for remote card images.
+- Removed backdrop blur from the continuously updating task dock and paused its loading animation while hidden.
+- Unified keyboard focus outlines, scroll boundaries, and task-status colors across all 16 themes.
+
 ## Upgrade notes
 
 - Installing 2.0.0 preserves existing instances, worlds, mods, accounts, settings, and downloads by default.
@@ -38,6 +48,7 @@ Version 2.0.0 is the Command Center UI release. It keeps the verified download e
 ## Verification
 
 - `npm run check` passed.
+- `npm run test:ui-performance` passed: 240 task events rendered in one frame with zero list structure rebuilds and 100% node reuse.
 - Server manager, instance health repair, advanced tools, and task-state tests passed.
 - Electron visual checks covered all main pages, the left navigation, command palette, creation wizard, task dock, health repair, and server management.
 - Installer version, embedded assets, and SHA-256 were verified for the 2.0.0 build.

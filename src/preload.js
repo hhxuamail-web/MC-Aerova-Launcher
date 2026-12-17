@@ -6,6 +6,15 @@ function subscribe(channel, callback) {
   return () => ipcRenderer.removeListener(channel, listener);
 }
 
+function subscribeBatch(channel, callback) {
+  const listener = (_event, payloads) => {
+    if (!Array.isArray(payloads)) return;
+    for (const payload of payloads) callback(payload);
+  };
+  ipcRenderer.on(channel, listener);
+  return () => ipcRenderer.removeListener(channel, listener);
+}
+
 contextBridge.exposeInMainWorld('aether', {
   bootstrap: () => ipcRenderer.invoke('app:bootstrap'),
   versions: (force = false) => ipcRenderer.invoke('versions:list', force),
@@ -141,7 +150,7 @@ contextBridge.exposeInMainWorld('aether', {
     close: () => ipcRenderer.invoke('window:close'),
     onMaximized: (callback) => subscribe('window:maximized', callback)
   },
-  onTask: (callback) => subscribe('task:update', callback),
+  onTask: (callback) => subscribeBatch('task:update-batch', callback),
   onGameLog: (callback) => subscribe('game:log', callback),
   onGameStarted: (callback) => subscribe('game:started', callback),
   onGameExit: (callback) => subscribe('game:exit', callback),

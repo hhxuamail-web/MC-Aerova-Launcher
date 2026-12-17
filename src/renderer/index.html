@@ -1200,7 +1200,7 @@
   <div class="modal-backdrop" id="downloadDetailModal">
     <div class="modal download-detail-modal">
       <button class="modal-close" data-close-modal><svg><use href="#i-close"/></svg></button>
-      <div class="download-detail-heading"><div><span class="eyebrow">LIVE DOWNLOAD DETAIL</span><h2 id="downloadDetailTitle">下载详情</h2><p id="downloadDetailSubtitle">实时查看当前下载阶段和速度</p></div><span class="download-live-badge" id="downloadLiveBadge"><i></i>实时</span></div>
+      <div class="download-detail-heading"><div><span class="eyebrow">LIVE DOWNLOAD DETAIL</span><h2 id="downloadDetailTitle">下载详情</h2><p id="downloadDetailSubtitle">实时查看当前下载阶段和速度</p></div><span class="download-live-badge" id="downloadLiveBadge"><i></i><span id="downloadLiveBadgeText">实时</span></span></div>
       <div class="download-detail-progress"><div><span id="downloadDetailStage">准备中</span><strong id="downloadDetailPercent">0%</strong></div><div class="download-detail-track"><i id="downloadDetailBar"></i></div></div>
       <div class="download-detail-stats" id="downloadDetailStats"></div>
       <div class="download-detail-current"><span>当前内容</span><div><strong id="downloadDetailCurrent">—</strong><small id="downloadDetailSource">来源：—</small></div></div>
@@ -1233,6 +1233,7 @@
   </div>
 
   <div class="toast-stack" id="toastStack"></div>
+  <script src="task-coalescer.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

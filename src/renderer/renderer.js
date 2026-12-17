@@ -126,6 +126,26 @@ const state = {
   bootError: null
 };
 
+const taskUiMetrics = {
+  received: 0,
+  scheduled: 0,
+  flushes: 0,
+  maxBatch: 0,
+  listStructures: 0,
+  listItemUpdates: 0,
+  detailTimelineBuilds: 0
+};
+window.__aetherTaskUiMetrics = taskUiMetrics;
+const taskUiCoalescer = window.AetherTaskCoalescer.createFrameCoalescer(flushTaskUi, {
+  requestFrame: (callback) => window.requestAnimationFrame ? window.requestAnimationFrame(callback) : setTimeout(callback, 16),
+  cancelFrame: (handle) => window.cancelAnimationFrame ? window.cancelAnimationFrame(handle) : clearTimeout(handle)
+});
+const taskQueueView = {
+  structure: '',
+  refs: new Map()
+};
+let downloadDetailTimelineSignature = '';
+
 const palette = ['#b7f35b', '#8e7cff', '#ffb75d', '#58c8b1', '#ef7f76', '#73a7ff'];
 const sourceLabels = { auto: '智能测速选源', official: 'Mojang 官方', bmclapi: 'BMCLAPI 国内镜像', custom: '自定义镜像' };
 const versionTypeLabels = { release: '正式版', snapshot: '快照', old_beta: '远古 Beta', old_alpha: '远古 Alpha', all: '全部' };
@@ -375,6 +395,12 @@ function openModal(id) {
 }
 function closeModal(element) {
   if (typeof element === 'string') element = $('#' + element);
+  if (element?.id === 'downloadDetailModal') {
+    clearInterval(state.downloadDetailTimer);
+    state.downloadDetailTimer = null;
+    state.downloadDetailId = null;
+    downloadDetailTimelineSignature = '';
+  }
   element?.classList.remove('open');
 }
 
@@ -467,7 +493,7 @@ function commandPaletteCommands() {
     { id: 'page-tools', section: '页面', title: '工具箱', subtitle: 'Java、体检、备份和服务器工具', icon: 'bolt', keywords: 'tools 工具 工具箱', run: () => navigate('tools') },
     { id: 'page-settings', section: '页面', title: '设置', subtitle: '主题、下载源、Java 与性能设置', icon: 'settings', keywords: 'settings 设置 主题', run: () => navigate('settings') },
     { id: 'action-create', section: '操作', title: '新建 Minecraft 实例', subtitle: '打开版本与加载器安装向导', icon: 'plus', keywords: 'create new instance 新建 安装', run: () => openCreate() },
-    { id: 'action-downloads', section: '操作', title: '打开下载列表', subtitle: '查看正在运行、暂停和完成的任务', icon: 'download', keywords: 'download queue tasks 下载 任务', run: () => { renderDownloadQueue(); openModal('downloadManagerModal'); } },
+    { id: 'action-downloads', section: '操作', title: '打开下载列表', subtitle: '查看正在运行、暂停和完成的任务', icon: 'download', keywords: 'download queue tasks 下载 任务', run: () => { openModal('downloadManagerModal'); renderDownloadQueue(); } },
     { id: 'action-health', section: '工具', title: '实例体检与修复', subtitle: '检查模组冲突、缺失前置和磁盘占用', icon: 'shield', keywords: 'health scan repair 体检 修复', run: () => openHealthTool($('#toolInstanceSelect')?.value || '') },
     { id: 'action-java', section: '工具', title: 'Java 运行环境', subtitle: '扫描本机 Java 与运行时', icon: 'bolt', keywords: 'java runtime 运行环境', run: () => openJavaTool() },
     { id: 'action-log', section: '工具', title: '启动日志诊断', subtitle: '分析最近一次游戏日志', icon: 'info', keywords: 'log diagnosis crash 日志 崩溃', run: () => openLogTool() },
@@ -2315,7 +2341,7 @@ function renderModSearch() {
   }
   list.innerHTML = state.modManager.search.map((mod) => `
     <div class="mod-row">
-      <div class="mod-thumb">${mod.iconUrl ? `<img src="${escapeHtml(mod.iconUrl)}" alt="" data-fallback-src="${escapeHtml(mod.iconUrl)}" decoding="async">` : '<svg><use href="#i-cube"/></svg>'}</div>
+      <div class="mod-thumb">${mod.iconUrl ? `<img src="${escapeHtml(mod.iconUrl)}" alt="" data-fallback-src="${escapeHtml(mod.iconUrl)}" loading="lazy" decoding="async">` : '<svg><use href="#i-cube"/></svg>'}</div>
       <div class="mod-row-copy"><strong>${escapeHtml(mod.title)}</strong><small>${escapeHtml(mod.author || 'Modrinth')} · ${formatCount(mod.downloads)} 次下载 · ${escapeHtml(mod.description || '')}</small></div>
       <div class="mod-row-actions"><button class="btn ghost" data-preview-mod="${escapeHtml(mod.id)}" data-preview-author="${escapeHtml(mod.author || 'Modrinth')}">预览</button><button class="btn primary" data-install-mod="${escapeHtml(mod.id)}"><svg><use href="#i-download"/></svg>安装</button></div>
     </div>
@@ -3522,7 +3548,7 @@ function renderCreateModLibrary() {
   } else {
     results.innerHTML = state.createModLibrary.hits.map((mod) => `
       <article class="create-mod-result ${selected.has(mod.id) ? 'selected' : ''}">
-        <span class="create-mod-result-icon">${mod.iconUrl ? `<img src="${escapeHtml(mod.iconUrl)}" alt="">` : '<svg><use href="#i-cube"/></svg>'}</span>
+        <span class="create-mod-result-icon">${mod.iconUrl ? `<img src="${escapeHtml(mod.iconUrl)}" alt="" loading="lazy" decoding="async">` : '<svg><use href="#i-cube"/></svg>'}</span>
         <span class="create-mod-result-copy"><strong>${escapeHtml(mod.title)}</strong><small>${escapeHtml(mod.author || 'Modrinth')} · ${formatCount(mod.downloads)} 下载</small><em>${escapeHtml(mod.description || '')}</em></span>
         <button class="btn ${selected.has(mod.id) ? 'ghost' : 'primary'} small" data-toggle-create-mod="${escapeHtml(mod.id)}" type="button">${selected.has(mod.id) ? '已选择' : '添加'}</button>
       </article>
@@ -3795,7 +3821,7 @@ function renderModpacks() {
     return `
     <article class="modpack-card" data-modpack-index="${index}">
       <div class="modpack-image">
-        ${(pack.coverUrl || pack.iconUrl) ? `<img src="${escapeHtml(pack.coverUrl || pack.iconUrl)}" alt="" data-fallback-src="${escapeHtml(pack.iconUrl || pack.coverUrl || '')}" decoding="async">` : ''}
+        ${(pack.coverUrl || pack.iconUrl) ? `<img src="${escapeHtml(pack.coverUrl || pack.iconUrl)}" alt="" data-fallback-src="${escapeHtml(pack.iconUrl || pack.coverUrl || '')}" loading="lazy" decoding="async">` : ''}
         <span class="modpack-loader ${known && !pack.supported ? 'unsupported' : ''}"><i></i>${escapeHtml(loaderText)}</span>
       </div>
       <div class="modpack-info">
@@ -3854,13 +3880,13 @@ function renderModpackCenterDetail() {
   const tags = [...new Set([...(pack.categories || []), ...loaders.map((loader) => loaderLabels[loader] || loader)])].slice(0, 10);
   $('#modpackCenterDetailContent').innerHTML = `
     <div class="mod-center-detail-hero">
-      <span class="mod-center-detail-icon">${pack.iconUrl ? `<img src="${escapeHtml(pack.iconUrl)}" alt="">` : '<svg><use href="#i-cube"/></svg>'}</span>
+      <span class="mod-center-detail-icon">${pack.iconUrl ? `<img src="${escapeHtml(pack.iconUrl)}" alt="" decoding="async">` : '<svg><use href="#i-cube"/></svg>'}</span>
       <div class="mod-center-detail-heading"><span class="eyebrow">MODRINTH MODPACK · ${escapeHtml(pack.author || 'Modrinth')}</span><h2>${escapeHtml(pack.title)}</h2><p>${escapeHtml(pack.description || '')}</p><div class="mod-center-detail-tags">${tags.map((tag) => `<span>${escapeHtml(modCategoryLabels[tag] || tag)}</span>`).join('')}</div></div>
       <button class="btn ghost small" data-modpack-center-open-url="${escapeHtml(pack.projectUrl || '')}"><svg><use href="#i-link"/></svg>打开 Modrinth</button>
     </div>
     <div class="mod-center-detail-layout">
       <div class="mod-center-detail-main">
-        ${featured ? `<section class="panel mod-center-media-panel"><img src="${escapeHtml(featured.url)}" alt="${escapeHtml(featured.title || pack.title)}" data-fallback-src="${escapeHtml(pack.iconUrl || '')}"></section>` : ''}
+        ${featured ? `<section class="panel mod-center-media-panel"><img src="${escapeHtml(featured.url)}" alt="${escapeHtml(featured.title || pack.title)}" data-fallback-src="${escapeHtml(pack.iconUrl || '')}" decoding="async"></section>` : ''}
         <section class="panel mod-center-description-panel"><div class="mod-center-section-head"><div><span class="eyebrow">ABOUT THIS PACK</span><h3>整合包介绍</h3></div><div class="mod-center-detail-stats"><span><b>${formatCount(pack.downloads)}</b> 下载</span><span><b>${formatCount(pack.followers)}</b> 关注</span><span><b>${versions.length}</b> 个兼容版本</span></div></div><div class="mod-center-description">${escapeHtml(previewToPlainText(pack.body) || '该整合包暂无详细说明。')}</div></section>
         <section class="panel mod-center-version-panel"><div class="mod-center-section-head"><div><span class="eyebrow">PACK VERSIONS</span><h3>整合包版本</h3></div><span>${versions.length} 个可安装文件</span></div><div class="mod-center-version-list">${versions.map((version) => `<button class="${version.id === state.selectedModpackVersionId ? 'selected' : ''} ${escapeHtml(version.versionType)}" data-modpack-center-version="${escapeHtml(version.id)}"><span class="mod-center-version-radio"><i></i></span><span class="mod-center-version-copy"><strong>${escapeHtml(version.name || version.versionNumber)}</strong><small>${escapeHtml((version.gameVersions || []).slice(0, 2).join(' / '))} · ${escapeHtml((version.loaders || []).map((loader) => loaderLabels[loader] || loader).join(' / '))} · ${formatBytes(version.fileSize || 0)}</small></span><em>${version.versionType === 'release' ? '正式版' : version.versionType === 'beta' ? 'Beta' : 'Alpha'}</em></button>`).join('') || '<div class="mod-library-empty"><strong>没有兼容版本</strong><p>调整市场筛选条件后重试。</p></div>'}</div></section>
       </div>
@@ -3922,7 +3948,7 @@ function openModpackModal(pack) {
     $('#modpackGallery').src = featured.url;
     $('#modpackGallery').alt = featured.title || pack.title;
     $('#modpackGallery').dataset.fallbackSrc = pack.iconUrl || '';
-    $('#modpackThumbs').innerHTML = gallery.slice(0, 10).map((item) => `<button class="${item.url === featured.url ? 'active' : ''}" data-modpack-image="${escapeHtml(item.url)}" data-modpack-image-title="${escapeHtml(item.title || pack.title)}"><img src="${escapeHtml(item.url)}" alt="" data-fallback-src="${escapeHtml(pack.iconUrl || item.url)}" decoding="async"></button>`).join('');
+    $('#modpackThumbs').innerHTML = gallery.slice(0, 10).map((item) => `<button class="${item.url === featured.url ? 'active' : ''}" data-modpack-image="${escapeHtml(item.url)}" data-modpack-image-title="${escapeHtml(item.title || pack.title)}"><img src="${escapeHtml(item.url)}" alt="" data-fallback-src="${escapeHtml(pack.iconUrl || item.url)}" loading="lazy" decoding="async"></button>`).join('');
     $('#modpackThumbs').classList.toggle('hidden', gallery.length < 2);
   }
   $('#modpackInstanceName').value = pack.title.slice(0, 48);
@@ -4002,7 +4028,7 @@ function renderModPreview(data) {
   const isContent = Boolean(contentConfig);
   const author = state.modPreview.author || 'Modrinth';
   const icon = $('#modPreviewIcon');
-  icon.innerHTML = data.iconUrl ? `<img src="${escapeHtml(data.iconUrl)}" alt="">` : '<svg><use href="#i-box"/></svg>';
+  icon.innerHTML = data.iconUrl ? `<img src="${escapeHtml(data.iconUrl)}" alt="" decoding="async">` : '<svg><use href="#i-box"/></svg>';
   $('#modPreviewEyebrow').textContent = contentConfig?.eyebrow || 'MODRINTH PREVIEW';
   $('#modPreviewTitle').textContent = data.title;
   $('#modPreviewMeta').textContent = `${author} · ${formatCount(data.downloads)} 次下载 · ${data.license?.name || 'Modrinth'}`;
@@ -4033,7 +4059,7 @@ function renderModPreview(data) {
     $('#modPreviewGallery').src = featured.url;
     $('#modPreviewGallery').alt = featured.title || data.title;
     $('#modPreviewGallery').dataset.fallbackSrc = data.iconUrl || '';
-    $('#modPreviewThumbs').innerHTML = gallery.slice(0, 10).map((item, index) => `<button class="${item.url === featured.url ? 'active' : ''}" data-preview-image="${escapeHtml(item.url)}" data-preview-image-title="${escapeHtml(item.title || data.title)}"><img src="${escapeHtml(item.url)}" alt=""></button>`).join('');
+    $('#modPreviewThumbs').innerHTML = gallery.slice(0, 10).map((item, index) => `<button class="${item.url === featured.url ? 'active' : ''}" data-preview-image="${escapeHtml(item.url)}" data-preview-image-title="${escapeHtml(item.title || data.title)}"><img src="${escapeHtml(item.url)}" alt="" loading="lazy" decoding="async"></button>`).join('');
     $('#modPreviewThumbs').classList.toggle('hidden', gallery.length < 2);
   } else {
     galleryWrap.classList.add('hidden');
@@ -4175,7 +4201,7 @@ function renderModLibrary() {
   grid.innerHTML = state.modLibrary.hits.map((mod) => `
     <article class="mod-center-card">
       <div class="mod-center-card-head">
-        <span class="mod-center-card-icon">${mod.iconUrl ? `<img src="${escapeHtml(mod.iconUrl)}" alt="" data-fallback-src="${escapeHtml(mod.iconUrl)}" decoding="async">` : '<svg><use href="#i-box"/></svg>'}</span>
+        <span class="mod-center-card-icon">${mod.iconUrl ? `<img src="${escapeHtml(mod.iconUrl)}" alt="" data-fallback-src="${escapeHtml(mod.iconUrl)}" loading="lazy" decoding="async">` : '<svg><use href="#i-box"/></svg>'}</span>
         <div class="mod-center-card-title"><strong title="${escapeHtml(mod.title)}">${escapeHtml(mod.title)}</strong><small>${escapeHtml(mod.author || 'Modrinth')} · ${formatCount(mod.downloads)} 次下载</small></div>
       </div>
       <p>${escapeHtml(mod.description || '暂无简介')}</p>
@@ -4310,7 +4336,7 @@ function renderModCenterDetail() {
   const installDisabled = state.modLibrary.planLoading || !selected || Boolean(plan?.error) || installed;
   $('#modCenterDetailContent').innerHTML = `
     <div class="mod-center-detail-hero">
-      <span class="mod-center-detail-icon">${detail.iconUrl ? `<img src="${escapeHtml(detail.iconUrl)}" alt="">` : '<svg><use href="#i-box"/></svg>'}</span>
+      <span class="mod-center-detail-icon">${detail.iconUrl ? `<img src="${escapeHtml(detail.iconUrl)}" alt="" decoding="async">` : '<svg><use href="#i-box"/></svg>'}</span>
       <div class="mod-center-detail-heading">
         <span class="eyebrow">MODRINTH PROJECT · ${escapeHtml(state.modLibrary.detailAuthor || 'Modrinth')}</span>
         <h2>${escapeHtml(detail.title)}</h2>
@@ -4321,7 +4347,7 @@ function renderModCenterDetail() {
     </div>
     <div class="mod-center-detail-layout">
       <div class="mod-center-detail-main">
-        ${featured ? `<section class="panel mod-center-media-panel"><img src="${escapeHtml(featured.url)}" alt="${escapeHtml(featured.title || detail.title)}" data-fallback-src="${escapeHtml(detail.iconUrl || '')}"></section>` : ''}
+        ${featured ? `<section class="panel mod-center-media-panel"><img src="${escapeHtml(featured.url)}" alt="${escapeHtml(featured.title || detail.title)}" data-fallback-src="${escapeHtml(detail.iconUrl || '')}" decoding="async"></section>` : ''}
         <section class="panel mod-center-description-panel">
           <div class="mod-center-section-head"><div><span class="eyebrow">ABOUT THIS MOD</span><h3>项目介绍</h3></div><div class="mod-center-detail-stats"><span><b>${formatCount(detail.downloads)}</b> 下载</span><span><b>${formatCount(detail.followers)}</b> 关注</span><span><b>${versions.length}</b> 个兼容版本</span></div></div>
           <div class="mod-center-description">${escapeHtml(previewToPlainText(detail.body) || '该项目暂无详细说明。')}</div>
@@ -4358,7 +4384,7 @@ function renderModCenterDependencyPlan(plan) {
   if (plan?.error) return `<div class="mod-center-dependency-error"><strong>无法生成安装计划</strong><p>${escapeHtml(plan.error)}</p></div>`;
   if (!plan?.items?.length) return '<div class="mod-center-dependency-empty">选择版本后显示主模组与必需前置。</div>';
   return plan.items.map((item, index) => `<div class="mod-center-dependency-item ${index === 0 ? 'primary' : ''}">
-    <span>${item.iconUrl ? `<img src="${escapeHtml(item.iconUrl)}" alt="">` : '<svg><use href="#i-box"/></svg>'}</span>
+    <span>${item.iconUrl ? `<img src="${escapeHtml(item.iconUrl)}" alt="" loading="lazy" decoding="async">` : '<svg><use href="#i-box"/></svg>'}</span>
     <div><strong>${escapeHtml(item.title)}</strong><small>${index === 0 ? '主模组' : '必需前置'} · ${escapeHtml(item.fileName || 'JAR')} · ${formatBytes(item.fileSize || 0)}</small></div>
     <em>${index === 0 ? 'MAIN' : 'REQ'}</em>
   </div>`).join('');
@@ -4506,7 +4532,7 @@ function renderContentLibrary(type) {
   grid.innerHTML = library.hits.map((item) => `
     <article class="mod-center-card">
       <div class="mod-center-card-head">
-        <span class="mod-center-card-icon">${item.iconUrl ? `<img src="${escapeHtml(item.iconUrl)}" alt="" data-fallback-src="${escapeHtml(item.iconUrl)}" decoding="async">` : `<svg><use href="#i-${config.icon}"/></svg>`}</span>
+        <span class="mod-center-card-icon">${item.iconUrl ? `<img src="${escapeHtml(item.iconUrl)}" alt="" data-fallback-src="${escapeHtml(item.iconUrl)}" loading="lazy" decoding="async">` : `<svg><use href="#i-${config.icon}"/></svg>`}</span>
         <div class="mod-center-card-title"><strong title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</strong><small>${escapeHtml(item.author || 'Modrinth')} · ${formatCount(item.downloads)} 次下载</small></div>
       </div>
       <p>${escapeHtml(item.description || '')}</p>
@@ -4665,13 +4691,13 @@ function renderContentCenterDetail(type) {
     : null;
   $(`#${config.prefix}CenterDetailContent`).innerHTML = `
     <div class="mod-center-detail-hero">
-      <span class="mod-center-detail-icon">${detail.iconUrl ? `<img src="${escapeHtml(detail.iconUrl)}" alt="">` : `<svg><use href="#i-${config.icon}"/></svg>`}</span>
+      <span class="mod-center-detail-icon">${detail.iconUrl ? `<img src="${escapeHtml(detail.iconUrl)}" alt="" decoding="async">` : `<svg><use href="#i-${config.icon}"/></svg>`}</span>
       <div class="mod-center-detail-heading"><span class="eyebrow">MODRINTH ${escapeHtml(config.label.toUpperCase())} · ${escapeHtml(detail.author || 'Modrinth')}</span><h2>${escapeHtml(detail.title)}</h2><p>${escapeHtml(detail.description || '')}</p><div class="mod-center-detail-tags">${tags.map((item) => `<span>${escapeHtml(item)}</span>`).join('')}</div></div>
       <button class="btn ghost small" data-content-center-open-url="${escapeHtml(detail.projectUrl || '')}"><svg><use href="#i-link"/></svg>打开 Modrinth</button>
     </div>
     <div class="mod-center-detail-layout">
       <div class="mod-center-detail-main">
-        ${featured ? `<section class="panel mod-center-media-panel"><img src="${escapeHtml(featured.url)}" alt="${escapeHtml(featured.title || detail.title)}" data-fallback-src="${escapeHtml(detail.iconUrl || '')}"></section>` : ''}
+        ${featured ? `<section class="panel mod-center-media-panel"><img src="${escapeHtml(featured.url)}" alt="${escapeHtml(featured.title || detail.title)}" data-fallback-src="${escapeHtml(detail.iconUrl || '')}" decoding="async"></section>` : ''}
         <section class="panel mod-center-description-panel"><div class="mod-center-section-head"><div><span class="eyebrow">ABOUT</span><h3>项目介绍</h3></div><div class="mod-center-detail-stats"><span><b>${formatCount(detail.downloads)}</b> 下载</span><span><b>${formatCount(detail.followers)}</b> 关注</span><span><b>${(detail.versions || []).length}</b> 个兼容版本</span></div></div><div class="mod-center-description">${escapeHtml(previewToPlainText(detail.body) || '该项目暂无详细说明。')}</div></section>
         <section class="panel mod-center-version-panel"><div class="mod-center-section-head"><div><span class="eyebrow">COMPATIBLE FILES</span><h3>版本列表</h3></div><span>${(detail.versions || []).length} 个文件适用于 ${escapeHtml(instance?.mcVersion || '')}</span></div><div class="mod-center-version-list">${(detail.versions || []).map((version) => `<button class="${version.id === library.selectedVersionId ? 'selected' : ''} ${escapeHtml(version.versionType)}" data-content-center-version="${escapeHtml(version.id)}" data-content-type="${type}"><span class="mod-center-version-radio"><i></i></span><span class="mod-center-version-copy"><strong>${escapeHtml(version.name || version.versionNumber)}</strong><small>${escapeHtml(version.fileName || 'ZIP')} · ${formatBytes(version.fileSize || 0)} · ${new Date(version.publishedAt).toLocaleDateString('zh-CN')}</small></span><em>${version.versionType === 'release' ? '正式版' : version.versionType === 'beta' ? 'Beta' : 'Alpha'}</em></button>`).join('') || `<div class="mod-library-empty"><strong>没有兼容文件</strong><p>目标实例版本不受支持。</p></div>`}</div></section>
       </div>
@@ -5515,6 +5541,40 @@ function taskSizeLabel(task) {
   return total > 0 ? `${formatBytes(bytes)} / ${formatBytes(total)}` : `${formatBytes(bytes)} / 计算中`;
 }
 
+function taskStatusLabel(task) {
+  return task.status === 'success'
+    ? '已完成'
+    : task.status === 'error'
+      ? '失败'
+      : task.status === 'cancelled'
+        ? '已取消'
+        : task.status === 'paused'
+          ? '已暂停'
+          : task.status === 'cancelling'
+            ? '取消中'
+            : '执行中';
+}
+
+function setTextIfChanged(element, value) {
+  if (!element) return false;
+  const next = String(value ?? '');
+  if (element.textContent === next) return false;
+  element.textContent = next;
+  return true;
+}
+
+function setWidthIfChanged(element, progress) {
+  if (!element) return false;
+  const next = `${Math.max(0, Math.min(100, Number(progress) || 0))}%`;
+  if (element.style.width === next) return false;
+  element.style.width = next;
+  return true;
+}
+
+function isModalOpen(id) {
+  return Boolean($('#' + id)?.classList.contains('open'));
+}
+
 async function toggleTaskPause(taskId) {
   const task = state.tasks.get(taskId);
   if (!task) return;
@@ -5611,6 +5671,15 @@ function aggregateTaskState(tasks = [...state.tasks.values()]) {
   return latest ? { ...latest, runningCount: 0 } : null;
 }
 
+function collectDownloadTasks() {
+  return [...state.tasks.values()]
+    .filter((task) => Boolean(task?.id))
+    .sort((a, b) => {
+      const weight = (status) => status === 'running' ? 3 : ['paused', 'cancelling'].includes(status) ? 2 : 1;
+      return weight(b.status) - weight(a.status) || (b.startedAt || 0) - (a.startedAt || 0);
+    });
+}
+
 function updateDownloadOverview(allTasks) {
   const running = allTasks.filter((task) => task.status === 'running');
   const aggregate = aggregateTaskState(allTasks);
@@ -5619,81 +5688,144 @@ function updateDownloadOverview(allTasks) {
   const bytes = (running.length ? running : aggregate ? [aggregate] : []).reduce((sum, task) => sum + (Number(task.bytes) || 0), 0);
   const total = (running.length ? running : aggregate ? [aggregate] : []).reduce((sum, task) => sum + (Number(task.totalBytes) || 0), 0);
   if (!$('#downloadOverviewPercent')) return;
-  $('#downloadOverviewPercent').textContent = aggregate?.status === 'error' ? '失败' : `${Math.round(progress)}%`;
-  $('#downloadOverviewBar').style.width = `${progress}%`;
+  setTextIfChanged($('#downloadOverviewPercent'), aggregate?.status === 'error' ? '失败' : `${Math.round(progress)}%`);
+  setWidthIfChanged($('#downloadOverviewBar'), progress);
   $('#downloadOverviewBar').classList.toggle('error', aggregate?.status === 'error');
-  $('#downloadOverviewState').textContent = running.length ? `${running.length} 个正在执行` : aggregate?.status === 'success' ? '最近任务已完成' : aggregate?.status === 'error' ? '最近任务失败' : '暂无任务';
-  $('#downloadOverviewSpeed').textContent = speed > 1024 ? `${formatBytes(speed)}/s` : '—';
-  $('#downloadOverviewBytes').textContent = total > 0 ? `${formatBytes(bytes)} / ${formatBytes(total)}` : `${formatBytes(bytes)} / 计算中`;
+  setTextIfChanged($('#downloadOverviewState'), running.length ? `${running.length} 个正在执行` : aggregate?.status === 'success' ? '最近任务已完成' : aggregate?.status === 'error' ? '最近任务失败' : '暂无任务');
+  setTextIfChanged($('#downloadOverviewSpeed'), speed > 1024 ? `${formatBytes(speed)}/s` : '—');
+  setTextIfChanged($('#downloadOverviewBytes'), total > 0 ? `${formatBytes(bytes)} / ${formatBytes(total)}` : `${formatBytes(bytes)} / 计算中`);
 }
 
-function renderDownloadQueue() {
-  const list = $('#downloadManagerList');
-  if (!list) return;
-  const allTasks = [...state.tasks.values()]
-    .filter((task) => Boolean(task?.id))
-    .sort((a, b) => {
-      const weight = (status) => status === 'running' ? 3 : ['paused', 'cancelling'].includes(status) ? 2 : 1;
-      return weight(b.status) - weight(a.status) || (b.startedAt || 0) - (a.startedAt || 0);
-    });
-  const tasks = allTasks.filter((task) => state.downloadQueueFilter === 'all' || task.status === state.downloadQueueFilter);
+function renderDownloadChrome(allTasks) {
   const running = allTasks.filter((task) => task.status === 'running').length;
   const paused = allTasks.filter((task) => ['paused', 'cancelling'].includes(task.status)).length;
   const finished = allTasks.filter((task) => ['success', 'error', 'cancelled'].includes(task.status)).length;
   updateDownloadOverview(allTasks);
-  $('#downloadEntryCount').textContent = String(allTasks.length);
+  setTextIfChanged($('#downloadEntryCount'), allTasks.length);
   $('#openDownloadManager').classList.toggle('has-active', running > 0);
-  $('#downloadManagerSummary').textContent = running
+  setTextIfChanged($('#downloadManagerSummary'), running
     ? `${running} 个任务正在执行${paused ? ` · ${paused} 个已暂停` : ''}${finished ? ` · ${finished} 个已结束` : ' · 支持同时处理多个任务'}`
     : paused
       ? `${paused} 个任务已暂停 · 可继续或取消`
-      : allTasks.length ? `${finished} 个后台任务已结束` : '实例、修复、模组、整合包、Java 与下载任务都会显示在这里。';
+      : allTasks.length ? `${finished} 个后台任务已结束` : '实例、修复、模组、整合包、Java 与下载任务都会显示在这里。');
   $('#clearFinishedDownloadsManager').disabled = !finished;
+  return { running, paused, finished };
+}
+
+function taskQueueStructureKey(tasks) {
+  return `${state.downloadQueueFilter}|${tasks.map((task) => (
+    `${task.id}:${task.status || 'running'}:${state.expandedDownloadTasks.has(task.id) ? '1' : '0'}`
+  )).join('|')}`;
+}
+
+function taskQueueItemTemplate(task) {
+  const progress = taskPercent(task);
+  const expanded = state.expandedDownloadTasks.has(task.id);
+  const speed = task.status === 'running' && task.speed > 1024 ? `${formatBytes(task.speed)}/s` : '';
+  const source = task.currentSourceLabel || task.sourceLabel || '';
+  return `<article class="task-v3-item ${escapeHtml(task.status || 'running')} ${expanded ? 'expanded' : ''}" data-task-id="${escapeHtml(task.id)}">
+    <button class="task-v3-main" data-download-toggle="${escapeHtml(task.id)}" type="button">
+      <span class="task-v3-dot"></span>
+      <span class="task-v3-copy"><strong data-task-field="title">${escapeHtml(task.title || 'Minecraft 下载')}</strong><small data-task-field="stage">${escapeHtml(task.stage || '准备中')}</small></span>
+      <span class="task-v3-status"><span data-task-field="status">${taskStatusLabel(task)} · ${Math.round(progress)}%</span><i></i></span>
+    </button>
+    <div class="task-v3-progress"><i data-task-field="progress" style="width:${progress}%"></i></div>
+    <div class="task-v3-transfer"><span data-task-field="transfer">${escapeHtml(task.currentFile || task.detail || '等待文件信息')}</span><em data-task-field="transfer-meta">${escapeHtml(taskSizeLabel(task))}${speed ? ` · ${speed}` : ''}</em></div>
+    ${['running', 'paused', 'cancelling'].includes(task.status) ? `<div class="task-v3-actions">
+      ${task.status !== 'cancelling' ? `<button data-task-pause="${escapeHtml(task.id)}" type="button">${task.status === 'paused' ? '继续' : '暂停'}</button>` : ''}
+      ${task.status !== 'cancelling' ? `<button class="danger" data-task-cancel="${escapeHtml(task.id)}" type="button">取消下载</button>` : '<button disabled type="button">正在取消…</button>'}
+    </div>` : ''}
+    ${expanded ? `<div class="task-v3-details">
+      <div><span>进度</span><strong data-task-field="detail-progress">${Math.round(progress)}%</strong></div>
+      <div><span>速度</span><strong data-task-field="detail-speed">${escapeHtml(speed || '—')}</strong></div>
+      <div><span>网络</span><strong data-task-field="detail-network"></strong></div>
+      <div><span>缓存</span><strong data-task-field="detail-cache"></strong></div>
+      <small data-task-field="detail-path"></small>
+      <small data-task-field="detail-source" class="${source ? '' : 'hidden'}"></small>
+      <button class="text-action" data-download-detail="${escapeHtml(task.id)}" type="button">查看实时细则</button>
+    </div>` : ''}
+  </article>`;
+}
+
+function taskQueueNodeRefs(root) {
+  const field = (name) => root.querySelector(`[data-task-field="${name}"]`);
+  return {
+    root,
+    title: field('title'),
+    stage: field('stage'),
+    status: field('status'),
+    progress: field('progress'),
+    transfer: field('transfer'),
+    transferMeta: field('transfer-meta'),
+    detailProgress: field('detail-progress'),
+    detailSpeed: field('detail-speed'),
+    detailNetwork: field('detail-network'),
+    detailCache: field('detail-cache'),
+    detailPath: field('detail-path'),
+    detailSource: field('detail-source')
+  };
+}
+
+function updateTaskQueueItem(refs, task) {
+  if (!refs?.root || !task) return;
+  const progress = taskPercent(task);
+  const speed = task.status === 'running' && task.speed > 1024 ? `${formatBytes(task.speed)}/s` : '';
+  const cacheNote = task.cachedBytes > 0 ? `缓存 ${formatBytes(task.cachedBytes)}` : '';
+  const network = formatBytes(Number(task.networkBytes) || 0);
+  const total = Number(task.totalBytes) > 0 ? formatBytes(task.totalBytes) : '';
+  const source = task.currentSourceLabel || task.sourceLabel || '';
+  setTextIfChanged(refs.title, task.title || 'Minecraft 下载');
+  setTextIfChanged(refs.stage, task.stage || '准备中');
+  setTextIfChanged(refs.status, `${taskStatusLabel(task)} · ${Math.round(progress)}%`);
+  setWidthIfChanged(refs.progress, progress);
+  setTextIfChanged(refs.transfer, task.currentFile || task.detail || '等待文件信息');
+  setTextIfChanged(refs.transferMeta, `${taskSizeLabel(task)}${speed ? ` · ${speed}` : ''}`);
+  if (state.expandedDownloadTasks.has(task.id)) {
+    setTextIfChanged(refs.detailProgress, `${Math.round(progress)}%`);
+    setTextIfChanged(refs.detailSpeed, speed || '—');
+    setTextIfChanged(refs.detailNetwork, `${network}${total ? ` / ${total}` : ' / 计算中'}`);
+    setTextIfChanged(refs.detailCache, cacheNote || '0 B');
+    setTextIfChanged(refs.detailPath, [task.currentFile, task.detail].filter(Boolean).join(' · ') || '等待下载器返回详细信息');
+    setTextIfChanged(refs.detailSource, source ? `当前来源：${source}` : '');
+    refs.detailSource?.classList.toggle('hidden', !source);
+  }
+}
+
+function renderDownloadQueue({ changedTaskIds = null } = {}) {
+  const list = $('#downloadManagerList');
+  if (!list) return;
+  const allTasks = collectDownloadTasks();
+  renderDownloadChrome(allTasks);
+  if (!isModalOpen('downloadManagerModal')) return;
+  const tasks = allTasks.filter((task) => state.downloadQueueFilter === 'all' || task.status === state.downloadQueueFilter);
+  const structure = taskQueueStructureKey(tasks);
   if (!tasks.length) {
-    list.innerHTML = `<div class="download-manager-empty"><svg><use href="#i-download"/></svg><strong>${state.downloadQueueFilter === 'all' ? '暂无后台任务' : '当前分类没有任务'}</strong><p>${state.downloadQueueFilter === 'all' ? '实例安装、修复、模组、整合包和 Java 任务会显示在这里。' : '切换上方分类查看其他下载任务。'}</p></div>`;
+    if (list.dataset.taskStructure !== structure) {
+      list.innerHTML = `<div class="download-manager-empty"><svg><use href="#i-download"/></svg><strong>${state.downloadQueueFilter === 'all' ? '暂无后台任务' : '当前分类没有任务'}</strong><p>${state.downloadQueueFilter === 'all' ? '实例安装、修复、模组、整合包和 Java 任务会显示在这里。' : '切换上方分类查看其他下载任务。'}</p></div>`;
+      list.dataset.taskStructure = structure;
+      taskQueueView.structure = structure;
+      taskQueueView.refs.clear();
+      taskUiMetrics.listStructures += 1;
+    }
     return;
   }
-  list.innerHTML = tasks.map((task) => {
-    const progress = taskPercent(task);
-    const speed = task.status === 'running' && task.speed > 1024 ? `${formatBytes(task.speed)}/s` : '';
-    const cacheNote = task.cachedBytes > 0 ? `缓存 ${formatBytes(task.cachedBytes)}` : '';
-    const expanded = state.expandedDownloadTasks.has(task.id);
-    const stateLabel = task.status === 'success'
-      ? '已完成'
-      : task.status === 'error'
-        ? '失败'
-        : task.status === 'cancelled'
-          ? '已取消'
-          : task.status === 'paused'
-            ? '已暂停'
-            : task.status === 'cancelling'
-              ? '取消中'
-              : '执行中';
-    const network = formatBytes(Number(task.networkBytes) || 0);
-    const total = Number(task.totalBytes) > 0 ? formatBytes(task.totalBytes) : '';
-    return `<article class="task-v3-item ${escapeHtml(task.status || 'running')} ${expanded ? 'expanded' : ''}">
-      <button class="task-v3-main" data-download-toggle="${escapeHtml(task.id)}" type="button">
-        <span class="task-v3-dot"></span>
-        <span class="task-v3-copy"><strong>${escapeHtml(task.title || 'Minecraft 下载')}</strong><small>${escapeHtml(task.stage || '准备中')}</small></span>
-        <span class="task-v3-status">${stateLabel} · ${Math.round(progress)}%<i></i></span>
-      </button>
-      <div class="task-v3-progress"><i style="width:${progress}%"></i></div>
-      <div class="task-v3-transfer"><span>${escapeHtml(task.currentFile || task.detail || '等待文件信息')}</span><em>${escapeHtml(taskSizeLabel(task))}${speed ? ` · ${speed}` : ''}</em></div>
-      ${['running', 'paused', 'cancelling'].includes(task.status) ? `<div class="task-v3-actions">
-        ${task.status !== 'cancelling' ? `<button data-task-pause="${escapeHtml(task.id)}" type="button">${task.status === 'paused' ? '继续' : '暂停'}</button>` : ''}
-        ${task.status !== 'cancelling' ? `<button class="danger" data-task-cancel="${escapeHtml(task.id)}" type="button">取消下载</button>` : '<button disabled type="button">正在取消…</button>'}
-      </div>` : ''}
-      ${expanded ? `<div class="task-v3-details">
-        <div><span>进度</span><strong>${Math.round(progress)}%</strong></div>
-        <div><span>速度</span><strong>${escapeHtml(speed || '—')}</strong></div>
-        <div><span>网络</span><strong>${escapeHtml(network)}${total ? ` / ${escapeHtml(total)}` : ' / 计算中'}</strong></div>
-        <div><span>缓存</span><strong>${escapeHtml(cacheNote || '0 B')}</strong></div>
-        <small>${escapeHtml([task.currentFile, task.detail].filter(Boolean).join(' · ') || '等待下载器返回详细信息')}</small>
-        ${task.currentSourceLabel || task.sourceLabel ? `<small>当前来源：${escapeHtml(task.currentSourceLabel || task.sourceLabel)}</small>` : ''}
-        <button class="text-action" data-download-detail="${escapeHtml(task.id)}" type="button">查看实时细则</button>
-      </div>` : ''}
-    </article>`;
-  }).join('');
+  if (list.dataset.taskStructure !== structure || taskQueueView.structure !== structure) {
+    list.innerHTML = tasks.map(taskQueueItemTemplate).join('');
+    list.dataset.taskStructure = structure;
+    taskQueueView.structure = structure;
+    taskQueueView.refs.clear();
+    for (const root of list.querySelectorAll('.task-v3-item[data-task-id]')) {
+      taskQueueView.refs.set(root.dataset.taskId, taskQueueNodeRefs(root));
+    }
+    taskUiMetrics.listStructures += 1;
+    return;
+  }
+  const requested = changedTaskIds?.length ? new Set(changedTaskIds) : null;
+  for (const task of tasks) {
+    if (requested && !requested.has('*') && !requested.has(task.id)) continue;
+    updateTaskQueueItem(taskQueueView.refs.get(task.id), task);
+  }
+  taskUiMetrics.listItemUpdates += requested ? Math.min(requested.size, tasks.length) : tasks.length;
 }
 
 function renderTaskDock() {
@@ -5701,12 +5833,12 @@ function renderTaskDock() {
   if (!dock) return;
   const task = aggregateTaskState();
   if (!task) {
-    dock.classList.remove('show');
+    if (dock.classList.contains('show')) dock.classList.remove('show');
     return;
   }
   if (state.taskDockDismissed) {
     clearTimeout(bindAppEvents.taskTimer);
-    dock.classList.remove('show');
+    if (dock.classList.contains('show')) dock.classList.remove('show');
     return;
   }
   clearTimeout(bindAppEvents.taskTimer);
@@ -5714,21 +5846,24 @@ function renderTaskDock() {
   dock.classList.toggle('success', task.status === 'success');
   dock.classList.toggle('error', task.status === 'error');
   dock.classList.toggle('paused', task.status === 'paused');
-  $('#taskTitle').textContent = task.status === 'running' && task.runningCount > 1 ? task.title : task.title || '下载任务';
-  $('#taskStage').textContent = task.status === 'running' && task.runningCount > 1
+  dock.classList.toggle('cancelled', task.status === 'cancelled');
+  setTextIfChanged($('#taskTitle'), task.status === 'running' && task.runningCount > 1 ? task.title : task.title || '下载任务');
+  setTextIfChanged($('#taskStage'), task.status === 'running' && task.runningCount > 1
     ? `${task.runningCount} 个任务 · ${task.stage || '正在下载'}`
-    : task.stage || '';
+    : task.stage || '');
   const dockProgress = taskPercent(task);
-  $('#taskPercent').textContent = task.status === 'error' ? '失败' : `${Math.round(dockProgress)}%`;
-  $('#taskProgress').style.width = `${dockProgress}%`;
-  const detail = `${taskSizeLabel(task)}${task.detail ? ` · ${task.detail}` : ''}`;
+  setTextIfChanged($('#taskPercent'), task.status === 'error' ? '失败' : `${Math.round(dockProgress)}%`);
+  setWidthIfChanged($('#taskProgress'), dockProgress);
+  const detail = task.status === 'running' && task.runningCount > 1
+    ? `${task.runningCount} 个任务 · ${taskSizeLabel(task)}`
+    : `${taskSizeLabel(task)}${task.detail ? ` · ${task.detail}` : ''}`;
   const speed = task.status === 'running' && task.speed > 1024 ? `${formatBytes(task.speed)}/s` : '';
-  $('#taskDetail').textContent = [detail, speed].filter(Boolean).join(' · ');
+  setTextIfChanged($('#taskDetail'), [detail, speed].filter(Boolean).join(' · '));
   const isPaused = task.status === 'paused';
   const isActive = ['running', 'paused', 'cancelling'].includes(task.status);
   $('#taskPause').classList.toggle('hidden', !['running', 'paused'].includes(task.status));
   $('#taskCancel').classList.toggle('hidden', !isActive || task.status === 'cancelling');
-  $('#taskPause').textContent = isPaused ? '继续' : '暂停';
+  setTextIfChanged($('#taskPause'), isPaused ? '继续' : '暂停');
   $('#taskPause').dataset.taskId = task.targetTaskId || state.activeTaskId || task.id;
   $('#taskCancel').dataset.taskId = task.targetTaskId || state.activeTaskId || task.id;
   if (task.status === 'success') scheduleTaskDockClose(5000);
@@ -5741,6 +5876,43 @@ function scheduleTaskDockClose(delay = 5000) {
     const active = state.tasks.get(state.activeTaskId);
     if (!running && active?.status !== 'error') $('#taskDock')?.classList.remove('show');
   }, delay);
+}
+
+function syncActiveTaskSelection(task, terminal) {
+  const active = state.tasks.get(state.activeTaskId);
+  if (['running', 'paused', 'cancelling'].includes(task.status) && (!active || !['running', 'paused', 'cancelling'].includes(active.status) || (task.startedAt || 0) >= state.latestTaskStartedAt)) {
+    state.activeTaskId = task.id;
+    state.latestTaskStartedAt = task.startedAt || Date.now();
+    state.latestTaskTerminal = false;
+  }
+  if (terminal && state.activeTaskId === task.id) {
+    const next = [...state.tasks.values()]
+      .filter((item) => ['running', 'paused', 'cancelling'].includes(item.status) && item.id !== task.id)
+      .sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0))[0];
+    if (next) {
+      state.activeTaskId = next.id;
+      state.latestTaskStartedAt = next.startedAt || Date.now();
+      state.latestTaskTerminal = false;
+    } else {
+      state.latestTaskTerminal = true;
+    }
+  }
+}
+
+function scheduleTaskUiFlush(taskId = '*') {
+  taskUiMetrics.scheduled += 1;
+  taskUiCoalescer.schedule(taskId);
+}
+
+function flushTaskUi(batch = { taskIds: ['*'], eventCount: 0 }) {
+  taskUiMetrics.flushes += 1;
+  taskUiMetrics.maxBatch = Math.max(taskUiMetrics.maxBatch, Number(batch.eventCount) || 0);
+  renderTaskDock();
+  renderDownloadQueue({ changedTaskIds: batch.taskIds });
+  const detailTaskId = state.downloadDetailId;
+  if (detailTaskId && isModalOpen('downloadDetailModal') && (batch.taskIds.includes('*') || batch.taskIds.includes(detailTaskId))) {
+    renderDownloadDetail();
+  }
 }
 
 async function finalizeDownloadTask(taskId, { title = 'Minecraft 下载', detail = '实例已准备就绪' } = {}) {
@@ -5809,9 +5981,10 @@ function renderDownloadDetail() {
   }
   const task = state.tasks.get(state.downloadDetailId);
   if (!task) {
-    $('#downloadDetailTitle').textContent = '任务已清除';
-    $('#downloadDetailSubtitle').textContent = '该下载任务已从列表中移除。';
-    $('#downloadDetailTimeline').innerHTML = '';
+    setTextIfChanged($('#downloadDetailTitle'), '任务已清除');
+    setTextIfChanged($('#downloadDetailSubtitle'), '该下载任务已从列表中移除。');
+    if ($('#downloadDetailTimeline').childElementCount) $('#downloadDetailTimeline').innerHTML = '';
+    downloadDetailTimelineSignature = '';
     return;
   }
   const progress = task.status === 'success' ? 100 : Math.max(0, Math.min(100, Number(task.progress) || 0));
@@ -5821,8 +5994,6 @@ function renderDownloadDetail() {
   const total = Number(task.totalBytes) || 0;
   const speed = Number(task.speed) || 0;
   const elapsed = Math.max(0, (Date.now() - (Number(task.startedAt) || Date.now())) / 1000);
-  const active = ['running', 'paused', 'cancelling'].includes(task.status);
-  $('#downloadDetailTitle').textContent = task.title || '下载详情';
   const kindLabels = {
     install: '游戏实例任务',
     cloud: '云端实例任务',
@@ -5835,31 +6006,50 @@ function renderDownloadDetail() {
     server: '服务器创建任务',
     migration: '实例迁移任务'
   };
-  $('#downloadDetailSubtitle').textContent = kindLabels[task.kind] || '后台任务';
+  setTextIfChanged($('#downloadDetailTitle'), task.title || '下载详情');
+  setTextIfChanged($('#downloadDetailSubtitle'), kindLabels[task.kind] || '后台任务');
   const badge = $('#downloadLiveBadge');
   badge.classList.toggle('done', task.status === 'success');
   badge.classList.toggle('error', task.status === 'error');
   badge.classList.toggle('paused', ['paused', 'cancelling'].includes(task.status));
-  badge.innerHTML = `<i></i>${task.status === 'paused' ? '已暂停' : task.status === 'cancelling' ? '取消中' : task.status === 'running' ? '实时' : task.status === 'success' ? '已完成' : task.status === 'cancelled' ? '已取消' : '失败'}`;
-  $('#downloadDetailStage').textContent = task.stage || '准备中';
-  $('#downloadDetailPercent').textContent = task.status === 'error' ? '失败' : `${Math.round(progress)}%`;
-  $('#downloadDetailBar').style.width = `${progress}%`;
+  setTextIfChanged($('#downloadLiveBadgeText'), task.status === 'paused' ? '已暂停' : task.status === 'cancelling' ? '取消中' : task.status === 'running' ? '实时' : task.status === 'success' ? '已完成' : task.status === 'cancelled' ? '已取消' : '失败');
+  setTextIfChanged($('#downloadDetailStage'), task.stage || '准备中');
+  setTextIfChanged($('#downloadDetailPercent'), task.status === 'error' ? '失败' : `${Math.round(progress)}%`);
+  setWidthIfChanged($('#downloadDetailBar'), progress);
   $('#downloadDetailBar').classList.toggle('error', task.status === 'error');
-  $('#downloadDetailStats').innerHTML = `
-    <div><small>总进度</small><strong>${total ? `${formatBytes(bytes)} / ${formatBytes(total)}` : formatBytes(bytes)}</strong></div>
-    <div><small>网络下载</small><strong>${formatBytes(networkBytes)}</strong></div>
-    <div><small>缓存命中</small><strong>${formatBytes(cachedBytes)}</strong></div>
-    <div><small>当前速度</small><strong>${task.status === 'running' && speed > 0 ? `${formatBytes(speed)}/s` : '—'}</strong></div>
-    <div><small>已用时间</small><strong>${formatDurationSeconds(elapsed)}</strong></div>`;
-  $('#downloadDetailCurrent').textContent = [task.currentFile, task.detail].filter(Boolean).join(' · ') || '正在准备下载任务';
-  $('#downloadDetailSource').textContent = `来源：${task.currentSourceLabel || task.sourceLabel || '本地缓存 / 下载源待定'}${task.currentFile ? ` · ${task.currentFile}` : ''}`;
+  const stats = $('#downloadDetailStats');
+  if (stats.dataset.detailLayout !== 'v2') {
+    stats.innerHTML = `
+      <div><small>总进度</small><strong></strong></div>
+      <div><small>网络下载</small><strong></strong></div>
+      <div><small>缓存命中</small><strong></strong></div>
+      <div><small>当前速度</small><strong></strong></div>
+      <div><small>已用时间</small><strong></strong></div>`;
+    stats.dataset.detailLayout = 'v2';
+  }
+  const statValues = [
+    total ? `${formatBytes(bytes)} / ${formatBytes(total)}` : formatBytes(bytes),
+    formatBytes(networkBytes),
+    formatBytes(cachedBytes),
+    task.status === 'running' && speed > 0 ? `${formatBytes(speed)}/s` : '—',
+    formatDurationSeconds(elapsed)
+  ];
+  [...stats.children].forEach((item, index) => setTextIfChanged(item.querySelector('strong'), statValues[index]));
+  setTextIfChanged($('#downloadDetailCurrent'), [task.currentFile, task.detail].filter(Boolean).join(' · ') || '正在准备下载任务');
+  setTextIfChanged($('#downloadDetailSource'), `来源：${task.currentSourceLabel || task.sourceLabel || '本地缓存 / 下载源待定'}${task.currentFile ? ` · ${task.currentFile}` : ''}`);
   const history = [...(state.downloadHistories.get(task.id) || [])].reverse();
-  $('#downloadDetailTimeline').innerHTML = history.map((entry) => `<div class="download-detail-event ${escapeHtml(entry.status)}"><span></span><div><strong>${escapeHtml(entry.stage)}</strong><small>${escapeHtml(entry.detail || '')}</small></div><time>${new Date(entry.time).toLocaleTimeString('zh-CN', { hour12: false })}</time><em>${entry.progress}%</em></div>`).join('') || '<div class="download-detail-event"><span></span><div><strong>等待任务状态</strong><small>正在获取下载信息...</small></div></div>';
+  const timelineSignature = history.map((entry) => `${entry.time}|${entry.stage}|${entry.detail}|${entry.progress}|${entry.status}`).join('||');
+  if (timelineSignature !== downloadDetailTimelineSignature) {
+    $('#downloadDetailTimeline').innerHTML = history.map((entry) => `<div class="download-detail-event ${escapeHtml(entry.status)}"><span></span><div><strong>${escapeHtml(entry.stage)}</strong><small>${escapeHtml(entry.detail || '')}</small></div><time>${new Date(entry.time).toLocaleTimeString('zh-CN', { hour12: false })}</time><em>${entry.progress}%</em></div>`).join('') || '<div class="download-detail-event"><span></span><div><strong>等待任务状态</strong><small>正在获取下载信息...</small></div></div>';
+    downloadDetailTimelineSignature = timelineSignature;
+    taskUiMetrics.detailTimelineBuilds += 1;
+  }
 }
 
 function openDownloadDetail(taskId) {
   if (!state.tasks.has(taskId)) return;
   state.downloadDetailId = taskId;
+  downloadDetailTimelineSignature = '';
   openModal('downloadDetailModal');
   renderDownloadDetail();
   clearInterval(state.downloadDetailTimer);
@@ -5949,34 +6139,16 @@ function bindAppEvents() {
   });
 
   window.aether.onTask((task) => {
+    taskUiMetrics.received += 1;
     const terminal = ['success', 'error', 'cancelled'].includes(task.status);
     if (!mergeTaskSnapshot(task)) return;
-    renderDownloadQueue();
-    if (state.downloadDetailId === task.id) renderDownloadDetail();
-    const active = state.tasks.get(state.activeTaskId);
-    if (['running', 'paused', 'cancelling'].includes(task.status) && (!active || !['running', 'paused', 'cancelling'].includes(active.status) || (task.startedAt || 0) >= state.latestTaskStartedAt)) {
-      state.activeTaskId = task.id;
-      state.latestTaskStartedAt = task.startedAt || Date.now();
-      state.latestTaskTerminal = false;
-    }
-    if (terminal && state.activeTaskId === task.id) {
-      const next = [...state.tasks.values()]
-        .filter((item) => ['running', 'paused', 'cancelling'].includes(item.status) && item.id !== task.id)
-        .sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0))[0];
-      if (next) {
-        state.activeTaskId = next.id;
-        state.latestTaskStartedAt = next.startedAt || Date.now();
-        state.latestTaskTerminal = false;
-      } else {
-        state.latestTaskTerminal = true;
-      }
-    }
-    renderTaskDock();
+    syncActiveTaskSelection(task, terminal);
     if (task.status === 'error') showToast('下载任务失败', task.detail || task.title, 'error');
+    scheduleTaskUiFlush(task.id);
   });
   $('#openDownloadManager').addEventListener('click', () => {
-    renderDownloadQueue();
     openModal('downloadManagerModal');
+    renderDownloadQueue();
   });
   $('#downloadQueueFilter').addEventListener('click', (event) => {
     const button = event.target.closest('[data-download-filter]');
@@ -6031,8 +6203,8 @@ function bindAppEvents() {
     window.aether.system.openTaskLog().catch((error) => showToast('无法打开任务日志', error.message, 'error'));
   });
   $('#taskLog').addEventListener('click', () => {
-    renderDownloadQueue();
     openModal('downloadManagerModal');
+    renderDownloadQueue();
   });
   $('#taskPause').addEventListener('click', () => toggleTaskPause($('#taskPause').dataset.taskId));
   $('#taskCancel').addEventListener('click', () => confirmCancelTask($('#taskCancel').dataset.taskId));
