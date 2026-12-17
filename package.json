@@ -1,7 +1,7 @@
 {
   "name": "aether-launcher",
-  "version": "1.0.0",
-  "description": "Aether Launcher 1.0.0 - an official Windows Minecraft launcher with verified mirror-aware downloads, instance management, content centers, server tools, and Microsoft sign-in.",
+  "version": "2.0.0",
+  "description": "Aether Launcher 2.0.0 - a modern Windows Minecraft launcher with a redesigned command-center interface, verified downloads, instance health repair, content centers, server tools, and Microsoft sign-in.",
   "main": "src/main/main.js",
   "author": "Aether Launcher",
   "license": "MIT",
@@ -17,6 +17,7 @@
     "test:content-centers": "node scripts/test-content-centers.js",
     "test:instance-java": "node scripts/test-instance-java.js",
     "test:task-state": "node scripts/test-task-state.js",
+    "test:ui": "node scripts/test-ui-structure.js",
     "test:single-parent-task": "node scripts/test-single-parent-task.js",
     "test:fresh-download": "node scripts/test-fresh-instance-download.js",
     "test:rebuilt-download": "node scripts/test-rebuilt-download.js",
