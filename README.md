@@ -1,11 +1,13 @@
-[README.md](https://github.com/user-attachments/files/35550469/README.md)
-# Aether Launcher 1.0.0
+[README.md](https://github.com/user-attachments/files/36489721/README.md)
+# Aether Launcher 2.0.0
 
-**First official public release**
+**A more complete, dependable, and practical Minecraft Java launcher**
 
-Aether Launcher is a Windows launcher for Minecraft Java Edition focused on reliable downloads, straightforward instance maintenance, unified content discovery, and practical server tools. Version 1.0.0 consolidates all previous test-stage work into the first official release.
+Aether Launcher 2.0.0 is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
 
-> Version note: all earlier builds carrying 1.x or 2.x numbers were internal test builds. The official release line starts here with **1.0.0**.
+Version 2.0.0 retains the complete 1.0.0 download engine, maintenance tools, content centers, multiplayer support, and server workflows while rebuilding the interface structure and high-frequency task rendering path from the ground up. It is designed to feel straightforward for a first-time player and dependable for users who maintain many instances over time.
+
+> Version note: 1.0.0 was the first official public release. Version 2.0.0 is the comprehensive experience upgrade built on it and the recommended stable release.
 
 ## Highlights
 
@@ -25,8 +27,18 @@ Aether Launcher is a Windows launcher for Minecraft Java Edition focused on reli
 - Vanilla, Fabric, Forge, and NeoForge.
 - Multiple instances and concurrent downloads.
 - Per-instance Java, memory, JVM arguments, language, and server launch settings.
-- Export, import, clone, backup, restore, repair, health scan, and crash diagnosis.
+- Export, import, clone, backup, restore, repair, health scan, dependency repair, recoverable quarantine, and crash diagnosis.
 - Automatic matching and preparation of Minecraft Java runtimes.
+
+### Official installer and uninstaller
+
+- Built with Inno Setup 6.7.3 and a modern dynamic wizard.
+- Branded dark wizard graphics with Simplified Chinese and English interface support.
+- Selectable installation directory, desktop shortcut, Start Menu entries, and launch-after-install.
+- Automatically replaces the previous NSIS test installation.
+- The standard Windows Apps & Features uninstaller removes program files, shortcuts, and registry entries.
+- Optional user-data deletion during uninstall; data is preserved by default.
+- No second uninstall tool is installed; cleanup and registration removal are handled by the paired Inno Setup uninstaller.
 
 ### Content centers
 
@@ -39,14 +51,19 @@ Aether Launcher is a Windows launcher for Minecraft Java Edition focused on reli
 - **Safe Mode Launch**: temporarily removes mods and restores them after game exit.
 - **World Time Machine**: backs up all worlds and restores individual snapshots with a safety backup.
 - **One-Click Server Forge**: downloads the official server, prepares Java, EULA, server properties, and launch files.
+- **Server Control Room**: edits core server settings and creates, restores, or removes world-and-configuration backups.
 - Online/offline server authentication switching.
-- Java scanning, server ping, log diagnosis, instance health analysis, and seed maps.
+- Instance health scan and repair from the Instance Library maintenance toolbar, plus Java scanning, server ping, log diagnosis, and seed maps.
 
 ### Interface
 
 - 16 themes with theme-aware cards and controls.
 - Microsoft YaHei for UI text and Times New Roman for decorative English labels.
-- Redesigned instance library, download center, and task list.
+- Unified Graphite Studio visual system across Home, Instance Library, Download Center, Multiplayer, Toolbox, and Settings.
+- Fixed left navigation rail, global command palette with `Ctrl + K`, and a quick launch dashboard on the home page.
+- A dedicated two-column setup studio for creating instances and right-side workspace panels for dialogs.
+- Larger, higher-contrast controls and clearer card hierarchy for practical daily use.
+- Redesigned instance library, download center, content centers, dialogs, backup flows, and task list.
 - Fully collapsible task window while background work continues in Download List.
 - The title bar displays the actual release version.
 
@@ -58,7 +75,7 @@ Requirements:
 - Internet access
 - At least 4 GB RAM; 8 GB or more is recommended for large modpacks
 
-1. Run `Aether-Launcher-1.0.0-setup.exe`.
+1. Run `Aether-Launcher-2.0.0-setup.exe`.
 2. Choose the installation directory.
 3. Optionally clear old test-build user data; this is disabled by default.
 4. Finish installation and launch Aether.
@@ -107,23 +124,21 @@ Always stop the server with `stop`; do not close the console window directly.
 
 - The installer offers optional cleanup of old-version user data.
 - Cleanup is disabled by default and requires a second confirmation.
-- The standalone full-uninstall tool removes programs, instances, saves, mods, caches, account data, settings, shortcuts, and uninstall registry entries.
-- The uninstall tool requests administrator permission and relocates itself to a temporary directory before removing the installation.
+- The paired Inno Setup uninstaller removes programs, shortcuts, and uninstall registry entries.
+- User data is preserved by default and is removed only after explicit confirmation.
 
 ## Official release folder
 
 ```text
-release/Aether-Launcher-1.0.0-official
+release/Aether-Launcher-2.0.0
 ```
 
 It contains:
 
-- `Aether-Launcher-1.0.0-setup.exe`
-- `Aether-Launcher-1.0.0-full-uninstall.exe`
+- `Aether-Launcher-2.0.0-setup.exe`
 - English and Chinese README files
-- English and Chinese 1.0.0 release notes
+- English and Chinese 2.0.0 release notes
 - `SHA256.txt`
-- `UNINSTALLER-SHA256.txt`
 
 ## Verification
 
@@ -148,8 +163,8 @@ npm run dist
 - [Download Center](DOWNLOAD-CENTER.md)
 - [Mod Center](MOD-CENTER.md)
 - [Advanced Toolbox](ADVANCED-TOOLS.md)
-- [Full Uninstaller](UNINSTALL.md)
-- [1.0.0 release notes](RELEASE-NOTES-1.0.0.md)
+- [Uninstaller](UNINSTALL.md)
+- [2.0.0 release notes](RELEASE-NOTES-2.0.0.md)
 
 ## License
 
