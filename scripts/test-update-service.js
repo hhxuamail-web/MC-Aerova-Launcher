@@ -56,6 +56,9 @@ async function main() {
   assert(compareVersions('2.1.0', '2.0.0') > 0, '应识别更高版本');
   assert(compareVersions('2.0.0', '2.0.0') === 0, '应识别相同版本');
   assert(compareVersions('2.0.0-beta.1', '2.0.0') < 0, '预发布应低于正式版');
+  assert(compareVersions('2.0.3-fixed', '2.0.3') > 0, 'fixed 修订版应高于基础正式版');
+  assert(compareVersions('2.0.3-fixed.1', '2.0.3-fixed') > 0, '递增 fixed 修订号应识别为更新版本');
+  assert(compareVersions('2.0.3-fixed', '2.0.3-beta.1') > 0, 'fixed 修订版应高于普通预发布');
   assert(isAllowedReleaseUrl(release.html_url, repository), '应允许当前仓库的 Release 页面');
   assert(isAllowedAssetApiUrl(release.assets[0].url, repository), '应允许当前仓库的附件 API');
   assert(!isAllowedReleaseUrl('https://github.com/other/repo/releases/tag/v9', repository), '应拒绝其他仓库链接');
@@ -219,7 +222,7 @@ async function main() {
       stages
     },
     checks: {
-      versioning: 3,
+      versioning: 6,
       security: 5,
       updateFlow: 10,
       connectionPreflight: 1,

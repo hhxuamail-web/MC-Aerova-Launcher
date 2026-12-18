@@ -14,9 +14,14 @@ const MAX_NOTES_LENGTH = 12000;
 function parseVersion(value) {
   const match = String(value || '').trim().match(/^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([0-9a-z.-]+))?(?:\+[0-9a-z.-]+)?$/i);
   if (!match) return null;
+  const suffix = match[4]
+    ? match[4].split('.').map((part) => /^\d+$/.test(part) ? Number(part) : part.toLowerCase())
+    : [];
+  const postRelease = ['fixed', 'hotfix', 'patch', 'rev', 'revision'].includes(suffix[0]);
   return {
     core: [Number(match[1]), Number(match[2] || 0), Number(match[3] || 0)],
-    prerelease: match[4] ? match[4].split('.').map((part) => /^\d+$/.test(part) ? Number(part) : part.toLowerCase()) : []
+    prerelease: suffix,
+    postRelease
   };
 }
 
@@ -28,8 +33,9 @@ function compareVersions(left, right) {
     if (a.core[index] !== b.core[index]) return a.core[index] > b.core[index] ? 1 : -1;
   }
   if (!a.prerelease.length && !b.prerelease.length) return 0;
-  if (!a.prerelease.length) return 1;
-  if (!b.prerelease.length) return -1;
+  if (!a.prerelease.length) return b.postRelease ? -1 : 1;
+  if (!b.prerelease.length) return a.postRelease ? 1 : -1;
+  if (a.postRelease !== b.postRelease) return a.postRelease ? 1 : -1;
   const length = Math.max(a.prerelease.length, b.prerelease.length);
   for (let index = 0; index < length; index += 1) {
     const x = a.prerelease[index];
