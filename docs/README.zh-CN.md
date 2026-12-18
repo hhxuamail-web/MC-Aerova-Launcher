@@ -1,12 +1,12 @@
-# Aether Launcher 2.0.3
+# Aether Launcher 2.0.3-fixed
 
 **更完整、更稳定、也更顺手的 Minecraft Java 版启动器**
 
-Aether Launcher 2.0.3 是一款面向 Windows 的 Minecraft Java 版启动器，把可靠下载、实例管理、内容获取、运行环境维护和开服工具集中到一个清晰、现代、可持续使用的桌面工作台中。它希望解决的不是单一问题，而是启动游戏前后那些反复遇到的琐碎操作：下载不稳定、模组冲突难查、内容来源分散、存档缺少备份，以及开服步骤过于零散。
+Aether Launcher 2.0.3-fixed 是一款面向 Windows 的 Minecraft Java 版启动器，把可靠下载、实例管理、内容获取、运行环境维护和开服工具集中到一个清晰、现代、可持续使用的桌面工作台中。它希望解决的不是单一问题，而是启动游戏前后那些反复遇到的琐碎操作：下载不稳定、模组冲突难查、内容来源分散、存档缺少备份，以及开服步骤过于零散。
 
-2.0.3 在 2.0.2 的启动更新推送基础上，完成新一轮大厂风格 UI 重整：加入时间感知问候、沉浸式启动主卡、图标化指标卡、实例专属色彩氛围与独立下载中心主视觉，并把全局界面缩放调整为 85%。更新检查、应用内下载、SHA-256 校验和自动安装流程保持不变。
+2.0.3-fixed 在 2.0.3 的界面重整基础上，进一步精简下载中心页头：只保留主标题“下载中心”，移除上方英文小标题和下方说明小字。全局保持 85% 缩放、启动更新推送、应用内下载、SHA-256 校验和自动安装流程。
 
-> 版本说明：2.0.3 是当前推荐下载的稳定版本，重点是界面体验重整与 85% 全局缩放。
+> 版本说明：2.0.3-fixed 是当前推荐下载的修正版本，下载中心页头只保留主标题。
 
 ## 产品特点
 
@@ -80,7 +80,7 @@ Aether Launcher 2.0.3 是一款面向 Windows 的 Minecraft Java 版启动器，
 - 更大字号、更高对比度的控件，以及更清晰的卡片与页面层级。
 - 实例库、下载中心、内容中心、弹窗、备份流程和任务列表全部重新设计。
 - 下载浮窗支持整个窗口收起，任务继续在下载列表运行。
-- 顶部直接显示实际版本，例如 `v2.0.3`。
+- 顶部直接显示实际版本，例如 `v2.0.3-fixed`。
 
 ## 安装
 
@@ -92,7 +92,7 @@ Aether Launcher 2.0.3 是一款面向 Windows 的 Minecraft Java 版启动器，
 
 安装步骤：
 
-1. 运行 `Aether-Launcher-2.0.3-setup.exe`。
+1. 运行 `Aether-Launcher-2.0.3-fixed-setup.exe`。
 2. 选择安装目录。
 3. 可选择是否清理旧测试版用户数据；默认不勾选。
 4. 完成安装并启动 Aether Launcher。
@@ -158,16 +158,16 @@ stop
 正式版发布目录：
 
 ```text
-release/Aether-Launcher-2.0.3
+release/Aether-Launcher-2.0.3-fixed
 ```
 
 包含：
 
-- `Aether-Launcher-2.0.3-setup.exe`
+- `Aether-Launcher-2.0.3-fixed-setup.exe`
 - `README.md`
 - `README.zh-CN.md`
-- `RELEASE-NOTES-2.0.3.md`
-- `RELEASE-NOTES-2.0.3.zh-CN.md`
+- `RELEASE-NOTES-2.0.3-fixed.md`
+- `RELEASE-NOTES-2.0.3-fixed.zh-CN.md`
 - `SHA256.txt`
 
 ## 验证
@@ -199,7 +199,7 @@ npm run dist
 - [高级工具箱](ADVANCED-TOOLS.zh-CN.md)
 - [启动器更新与发布](LAUNCHER-UPDATES.zh-CN.md)
 - [卸载程序](UNINSTALL.zh-CN.md)
-- [2.0.3 更新说明](RELEASE-NOTES-2.0.3.zh-CN.md)
+- [2.0.3-fixed 更新说明](RELEASE-NOTES-2.0.3-fixed.zh-CN.md)
 
 ## 许可证
 

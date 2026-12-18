@@ -729,6 +729,7 @@ kbd {
 }
 .download-hub-head::after { content: ""; position: absolute; right: -60px; bottom: -110px; width: 240px; height: 240px; border: 1px solid rgba(var(--accent-rgb), .10); border-radius: 70px; transform: rotate(28deg); pointer-events: none; }
 .download-hub-head > div:first-child { flex: 1; min-width: 0; }
+.download-hub-head h1 { margin: 0; }
 .download-catalog-stats { height: 46px; padding: 0 14px; display: flex; align-items: center; gap: 15px; border: 1px solid rgba(255, 255, 255, .085); border-radius: 13px; background: rgba(7, 10, 12, .30); font-size: 11.5px; color: var(--muted); }
 .download-catalog-stats b { color: var(--text); font-size: 14px; }
 .download-entry-count { min-width: 20px; height: 20px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 999px; background: rgba(0, 0, 0, .18); font-size: 11px; font-weight: 800; }
