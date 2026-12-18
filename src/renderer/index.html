@@ -43,7 +43,7 @@
 
   <div class="app-shell">
     <header class="titlebar">
-      <div class="titlebar-brand"><span class="brand-cube"></span><span>AETHER</span><small>LAUNCHER</small><button class="brand-generation" id="versionPill" type="button" title="检查启动器更新">v2.0.2</button></div>
+      <div class="titlebar-brand"><span class="brand-cube"></span><span>AETHER</span><small>LAUNCHER</small><button class="brand-generation" id="versionPill" type="button" title="检查启动器更新">v2.0.3</button></div>
       <div class="titlebar-drag"></div>
       <div class="window-controls">
         <button class="window-btn" data-window="minimize" aria-label="最小化"><span></span></button>
@@ -80,10 +80,10 @@
       <main class="content">
         <section class="page active dashboard-view" id="page-home">
           <header class="view-head dashboard-head">
-            <div>
-              <span class="eyebrow">COMMAND CENTER</span>
-              <h1>控制台</h1>
-              <p>启动游戏、管理实例并查看运行环境，常用操作集中在一个工作台。</p>
+            <div class="dashboard-hero-copy">
+              <span class="eyebrow" id="homeEyebrow">WELCOME BACK</span>
+              <h1 id="homeGreeting">欢迎回来</h1>
+              <p id="homeSubline">你的世界已经准备好了。</p>
             </div>
             <div class="view-actions">
               <button class="btn primary" id="heroPlay"><svg><use href="#i-play"/></svg><span>快速开始</span></button>
@@ -94,33 +94,48 @@
           <div class="dashboard-grid">
             <article class="dashboard-launch-card">
               <div class="dashboard-card-head">
-                <div><span class="eyebrow">QUICK LAUNCH</span><h2>立即进入游戏</h2></div>
+                <div><span class="eyebrow">YOUR NEXT ADVENTURE</span><h2>回到你的 Minecraft 世界</h2><p id="heroDeckSummary">从上次停下的地方继续，一切都已经准备就绪。</p></div>
                 <span class="live-chip"><i></i><b id="heroDeckState">运行环境检查中</b></span>
               </div>
               <div class="hero-deck-feature" id="heroDeckFeatured">
                 <span class="hero-deck-icon"><svg><use href="#i-cube"/></svg></span>
                 <div><small>最近实例</small><strong>正在读取实例</strong><span>准备你的下一局游戏</span></div>
               </div>
-              <button class="btn primary wide" id="heroDeckLaunch" type="button" disabled><svg><use href="#i-play"/></svg><span>选择实例后启动</span></button>
+              <div class="hero-deck-actions">
+                <button class="btn primary wide" id="heroDeckLaunch" type="button" disabled><svg><use href="#i-play"/></svg><span>选择实例后启动</span></button>
+                <button class="btn ghost" data-page-jump="instances" type="button"><svg><use href="#i-grid"/></svg>管理实例</button>
+              </div>
               <div class="hero-deck-foot"><span><svg><use href="#i-command"/></svg>按 <kbd>Ctrl K</kbd> 打开命令面板</span></div>
             </article>
 
             <div class="dashboard-metrics">
-              <article class="metric-card"><span>可用实例</span><strong id="heroInstanceCount">0</strong><small>随时可以启动</small></article>
-              <article class="metric-card"><span>累计游玩</span><strong id="heroPlaytime">0 分钟</strong><small>来自本地记录</small></article>
-              <article class="metric-card"><span>Java 环境</span><strong id="heroJavaState">检测中</strong><small>启动前自动匹配</small></article>
-              <article class="metric-card compact-detail"><span>最新正式版</span><strong id="latestRelease">正在获取...</strong><small>Java <b id="javaStatus">检测中</b></small></article>
+              <article class="metric-card metric-instances">
+                <div class="metric-card-top"><span class="metric-icon"><svg><use href="#i-grid"/></svg></span><span>可用实例</span></div>
+                <div class="metric-card-value"><strong id="heroInstanceCount">0</strong><small>随时可以出发</small></div>
+              </article>
+              <article class="metric-card metric-playtime">
+                <div class="metric-card-top"><span class="metric-icon"><svg><use href="#i-calendar"/></svg></span><span>累计游玩</span></div>
+                <div class="metric-card-value"><strong id="heroPlaytime">0 分钟</strong><small>你的本地游戏足迹</small></div>
+              </article>
+              <article class="metric-card metric-java">
+                <div class="metric-card-top"><span class="metric-icon"><svg><use href="#i-cpu"/></svg></span><span>Java 环境</span></div>
+                <div class="metric-card-value"><strong id="heroJavaState">检测中</strong><small>启动前自动匹配</small></div>
+              </article>
+              <article class="metric-card compact-detail metric-release">
+                <div class="metric-card-top"><span class="metric-icon"><svg><use href="#i-bolt"/></svg></span><span>最新正式版</span></div>
+                <div class="metric-card-value"><strong id="latestRelease">正在获取...</strong><small>Java <b id="javaStatus">检测中</b></small></div>
+              </article>
             </div>
 
             <section class="panel dashboard-panel recent-panel">
-              <div class="section-head"><div><span class="eyebrow">INSTANCES</span><h2>最近实例</h2></div><button class="link-btn" data-page-jump="instances">全部实例 <svg><use href="#i-arrow"/></svg></button></div>
+              <div class="section-head"><div><span class="eyebrow">JUMP BACK IN</span><h2>最近实例</h2></div><button class="link-btn" data-page-jump="instances">全部实例 <svg><use href="#i-arrow"/></svg></button></div>
               <div class="recent-list" id="recentInstances">
                 <div class="empty-inline"><span class="empty-cube"></span><div><strong>还没有实例</strong><p>创建一个原版、Fabric、Forge 或 NeoForge 实例开始游戏</p></div><button class="btn small" data-open-create>创建</button></div>
               </div>
             </section>
 
             <section class="panel dashboard-panel quick-panel">
-              <div class="section-head"><div><span class="eyebrow">SHORTCUTS</span><h2>快捷入口</h2></div></div>
+              <div class="section-head"><div><span class="eyebrow">DISCOVER</span><h2>下一局，玩点什么</h2></div></div>
               <div class="quick-actions">
                 <button data-page-jump="discover" data-tab-jump="versions"><span class="quick-icon lime"><svg><use href="#i-download"/></svg></span><div><strong>下载游戏</strong><small>官方版本与镜像加速</small></div><svg class="quick-arrow"><use href="#i-arrow"/></svg></button>
                 <button data-page-jump="discover" data-tab-jump="modpacks"><span class="quick-icon violet"><svg><use href="#i-cube"/></svg></span><div><strong>整合包市场</strong><small>安装完整整合包</small></div><svg class="quick-arrow"><use href="#i-arrow"/></svg></button>
@@ -131,7 +146,7 @@
 
             <section class="panel dashboard-panel play-calendar-panel">
               <div class="calendar-head">
-                <div class="calendar-title"><span class="calendar-icon"><svg><use href="#i-calendar"/></svg></span><div><span class="eyebrow">ACTIVITY</span><h2>游玩日历</h2></div></div>
+                <div class="calendar-title"><span class="calendar-icon"><svg><use href="#i-calendar"/></svg></span><div><span class="eyebrow">YOUR RHYTHM</span><h2>游玩足迹</h2></div></div>
                 <div class="calendar-nav">
                   <button id="calendarPrev" title="上个月" aria-label="上个月"><svg><use href="#i-arrow"/></svg></button>
                   <strong id="calendarMonthLabel">2026年11月</strong>
@@ -148,7 +163,7 @@
 
             <section class="panel dashboard-panel pinned-worlds-panel">
               <div class="section-head pinned-world-head">
-                <div><span class="eyebrow">PINNED WORLDS</span><h2>收藏世界</h2></div>
+                <div><span class="eyebrow">KEEP CLOSE</span><h2>收藏世界</h2></div>
                 <span class="pinned-world-count" id="pinnedWorldCount">0</span>
               </div>
               <div class="pinned-world-list" id="pinnedWorldList">
@@ -157,7 +172,7 @@
             </section>
 
             <section class="panel dashboard-panel release-strip">
-              <div class="section-head"><div><span class="eyebrow">VERSION FEED</span><h2>热门正式版</h2></div><button class="icon-btn" id="refreshVersions" title="刷新版本"><svg><use href="#i-refresh"/></svg></button></div>
+              <div class="section-head"><div><span class="eyebrow">NEW & NOTABLE</span><h2>热门正式版</h2></div><button class="icon-btn" id="refreshVersions" title="刷新版本"><svg><use href="#i-refresh"/></svg></button></div>
               <div class="version-strip" id="homeVersions"></div>
             </section>
           </div>
@@ -608,7 +623,7 @@
               <div class="settings-title"><span class="setting-icon lime"><svg><use href="#i-refresh"/></svg></span><div><h2>启动器更新</h2><p>从 GitHub Releases 获取新版本信息，下载会转交系统浏览器打开。</p></div><button class="btn ghost small" id="checkLauncherUpdate"><svg><use href="#i-refresh"/></svg>检查更新</button></div>
               <div class="launcher-update-status">
                 <span class="launcher-update-mark"><svg><use href="#i-download"/></svg></span>
-                <div><strong id="launcherUpdateCurrent">当前版本 v2.0.2</strong><small id="launcherUpdateLatest">尚未检查更新</small></div>
+                <div><strong id="launcherUpdateCurrent">当前版本 v2.0.3</strong><small id="launcherUpdateLatest">尚未检查更新</small></div>
                 <button class="btn primary small hidden" id="settingsUpdateAction"><svg><use href="#i-arrow"/></svg>查看新版本</button>
               </div>
             </section>
@@ -1239,7 +1254,7 @@
         <div><span class="eyebrow">LAUNCHER UPDATE</span><h2 id="updateModalTitle">启动器更新</h2><p id="updateModalSubtitle">检查 GitHub Releases 中是否有新的正式版本。</p></div>
       </div>
       <div class="update-version-route">
-        <div><small>当前版本</small><strong id="updateCurrentVersion">v2.0.2</strong></div>
+        <div><small>当前版本</small><strong id="updateCurrentVersion">v2.0.3</strong></div>
         <span class="update-route-arrow"><svg><use href="#i-arrow"/></svg></span>
         <div><small>最新版本</small><strong id="updateLatestVersion">—</strong></div>
         <span class="update-route-state" id="updateRouteState"><i></i><span id="updateRouteLabel">尚未检查</span></span>
