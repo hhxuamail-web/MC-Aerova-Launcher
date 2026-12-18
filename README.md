@@ -1,13 +1,13 @@
-[README.md](https://github.com/user-attachments/files/36508139/README.md)
-# Aether Launcher 2.0.2
+[README.md](https://github.com/user-attachments/files/36552776/README.md)
+# Aether Launcher 2.0.3
 
 **A more complete, dependable, and practical Minecraft Java launcher**
 
-Aether Launcher 2.0.2 is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
+Aether Launcher 2.0.3 is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
 
-Version 2.0.2 builds on the 2.0.1 in-app update flow with a startup release check and a centered update prompt. An undismissed release opens automatically about three seconds after launch, appears once per version per session, and returns for a newer release after **Later** is chosen. Connectivity preflight, resume, cancellation, SHA-256 verification, and Inno Setup installation remain included.
+Version 2.0.3 builds on the 2.0.2 startup update prompt with a broad premium UI refinement: time-aware greetings, an immersive launch surface, icon-led metrics, instance-specific ambient colors, dedicated Download Center artwork, and an 85% global scale. Update checks, in-app download, SHA-256 verification, and automatic installation remain included.
 
-> Version note: 2.0.2 is the current recommended stable release, adding startup update push and a centered update sheet.
+> Version note: 2.0.3 is the current recommended stable release, focused on the refined studio interface and 85% global scale.
 
 ## Highlights
 
@@ -71,6 +71,9 @@ Version 2.0.2 builds on the 2.0.1 in-app update flow with a startup release chec
 - Microsoft YaHei for UI text and Times New Roman for decorative English labels.
 - Unified Graphite Studio visual system across Home, Instance Library, Download Center, Multiplayer, Toolbox, and Settings.
 - Fixed left navigation rail, global command palette with `Ctrl + K`, and a quick launch dashboard on the home page.
+- The home page now uses time-aware greetings, an immersive launch surface, icon-led metric cards, and stronger continue-playing and discovery paths.
+- Instance cards derive their accent line and ambient color from each instance palette, while the Download Center uses its own hero header.
+- The complete interface is scaled to 85% to show more content while keeping primary text clear.
 - A dedicated two-column setup studio for creating instances and right-side workspace panels for dialogs.
 - Larger, higher-contrast controls and clearer card hierarchy for practical daily use.
 - Redesigned instance library, download center, content centers, dialogs, backup flows, and task list.
@@ -85,7 +88,7 @@ Requirements:
 - Internet access
 - At least 4 GB RAM; 8 GB or more is recommended for large modpacks
 
-1. Run `Aether-Launcher-2.0.2-setup.exe`.
+1. Run `Aether-Launcher-2.0.3-setup.exe`.
 2. Choose the installation directory.
 3. Optionally clear old test-build user data; this is disabled by default.
 4. Finish installation and launch Aether.
@@ -140,14 +143,14 @@ Always stop the server with `stop`; do not close the console window directly.
 ## Official release folder
 
 ```text
-release/Aether-Launcher-2.0.2
+release/Aether-Launcher-2.0.3
 ```
 
 It contains:
 
-- `Aether-Launcher-2.0.2-setup.exe`
+- `Aether-Launcher-2.0.3-setup.exe`
 - English and Chinese README files
-- English and Chinese 2.0.2 release notes
+- English and Chinese 2.0.3 release notes
 - `SHA256.txt`
 
 ## Verification
@@ -167,6 +170,15 @@ npm run dist
 - The executable is unsigned; SmartScreen may require **More info → Run anyway**.
 - Minecraft, BMCLAPI, Fabric, Forge, NeoForge, Modrinth, and Terracotta availability depends on third-party services.
 - Public servers should use online authentication or a whitelist.
+
+## Documentation
+
+- [Download Center](DOWNLOAD-CENTER.md)
+- [Mod Center](MOD-CENTER.md)
+- [Advanced Toolbox](ADVANCED-TOOLS.md)
+- [Launcher Updates and Publishing](LAUNCHER-UPDATES.md)
+- [Uninstaller](UNINSTALL.md)
+- [2.0.3 release notes](RELEASE-NOTES-2.0.3.md)
 
 ## License
 
