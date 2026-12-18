@@ -122,7 +122,7 @@ const state = {
     savedServers: { instanceId: null, items: [], loading: false, error: '', loaded: false }
   },
   account: { type: 'offline' },
-  launcherVersion: '2.0.3-fixed',
+  launcherVersion: '2.0.4',
   updates: {
     data: null,
     checking: false,
@@ -7216,7 +7216,7 @@ async function initialize() {
     state.settings = boot.settings;
     state.account = boot.account || { type: 'offline' };
     state.launcherVersion = String(boot.appVersion || state.launcherVersion).replace(/^v/i, '');
-    if ($('#versionPill')) $('#versionPill').textContent = `v${boot.appVersion || '2.0.3-fixed'}`;
+    if ($('#versionPill')) $('#versionPill').textContent = `v${boot.appVersion || '2.0.4'}`;
     renderLauncherUpdateState();
     refreshLauncherUpdates();
     state.versions = boot.versions?.versions || [];
