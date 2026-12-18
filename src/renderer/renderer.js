@@ -6196,7 +6196,8 @@ function renderUpdateModal() {
   const downloadStatus = download.version && download.version === latest ? download.status : 'idle';
   const downloadBusy = ['connecting', 'connected', 'downloading', 'verifying', 'ready', 'installing', 'cancelling'].includes(downloadStatus);
   const asset = data?.asset;
-  const canInstall = Boolean(available && asset?.url && Number(asset.size) > 0 && /^[a-f0-9]{64}$/i.test(String(asset.sha256 || '')));
+  const hasVerifiedAsset = Boolean(asset?.url && Number(asset.size) > 0 && /^[a-f0-9]{64}$/i.test(String(asset.sha256 || '')));
+  const canInstall = Boolean(available && hasVerifiedAsset);
   const titles = {
     checking: '正在检查更新',
     available: `发现新版本 ${updateVersionLabel(latest)}`,
@@ -6223,7 +6224,7 @@ function renderUpdateModal() {
     const pieces = [];
     if (asset.size) pieces.push(formatBytes(asset.size));
     if (asset.sha256) pieces.push(`SHA-256 ${asset.sha256.slice(0, 12)}…`);
-    pieces.push(canInstall ? '将在启动器内下载并校验' : '缺少 SHA-256，请使用发布页下载');
+    pieces.push(!hasVerifiedAsset ? '缺少 SHA-256，请使用发布页下载' : available ? '将在启动器内下载并校验' : '当前版本无需下载');
     setTextIfChanged($('#updateAssetMeta'), pieces.join(' · '));
   } else if (available) {
     setTextIfChanged($('#updateAssetName'), '前往 GitHub Releases 选择安装包');
@@ -6275,7 +6276,8 @@ function renderUpdateModal() {
   const downloadButton = $('#updateDownload');
   downloadButton.disabled = checking || !available || !canInstall || downloadBusy;
   let downloadLabel = '下载并安装';
-  if (available && !canInstall) downloadLabel = '缺少校验信息';
+  if (!available && !downloadBusy) downloadLabel = status === 'checking' ? '正在检查...' : '已是最新版本';
+  else if (available && !canInstall) downloadLabel = '缺少校验信息';
   else if (downloadStatus === 'connecting') downloadLabel = '正在连接 GitHub...';
   else if (downloadStatus === 'connected') downloadLabel = '连接正常';
   else if (downloadStatus === 'downloading') downloadLabel = '正在下载...';

@@ -11,6 +11,7 @@ Aether Launcher uses GitHub Releases directly as its update source. No separate 
 - Runs a background check about three seconds after startup.
 - Caches results for eight hours; manual checks bypass the TTL.
 - Supports GitHub `ETag` and `304 Not Modified`.
+- Version comparison supports post-release suffixes such as `fixed`, `hotfix`, and `patch` while retaining standard ordering for `alpha`, `beta`, and `rc` pre-releases.
 - The persistent update entry lives in **Settings → Launcher Updates**.
 - When a new release is found and has not been dismissed, the update sheet opens automatically once; the title-bar version pill also receives an update dot.
 - **Later** suppresses only the current release; a newer version can prompt again.
