@@ -1,12 +1,12 @@
-# Aether Launcher 2.0.3-fixed
+# Aether Launcher 2.0.4
 
 **A more complete, dependable, and practical Minecraft Java launcher**
 
-Aether Launcher 2.0.3-fixed is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
+Aether Launcher 2.0.4 is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
 
-Version 2.0.3-fixed refines the 2.0.3 Download Center header by keeping only the main “Download Center” title and removing the small English label above and description below. The 85% scale, startup update prompt, in-app download, SHA-256 verification, and automatic installation remain included.
+Version 2.0.4 is the stable consolidation of every 2.0.3-fixed correction: a Download Center header with only the main title, an 85% global scale, correct ordering for post-release suffixes such as `fixed`, `hotfix`, and `patch`, plus startup update prompts, in-app download, SHA-256 verification, and automatic installation.
 
-> Version note: 2.0.3-fixed is the current recommended correction build with a simplified Download Center header.
+> Version note: 2.0.4 is the current recommended stable release and uses the standard numeric version path for upgrades from older 2.0.3 builds.
 
 ## Highlights
 
@@ -87,7 +87,7 @@ Requirements:
 - Internet access
 - At least 4 GB RAM; 8 GB or more is recommended for large modpacks
 
-1. Run `Aether-Launcher-2.0.3-fixed-setup.exe`.
+1. Run `Aether-Launcher-2.0.4-setup.exe`.
 2. Choose the installation directory.
 3. Optionally clear old test-build user data; this is disabled by default.
 4. Finish installation and launch Aether.
@@ -142,14 +142,14 @@ Always stop the server with `stop`; do not close the console window directly.
 ## Official release folder
 
 ```text
-release/Aether-Launcher-2.0.3-fixed
+release/Aether-Launcher-2.0.4
 ```
 
 It contains:
 
-- `Aether-Launcher-2.0.3-fixed-setup.exe`
+- `Aether-Launcher-2.0.4-setup.exe`
 - English and Chinese README files
-- English and Chinese 2.0.3-fixed release notes
+- English and Chinese 2.0.4 release notes
 - `SHA256.txt`
 
 ## Verification
@@ -177,7 +177,7 @@ npm run dist
 - [Advanced Toolbox](ADVANCED-TOOLS.md)
 - [Launcher Updates and Publishing](LAUNCHER-UPDATES.md)
 - [Uninstaller](UNINSTALL.md)
-- [2.0.3-fixed release notes](RELEASE-NOTES-2.0.3-fixed.md)
+- [2.0.4 release notes](RELEASE-NOTES-2.0.4.md)
 
 ## License
 
