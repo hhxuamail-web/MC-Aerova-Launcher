@@ -122,7 +122,7 @@ const state = {
     savedServers: { instanceId: null, items: [], loading: false, error: '', loaded: false }
   },
   account: { type: 'offline' },
-  launcherVersion: '2.0.2',
+  launcherVersion: '2.0.3',
   updates: {
     data: null,
     checking: false,
@@ -2932,7 +2932,30 @@ async function saveInstanceJava() {
   }
 }
 
+function updateHomeGreeting() {
+  const now = new Date();
+  const hour = now.getHours();
+  const playerName = state.account?.name || state.settings?.playerName || 'Steve';
+  const period = hour < 5
+    ? ['夜深了', 'GOOD NIGHT']
+    : hour < 11
+      ? ['早上好', 'GOOD MORNING']
+      : hour < 14
+        ? ['中午好', 'GOOD NOON']
+        : hour < 18
+          ? ['下午好', 'GOOD AFTERNOON']
+          : ['晚上好', 'GOOD EVENING'];
+  const dateLabel = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' }).format(now);
+  const count = state.instances.length;
+  setTextIfChanged($('#homeEyebrow'), period[1]);
+  setTextIfChanged($('#homeGreeting'), `${period[0]}，${playerName}`);
+  setTextIfChanged($('#homeSubline'), count
+    ? `${dateLabel} · ${count} 个实例已就绪，选一个世界继续冒险。`
+    : `${dateLabel} · 创建一个 Minecraft 实例，开始你的第一段冒险。`);
+}
+
 function renderHome() {
+  updateHomeGreeting();
   const releases = state.versions.filter((version) => version.type === 'release');
   const featured = releases.slice(0, 4);
   const latest = state.latest?.release || releases[0]?.id;
@@ -2971,6 +2994,7 @@ function updateHeroDeck(selected = null) {
   const featured = $('#heroDeckFeatured');
   const launch = $('#heroDeckLaunch');
   if (!selected) {
+    setTextIfChanged($('#heroDeckSummary'), '创建第一个实例后，这里会记住你的最近冒险。');
     featured.innerHTML = `
       <span class="hero-deck-icon"><svg><use href="#i-cube"/></svg></span>
       <div><small>最近实例</small><strong>还没有可用实例</strong><span>从版本中心创建一个世界</span></div>`;
@@ -2981,6 +3005,11 @@ function updateHeroDeck(selected = null) {
   }
   const running = state.running.has(selected.id) || selected.running;
   const loader = loaderLabels[selected.loader] || selected.loader || '原版';
+  setTextIfChanged($('#heroDeckSummary'), running
+    ? `${selected.name} 正在运行，祝你玩得开心。`
+    : selected.lastPlayed
+      ? `上次游玩是 ${formatDate(selected.lastPlayed)}。世界还在等你回来。`
+      : '你的世界已经准备就绪，从这里开始下一段冒险。');
   featured.innerHTML = `
     <span class="hero-deck-icon"><img src="./assets/instance-landscape.png" alt=""></span>
     <div><small>${running ? '当前正在运行' : '最近实例'}</small><strong>${escapeHtml(selected.name)}</strong><span>Minecraft ${escapeHtml(selected.mcVersion)} · ${escapeHtml(loader)}</span></div>`;
@@ -7185,7 +7214,7 @@ async function initialize() {
     state.settings = boot.settings;
     state.account = boot.account || { type: 'offline' };
     state.launcherVersion = String(boot.appVersion || state.launcherVersion).replace(/^v/i, '');
-    if ($('#versionPill')) $('#versionPill').textContent = `v${boot.appVersion || '2.0.2'}`;
+    if ($('#versionPill')) $('#versionPill').textContent = `v${boot.appVersion || '2.0.3'}`;
     renderLauncherUpdateState();
     refreshLauncherUpdates();
     state.versions = boot.versions?.versions || [];

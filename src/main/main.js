@@ -29,6 +29,7 @@ const { getNetworkFetch } = require('./download-engine');
 
 app.setName('Aether Launcher');
 const devMode = process.argv.includes('--dev') || process.argv.includes('--screenshot');
+const UI_ZOOM_FACTOR = 0.85;
 if (devMode) app.setPath('userData', path.join(process.cwd(), '.dev-data'));
 const screenshotArg = process.argv.indexOf('--screenshot');
 const screenshotPath = screenshotArg >= 0 && process.argv[screenshotArg + 1] ? path.resolve(process.argv[screenshotArg + 1]) : null;
@@ -376,6 +377,7 @@ function createWindow() {
       backgroundThrottling: false
     }
   });
+  mainWindow.webContents.setZoomFactor(UI_ZOOM_FACTOR);
   const isAllowedSeedMapUrl = (value) => value === 'about:blank' || /^https:\/\/(?:www\.)?chunkbase\.com\/apps\/seed-map(?:[/?#]|$)/i.test(String(value || ''));
   try {
     session.fromPartition('persist:aether-seed-map').webRequest.onBeforeRequest({ urls: ['*://*.adthrive.com/*', '*://*.openx.net/*', '*://*.doubleclick.net/*', '*://*.googletagmanager.com/*', '*://*.googlesyndication.com/*', '*://*.prebid.production.adthrive.com/*'] }, (_details, callback) => callback({ cancel: true }));

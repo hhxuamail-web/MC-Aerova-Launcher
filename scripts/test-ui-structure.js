@@ -11,7 +11,7 @@ async function main() {
     fs.readFile(path.join(root, 'src', 'main', 'main.js'), 'utf8')
   ]);
   const pkg = JSON.parse(pkgText);
-  if (pkg.version !== '2.0.2') throw new Error('UI 发布版本必须为 2.0.2');
+  if (pkg.version !== '2.0.3') throw new Error('UI 发布版本必须为 2.0.3');
   const htmlChecks = [
     ['class="ui-v2"', '缺少 2.0 界面作用域'],
     ['class="app-body"', '缺少应用主体布局'],
@@ -30,7 +30,10 @@ async function main() {
     ['id="updateModal"', '缺少启动器更新面板'],
     ['id="updateDownload"', '缺少新版本下载安装按钮'],
     ['id="updateDownloadProgress"', '缺少更新下载进度区域'],
-    ['id="updateCancelDownload"', '缺少更新下载取消按钮']
+    ['id="updateCancelDownload"', '缺少更新下载取消按钮'],
+    ['id="homeGreeting"', '缺少首页个性化问候'],
+    ['class="hero-deck-actions"', '缺少首页双操作启动区'],
+    ['class="metric-icon"', '缺少首页指标卡图标层级']
   ];
   for (const [needle, message] of htmlChecks) {
     if (!html.includes(needle)) throw new Error(message);
@@ -54,7 +57,8 @@ async function main() {
     ['function refreshLauncherUpdates(', '缺少启动器更新检查逻辑'],
     ["window.aether.updates?.onState", '缺少启动器更新状态订阅'],
     ['async function startDownloadAndInstallUpdate()', '缺少软件内下载并安装逻辑'],
-    ["window.aether.updates?.onDownloadProgress", '缺少更新下载进度订阅']
+    ["window.aether.updates?.onDownloadProgress", '缺少更新下载进度订阅'],
+    ['function updateHomeGreeting()', '缺少首页动态问候逻辑']
   ];
   for (const [needle, message] of rendererChecks) {
     if (!renderer.includes(needle)) throw new Error(message);
@@ -75,13 +79,18 @@ async function main() {
     ['.setup-form-surface {', '缺少创建实例新配置面板样式'],
     ['.update-modal {', '缺少启动器更新面板样式'],
     ['.launcher-update-status {', '缺少设置页更新状态样式'],
-    ['.update-download-progress {', '缺少更新下载进度样式']
+    ['.update-download-progress {', '缺少更新下载进度样式'],
+    ['.metric-card-top {', '缺少首页指标卡大厂式层次'],
+    ['color-mix(in srgb, var(--instance-color', '缺少实例卡主题联动样式']
   ];
   for (const [needle, message] of cssChecks) {
     if (!css.includes(needle)) throw new Error(message);
   }
   if (!main.includes("screenshotPage === 'ui-interaction-audit'")) {
     throw new Error('缺少 UI 交互验收入口');
+  }
+  if (!main.includes('setZoomFactor(UI_ZOOM_FACTOR)') || !main.includes('const UI_ZOOM_FACTOR = 0.85')) {
+    throw new Error('缺少全局 85% 界面缩放');
   }
   console.log(JSON.stringify({
     ok: true,
