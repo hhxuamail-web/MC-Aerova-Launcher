@@ -1,0 +1,184 @@
+# Aether Launcher 2.0.3-fixed
+
+**A more complete, dependable, and practical Minecraft Java launcher**
+
+Aether Launcher 2.0.3-fixed is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
+
+Version 2.0.3-fixed refines the 2.0.3 Download Center header by keeping only the main “Download Center” title and removing the small English label above and description below. The 85% scale, startup update prompt, in-app download, SHA-256 verification, and automatic installation remain included.
+
+> Version note: 2.0.3-fixed is the current recommended correction build with a simplified Download Center header.
+
+## Highlights
+
+### Verified downloads
+
+- One inventory covers the client, libraries, natives, asset index, assets, and logging configuration.
+- Exact size and SHA-1 verification are required before a file is reused.
+- The complete inventory is audited before an instance is committed.
+- Concurrent file downloads, pause/resume, cancellation, retries, and source fallback.
+- BMCLAPI, Mojang, domestic Maven, and official Maven fallback chains.
+- BMCLAPI libraries try both `/maven/` and `/libraries/`.
+- Verified clients, libraries, assets, and Java runtimes are reused across instances.
+- Automatic direct networking when the Windows system proxy fails.
+
+### Instance management
+
+- Vanilla, Fabric, Forge, and NeoForge.
+- Multiple instances and concurrent downloads.
+- Per-instance Java, memory, JVM arguments, language, and server launch settings.
+- Export, import, clone, backup, restore, repair, health scan, dependency repair, recoverable quarantine, and crash diagnosis.
+- Automatic matching and preparation of Minecraft Java runtimes.
+
+### Official installer and uninstaller
+
+- Built with Inno Setup 6.7.3 and a modern dynamic wizard.
+- Branded dark wizard graphics with Simplified Chinese and English interface support.
+- Selectable installation directory, desktop shortcut, Start Menu entries, and launch-after-install.
+- Automatically replaces the previous NSIS test installation.
+- The standard Windows Apps & Features uninstaller removes program files, shortcuts, and registry entries.
+- Optional user-data deletion during uninstall; data is preserved by default.
+- No second uninstall tool is installed; cleanup and registration removal are handled by the paired Inno Setup uninstaller.
+
+### Content centers
+
+- PCL-inspired Mod Center with target-instance compatibility, filters, sorting, details, exact versions, and dependency planning.
+- Modpack market with compatible versions, loaders, target runtime, and new-instance installation.
+- Resource packs, shaders, and data packs with project details and exact file-version selection.
+
+### GitHub Releases update checks
+
+- Checks the latest stable Release of `hhxuamail-web/MC-Aether-Launcher` after startup and caches the result for eight hours.
+- The persistent new-version entry lives only in **Settings → Launcher Updates**; the sidebar stays unchanged. An undismissed new release opens the update sheet automatically once after the startup check, and the title-bar version pill receives a badge.
+- The update sheet shows current and latest versions, release notes, installer name and size, plus the SHA-256 digest provided by GitHub.
+- **Download and Install** first verifies connectivity to GitHub Releases and the installer node, then downloads inside the launcher with progress, speed, cancellation, and resume support.
+- After download, the launcher verifies file size and SHA-256 before starting the Inno Setup installer; Windows may request administrator confirmation.
+- Failed checks fall back to the previous cache and never block normal launcher use.
+- See [Launcher Updates and Publishing](LAUNCHER-UPDATES.md) for the release workflow.
+
+### Advanced toolbox
+
+- **Safe Mode Launch**: temporarily removes mods and restores them after game exit.
+- **World Time Machine**: backs up all worlds and restores individual snapshots with a safety backup.
+- **One-Click Server Forge**: downloads the official server, prepares Java, EULA, server properties, and launch files.
+- **Server Control Room**: edits core server settings and creates, restores, or removes world-and-configuration backups.
+- Online/offline server authentication switching.
+- Instance health scan and repair from the Instance Library maintenance toolbar, plus Java scanning, server ping, log diagnosis, and seed maps.
+
+### Interface
+
+- 16 themes with theme-aware cards and controls.
+- Microsoft YaHei for UI text and Times New Roman for decorative English labels.
+- Unified Graphite Studio visual system across Home, Instance Library, Download Center, Multiplayer, Toolbox, and Settings.
+- Fixed left navigation rail, global command palette with `Ctrl + K`, and a quick launch dashboard on the home page.
+- The home page now uses time-aware greetings, an immersive launch surface, icon-led metric cards, and stronger continue-playing and discovery paths.
+- Instance cards derive their accent line and ambient color from each instance palette, while the Download Center uses its own hero header.
+- The complete interface is scaled to 85% to show more content while keeping primary text clear.
+- A dedicated two-column setup studio for creating instances and right-side workspace panels for dialogs.
+- Larger, higher-contrast controls and clearer card hierarchy for practical daily use.
+- Redesigned instance library, download center, content centers, dialogs, backup flows, and task list.
+- Fully collapsible task window while background work continues in Download List.
+- The title bar displays the actual release version.
+
+## Installation
+
+Requirements:
+
+- Windows 10 or Windows 11 x64
+- Internet access
+- At least 4 GB RAM; 8 GB or more is recommended for large modpacks
+
+1. Run `Aether-Launcher-2.0.3-fixed-setup.exe`.
+2. Choose the installation directory.
+3. Optionally clear old test-build user data; this is disabled by default.
+4. Finish installation and launch Aether.
+
+The installer does not bundle Minecraft clients, libraries, assets, Java, or Modrinth content. Game files are downloaded from external sources when an instance is installed.
+
+## Quick start
+
+1. Optionally sign in with Microsoft; otherwise use an offline profile.
+2. Open **Download Center**, choose a Minecraft version and loader.
+3. Select Java and memory, then add the installation to the Download List.
+4. Launch the game from **Instances** after installation.
+5. Use **Safe Mode Launch** when diagnosing mod conflicts.
+6. Open **Toolbox → One-Click Server Forge** to create a local Java server.
+
+## Server Forge
+
+Choose the Minecraft version, server name, memory, port, and authentication mode, then accept the Minecraft EULA.
+
+Common console commands:
+
+```text
+whitelist add <player>
+whitelist reload
+op <player>
+save-all
+stop
+```
+
+Always stop the server with `stop`; do not close the console window directly.
+
+## Data locations
+
+```text
+%APPDATA%\Aether Launcher
+```
+
+- Settings and account data: `%APPDATA%\Aether Launcher`
+- Game root: `%APPDATA%\Aether Launcher\game`
+- Instances: `%APPDATA%\Aether Launcher\game\instances`
+- Shared libraries: `%APPDATA%\Aether Launcher\game\libraries`
+- Servers: `%APPDATA%\Aether Launcher\game\servers`
+- Backups: `%APPDATA%\Aether Launcher\game\backups`
+
+## Updates and uninstall
+
+- The installer offers optional cleanup of old-version user data.
+- Cleanup is disabled by default and requires a second confirmation.
+- The paired Inno Setup uninstaller removes programs, shortcuts, and uninstall registry entries.
+- User data is preserved by default and is removed only after explicit confirmation.
+
+## Official release folder
+
+```text
+release/Aether-Launcher-2.0.3-fixed
+```
+
+It contains:
+
+- `Aether-Launcher-2.0.3-fixed-setup.exe`
+- English and Chinese README files
+- English and Chinese 2.0.3-fixed release notes
+- `SHA256.txt`
+
+## Verification
+
+```powershell
+npm run check
+npm run test:catalog
+npm run test:stable-download
+npm run test:proxy-fallback
+npm run test:advanced-tools
+npm run dist
+```
+
+## Known limitations
+
+- Windows x64 is the current target platform.
+- The executable is unsigned; SmartScreen may require **More info → Run anyway**.
+- Minecraft, BMCLAPI, Fabric, Forge, NeoForge, Modrinth, and Terracotta availability depends on third-party services.
+- Public servers should use online authentication or a whitelist.
+
+## Documentation
+
+- [Download Center](DOWNLOAD-CENTER.md)
+- [Mod Center](MOD-CENTER.md)
+- [Advanced Toolbox](ADVANCED-TOOLS.md)
+- [Launcher Updates and Publishing](LAUNCHER-UPDATES.md)
+- [Uninstaller](UNINSTALL.md)
+- [2.0.3-fixed release notes](RELEASE-NOTES-2.0.3-fixed.md)
+
+## License
+
+MIT
