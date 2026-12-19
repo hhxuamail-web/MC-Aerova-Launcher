@@ -27,6 +27,8 @@ const { pingMinecraftServer } = require('./server-ping');
 const { UpdateService, DEFAULT_REPOSITORY, CACHE_TTL_MS } = require('./update-service');
 const { getNetworkFetch } = require('./download-engine');
 
+// Keep the legacy application name for userData, updater, and installation compatibility.
+// Visible product branding is 风满 / Aerova.
 app.setName('Aether Launcher');
 const devMode = process.argv.includes('--dev') || process.argv.includes('--screenshot');
 const UI_ZOOM_FACTOR = 0.85;
@@ -367,7 +369,7 @@ function createWindow() {
     frame: false,
     show: false,
     backgroundColor: '#0b0e11',
-    title: 'Aether Launcher',
+    title: '风满启动器 · Aerova',
     webPreferences: {
       preload: path.join(__dirname, '..', 'preload.js'),
       contextIsolation: true,
@@ -745,9 +747,9 @@ function registerIpc() {
     const instance = await minecraft.getInstance(id);
     const date = new Date().toISOString().slice(0, 10);
     const result = await dialog.showSaveDialog(mainWindow, {
-      title: '导出 Aether 实例',
+      title: '导出风满实例',
       defaultPath: path.join(app.getPath('documents'), safeName(instance.name) + '-' + date + '.aetherpack'),
-      filters: [{ name: 'Aether 实例包', extensions: ['aetherpack'] }]
+      filters: [{ name: '风满实例包', extensions: ['aetherpack'] }]
     });
     if (result.canceled || !result.filePath) return null;
     const destination = result.filePath.toLowerCase().endsWith('.aetherpack') ? result.filePath : result.filePath + '.aetherpack';
@@ -755,9 +757,9 @@ function registerIpc() {
   });
   ipcMain.handle('instances:import', async () => {
     const result = await dialog.showOpenDialog(mainWindow, {
-      title: '导入 Aether 实例包',
+      title: '导入风满实例包',
       properties: ['openFile'],
-      filters: [{ name: 'Aether 实例包', extensions: ['aetherpack', 'zip'] }]
+      filters: [{ name: '风满实例包', extensions: ['aetherpack', 'zip'] }]
     });
     if (result.canceled || !result.filePaths?.[0]) return null;
     return minecraft.importInstance(result.filePaths[0]);

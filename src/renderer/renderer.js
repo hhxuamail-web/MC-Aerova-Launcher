@@ -657,7 +657,7 @@ function renderTerracottaRoom() {
         </div>
         <aside class="terracotta-idle-aside">
           <div class="terracotta-proof-list">
-            <div><span><svg><use href="#i-shield"/></svg></span><div><strong>房间信息不经过 Aether</strong><small>通过陶瓦本地接口与点对点网络连接</small></div></div>
+            <div><span><svg><use href="#i-shield"/></svg></span><div><strong>房间信息不经过风满</strong><small>通过陶瓦本地接口与点对点网络连接</small></div></div>
             <div><span><svg><use href="#i-users"/></svg></span><div><strong>无需注册账户</strong><small>房主创建邀请码，朋友直接加入</small></div></div>
             <div><span><svg><use href="#i-refresh"/></svg></span><div><strong>P2P 优先，自动中转</strong><small>直连不可用时自动切换可用线路</small></div></div>
           </div>
@@ -738,7 +738,7 @@ function renderTerracottaRoom() {
         <article class="terracotta-choice host"><span class="terracotta-choice-icon"><svg><use href="#i-plus"/></svg></span><span class="room-kicker">HOST A WORLD</span><h3>创建房间</h3><p>自动检测本地 Minecraft 端口并生成一个 16 位房间码。</p><label><span>显示名称</span><input class="text-input" id="multiplayerPlayerNameHost" maxlength="32" value="${escapeHtml(state.multiplayer.playerName)}"></label><button class="btn terracotta-primary" data-room-action="create" ${disabled}>创建联机房间</button></article>
         <article class="terracotta-choice guest"><span class="terracotta-choice-icon"><svg><use href="#i-link"/></svg></span><span class="room-kicker">JOIN A FRIEND</span><h3>加入房间</h3><p>输入房主分享的邀请码，连接成功后会出现在游戏局域网列表中。</p><label><span>房间邀请码</span><input class="text-input room-code-input" id="multiplayerJoinCode" maxlength="80" placeholder="U/XXXX-XXXX-XXXX-XXXX"></label><label><span>显示名称</span><input class="text-input" id="multiplayerPlayerNameGuest" maxlength="32" value="${escapeHtml(state.multiplayer.playerName)}"></label><button class="btn ghost" data-room-action="join" ${disabled}>加入联机房间</button></article>
       </div>
-      <div class="multiplayer-note"><svg><use href="#i-info"/></svg><span>陶瓦联机通过本地回环 API 工作，房间码和成员列表不会经过 Aether 服务器。</span></div>
+      <div class="multiplayer-note"><svg><use href="#i-info"/></svg><span>陶瓦联机通过本地回环 API 工作，房间码和成员列表不会经过风满服务器。</span></div>
       ${error}
     </section>`;
 }
@@ -1572,7 +1572,7 @@ function updateServerBuilderDefaults() {
   const name = $('#serverBuilderName');
   const version = $('#serverBuilderVersion').value;
   if (name && (!name.value || name.dataset.auto === 'true')) {
-    name.value = `Aether ${version} Server`;
+    name.value = `风满 ${version} Server`;
     name.dataset.auto = 'true';
   }
 }

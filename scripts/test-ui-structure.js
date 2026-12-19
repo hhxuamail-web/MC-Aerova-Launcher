@@ -40,7 +40,11 @@ async function main() {
     ['id="updateCancelDownload"', '缺少更新下载取消按钮'],
     ['id="homeGreeting"', '缺少首页个性化问候'],
     ['class="hero-deck-actions"', '缺少首页双操作启动区'],
-    ['class="metric-icon"', '缺少首页指标卡图标层级']
+    ['class="metric-icon"', '缺少首页指标卡图标层级'],
+    ['class="brand-signature"', '缺少首页品牌签名'],
+    ['山有风，时小满', '缺少风满品牌语言'],
+    ['class="panel brand-about-card"', '缺少设置页品牌信息卡'],
+    ['<span class="brand-cn">风满启动器</span>', '标题栏缺少明确的启动器品类名称']
   ];
   for (const [needle, message] of htmlChecks) {
     if (!html.includes(needle)) throw new Error(message);
@@ -63,6 +67,9 @@ async function main() {
   if (html.includes('class="sidebar-section-label"') || html.includes('WORKSPACE')) {
     throw new Error('侧栏不应重新显示 WORKSPACE / 工作区标签');
   }
+  if (html.includes('Aether Launcher') || html.includes('>AETHER<')) {
+    throw new Error('可见界面仍残留旧品牌名称');
+  }
   const rendererChecks = [
     ['function commandPaletteCommands()', '缺少命令注册表'],
     ['function updateHeroDeck(', '缺少首页启动台更新逻辑'],
@@ -83,7 +90,7 @@ async function main() {
     if (!renderer.includes(needle)) throw new Error(message);
   }
   const cssChecks = [
-    ['Aether Launcher 2.0 — Graphite Studio UI', '缺少 2.0 全量视觉系统'],
+    ['风满 Aerova 2.0 — Graphite Studio UI', '缺少 2.0 全量视觉系统'],
     ['.sidebar {', '缺少侧栏布局样式'],
     ['.sidebar-nav', '缺少侧栏导航样式'],
     ['.dashboard-grid', '缺少仪表盘布局样式'],
@@ -111,7 +118,9 @@ async function main() {
     ['.modpack-center-actions, .mod-center-card-foot, .mod-center-card-actions { display: flex; gap: 7px; margin-top: auto;', '缺少内容卡片底部按钮对齐样式'],
     ['.download-hub-context {', '缺少融合后的下载中心头部样式'],
     ['.download-hub-target {', '缺少下载中心目标状态条样式'],
-    ['.pagination-page.active:disabled', '缺少分页当前页提亮选中态']
+    ['.pagination-page.active:disabled', '缺少分页当前页提亮选中态'],
+    ['.brand-signature {', '缺少品牌签名样式'],
+    ['.brand-about-card {', '缺少设置页品牌信息卡样式']
   ];
   for (const [needle, message] of cssChecks) {
     if (!css.includes(needle)) throw new Error(message);

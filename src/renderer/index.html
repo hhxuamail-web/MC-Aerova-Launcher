@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none';">
-  <title>Aether Launcher</title>
+  <title>风满启动器 · Aerova</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="ui-v2">
@@ -43,7 +43,7 @@
 
   <div class="app-shell">
     <header class="titlebar">
-      <div class="titlebar-brand"><span class="brand-cube"></span><span>AETHER</span><small>LAUNCHER</small></div>
+      <div class="titlebar-brand"><span class="brand-cn">风满启动器</span><small>AEROVA</small></div>
       <div class="titlebar-drag"></div>
       <div class="window-controls">
         <button class="window-btn" data-window="minimize" aria-label="最小化"><span></span></button>
@@ -85,6 +85,7 @@
               <p id="homeSubline">你的世界已经准备好了。</p>
             </div>
             <div class="view-actions">
+              <span class="brand-signature"><i></i>山有风，时小满</span>
               <button class="btn primary" id="heroPlay"><svg><use href="#i-play"/></svg><span>快速开始</span></button>
               <button class="btn ghost" data-open-create><svg><use href="#i-plus"/></svg><span>新建实例</span></button>
             </div>
@@ -463,7 +464,7 @@
         </section>
 
         <section class="page" id="page-tools">
-          <div class="page-head"><div><span class="eyebrow">AETHER TOOLBOX</span><h1>工具箱</h1><p>运行环境、诊断、备份与种子探索，都在一个地方完成。</p></div><span class="source-badge" id="toolsBadge"><span></span>5 TOOLS</span></div>
+          <div class="page-head"><div><span class="eyebrow">AEROVA TOOLBOX</span><h1>工具箱</h1><p>运行环境、诊断、备份与种子探索，都在一个地方完成。</p></div><span class="source-badge" id="toolsBadge"><span></span>5 TOOLS</span></div>
           <section class="toolbox-suite">
             <button class="toolbox-card" id="toolboxJava">
               <span class="toolbox-card-icon lime"><svg><use href="#i-bolt"/></svg></span>
@@ -647,6 +648,11 @@
             </section>
           </div>
           <div class="danger-zone"><div><strong>本地数据</strong><small id="settingsGameRoot">—</small></div><button class="btn ghost small" id="openRoot">打开目录</button></div>
+          <section class="panel brand-about-card">
+            <div class="brand-about-copy"><span class="eyebrow">AEROVA</span><strong>风满启动器</strong></div>
+            <p>山有风，时小满</p>
+            <small>满而未满，恰到好处；每一次启动，都从恰好时继续生长。</small>
+          </section>
         </section>
       </main>
     </div>
@@ -655,11 +661,11 @@
   <div class="modal-backdrop setup-backdrop" id="createModal">
     <div class="setup-studio">
       <aside class="setup-sidebar">
-        <div class="setup-brand"><span class="brand-cube"></span><div><strong>Aether Launcher</strong><small>为每一次冒险做好准备</small></div></div>
+        <div class="setup-brand"><div><strong>风满启动器</strong><small>AEROVA · 山有风，时小满</small></div></div>
         <div class="setup-intro">
           <span class="setup-intro-kicker">开始准备</span>
           <h2>下一段冒险<br>从这里开始</h2>
-          <p>选一个想玩的版本和玩法，剩下的交给 Aether。准备期间也可以继续使用启动器。</p>
+          <p>选一个想玩的版本和玩法，剩下的交给风满。准备期间也可以继续使用启动器。</p>
         </div>
         <div class="setup-world-card">
           <span class="setup-world-art" aria-hidden="true"><img src="./assets/instance-landscape.png" alt=""></span>
@@ -764,13 +770,13 @@
       <div class="terracotta-guide-steps">
         <article><span>01</span><div><strong>启动 Minecraft 世界</strong><p>房主进入任意单人世界，按 Esc 打开游戏菜单。</p></div></article>
         <article><span>02</span><div><strong>对局域网开放</strong><p>选择“对局域网开放”，创建并进入世界。陶瓦联机会自动检测本地端口。</p></div></article>
-        <article><span>03</span><div><strong>创建联机房间</strong><p>回到 Aether 的“多人游戏 → 联机房间”，启动陶瓦联机并点击“创建联机房间”。</p></div></article>
-        <article><span>04</span><div><strong>分享邀请码并加入</strong><p>把房间邀请码发给朋友。朋友在 Aether 输入邀请码加入，然后打开 Minecraft 的多人游戏列表，双击“陶瓦联机大厅”。</p></div></article>
+        <article><span>03</span><div><strong>创建联机房间</strong><p>回到风满的“多人游戏 → 联机房间”，启动陶瓦联机并点击“创建联机房间”。</p></div></article>
+        <article><span>04</span><div><strong>分享邀请码并加入</strong><p>把房间邀请码发给朋友。朋友在风满输入邀请码加入，然后打开 Minecraft 的多人游戏列表，双击“陶瓦联机大厅”。</p></div></article>
       </div>
       <div class="terracotta-guide-tips">
         <div><svg><use href="#i-info"/></svg><span><strong>双方都要运行陶瓦联机。</strong>首次使用会自动下载约 7.8 MB 的官方内核。</span></div>
         <div><svg><use href="#i-globe"/></svg><span><strong>没有看到房间：</strong>确认房主已开放局域网世界、邀请码正确，并检查 Windows 防火墙是否允许联机。</span></div>
-        <div><svg><use href="#i-users"/></svg><span><strong>房主退出世界后房间会自动关闭。</strong>联机期间保持 Aether 和 Minecraft 处于运行状态。</span></div>
+        <div><svg><use href="#i-users"/></svg><span><strong>房主退出世界后房间会自动关闭。</strong>联机期间保持风满和 Minecraft 处于运行状态。</span></div>
       </div>
       <div class="terracotta-guide-footer"><span>Powered by <b>Terracotta</b> · AGPL-3.0</span><button class="btn primary" data-close-modal>知道了</button></div>
     </div>
@@ -1162,7 +1168,7 @@
       <p class="modal-subtitle">从 Mojang 清单下载官方服务端，自动准备 Java 并生成可直接运行的启动脚本。</p>
       <div class="server-builder-form">
         <label><span class="field-label">Minecraft 版本</span><select class="select" id="serverBuilderVersion"></select></label>
-        <label><span class="field-label">服务器名称</span><input class="text-input" id="serverBuilderName" maxlength="48" placeholder="Aether Survival"></label>
+        <label><span class="field-label">服务器名称</span><input class="text-input" id="serverBuilderName" maxlength="48" placeholder="风满 Survival"></label>
         <label><span class="field-label">内存</span><select class="select" id="serverBuilderMemory"><option value="2048">2 GB</option><option value="4096" selected>4 GB</option><option value="6144">6 GB</option><option value="8192">8 GB</option><option value="12288">12 GB</option><option value="16384">16 GB</option></select></label>
         <label><span class="field-label">端口</span><input class="text-input" id="serverBuilderPort" type="number" min="1" max="65535" value="25565"></label>
         <label class="server-mode-field"><span class="field-label">账号验证</span><select class="select" id="serverBuilderOnlineMode"><option value="false">离线验证 · 离线档案或局域网联机</option><option value="true">正版验证 · 必须使用 Microsoft 账号</option></select></label>

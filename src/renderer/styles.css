@@ -1,4 +1,4 @@
-/* Aether Launcher 2.0 — Graphite Studio UI
+/* 风满 Aerova 2.0 — Graphite Studio UI
    Clean implementation. No legacy stylesheet overrides. */
 
 :root {
@@ -97,13 +97,9 @@ img { -webkit-user-drag: none; user-select: none; }
   background: rgba(8, 10, 12, .86);
   -webkit-app-region: drag;
 }
-.titlebar-brand { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: .15em; }
-.titlebar-brand small { margin-left: -3px; color: #606a66; font-size: 10px; letter-spacing: .17em; }
-.brand-cube {
-  width: 18px; height: 18px; border-radius: 6px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--lime) 86%, #fff 14%) 0 50%, var(--accent-dark) 50%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .26), 0 0 20px rgba(var(--accent-rgb), .26);
-}
+.titlebar-brand { display: flex; align-items: baseline; gap: 7px; font-size: 13px; font-weight: 800; }
+.titlebar-brand .brand-cn { color: var(--text); letter-spacing: .14em; }
+.titlebar-brand small { color: #6d7973; font: 700 10px var(--font-display); letter-spacing: .17em; }
 .titlebar-drag { flex: 1; height: 100%; }
 .window-controls { position: relative; z-index: 5; display: flex; height: 100%; -webkit-app-region: no-drag; }
 .window-btn {
@@ -274,6 +270,8 @@ kbd {
   color: var(--muted); font-size: 13px; line-height: 1.7;
 }
 .view-actions, .download-head-actions, .library-v3-top-actions { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap; }
+.brand-signature { display: inline-flex; align-items: center; gap: 9px; margin-right: 5px; color: #83928b; font-size: 11.5px; font-weight: 650; letter-spacing: .08em; white-space: nowrap; }
+.brand-signature i { width: 22px; height: 1px; background: linear-gradient(90deg, transparent, var(--lime)); }
 .panel {
   position: relative;
   border: 1px solid #2b3339;
@@ -1171,6 +1169,11 @@ kbd {
 .switch span { display: block; width: 17px; height: 17px; border-radius: 50%; background: #74817c; transition: .2s; }
 .switch.active { border-color: rgba(var(--accent-rgb), .4); background: rgba(var(--accent-rgb), .16); }
 .switch.active span { transform: translateX(17px); background: var(--lime); }
+.brand-about-card { margin-top: 16px; padding: 16px 18px; display: flex; align-items: center; gap: 18px; }
+.brand-about-copy { display: flex; align-items: baseline; gap: 10px; flex: 0 0 auto; }
+.brand-about-copy strong { font-size: 17px; letter-spacing: .12em; }
+.brand-about-card p { margin: 0; color: var(--text-soft); font-size: 13px; font-weight: 650; letter-spacing: .11em; white-space: nowrap; }
+.brand-about-card > small { margin-left: auto; max-width: 430px; color: var(--muted); font-size: 11.5px; line-height: 1.6; text-align: right; }
 .danger-zone { margin-top: 16px; padding: 15px 17px; border: 1px solid rgba(255, 123, 123, .16); border-radius: 14px; background: rgba(255, 123, 123, .025); display: flex; align-items: center; justify-content: space-between; gap: 15px; }
 .danger-zone strong { display: block; font-size: 13px; }
 .danger-zone small { color: var(--muted); font-size: 11px; }
@@ -1925,6 +1928,8 @@ kbd {
   .content { padding: 0 16px 44px; }
   .view-head, .page-head, .library-v3-head { align-items: flex-start; flex-direction: column; }
   .download-head-actions, .library-v3-top-actions { justify-content: flex-start; width: 100%; }
+  .brand-about-card { align-items: flex-start; flex-wrap: wrap; }
+  .brand-about-card > small { margin-left: 0; text-align: left; }
   .download-hub-side { width: 100%; align-items: flex-start; }
   .download-hub-head .download-head-actions { flex-wrap: wrap; }
   .download-hub-scene { white-space: normal; }
