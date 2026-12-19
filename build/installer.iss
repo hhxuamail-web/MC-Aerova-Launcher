@@ -1,7 +1,7 @@
-#define MyAppName "Aether Launcher"
+#define MyAppName "风满启动器"
 #define MyAppVersion "2.0.6-beta"
-#define MyAppPublisher "Aether Launcher"
-#define MyAppExeName "Aether Launcher.exe"
+#define MyAppPublisher "风满 Aerova"
+#define MyAppExeName "风满启动器.exe"
 #define MyAppId "{{A83D6876-73B7-49E3-9F62-4ACB69D4EF13}"
 
 #ifndef ProjectRoot
@@ -11,13 +11,13 @@
   #define MyPrivilegesRequired "admin"
 #endif
 #ifndef MyDefaultDir
-  #define MyDefaultDir "{autopf}\Aether Launcher"
+  #define MyDefaultDir "{autopf}\风满启动器"
 #endif
 #ifndef MyLegacyInstallDir
   #define MyLegacyInstallDir "{autopf}\Aether Launcher"
 #endif
 #ifndef MyOutputBaseFilename
-  #define MyOutputBaseFilename "Aether-Launcher-" + MyAppVersion + "-setup"
+  #define MyOutputBaseFilename "Fengman-Aerova-" + MyAppVersion + "-setup"
 #endif
 #ifndef MyCompression
   #define MyCompression "lzma2/ultra64"
@@ -29,7 +29,7 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-AppCopyright=Copyright (C) 2026 Aether Launcher
+AppCopyright=Copyright (C) 2026 风满 Aerova
 VersionInfoVersion=2.0.6.0
 VersionInfoProductVersion=2.0.6.0
 VersionInfoProductName={#MyAppName}
@@ -74,8 +74,8 @@ Name: "chinesesimp"; MessagesFile: "{#ProjectRoot}\build\languages\ChineseSimpli
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
-chinesesimp.UninstallShortcut=卸载 Aether Launcher
-english.UninstallShortcut=Uninstall Aether Launcher
+chinesesimp.UninstallShortcut=卸载风满启动器
+english.UninstallShortcut=Uninstall Fengman Aerova
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: checkedonce
@@ -112,24 +112,22 @@ const
 
 procedure InitializeWizard;
 begin
-  WizardForm.Caption := 'Aether Launcher {#MyAppVersion}';
+  WizardForm.Caption := '风满启动器 {#MyAppVersion}';
   if ActiveLanguage = 'chinesesimp' then
   begin
-    WizardForm.WelcomeLabel1.Caption := '安装 Aether Launcher {#MyAppVersion}';
+    WizardForm.WelcomeLabel1.Caption := '安装风满启动器 {#MyAppVersion}';
     WizardForm.WelcomeLabel2.Caption :=
-      '全面重做的 Command Center 界面。'#13#10#13#10 +
-      '统一的信息层级、更大的字号与控件、命令面板、快捷启动台、' +
-      '内容中心、实例体检修复、服务器管家和存档备份。'#13#10#13#10 +
-      '安装程序会自动替换旧测试版，同时默认保留你的实例、存档和模组。';
+      '山有风，时小满。'#13#10#13#10 +
+      '风满启动器把实例、下载、内容、服务器与运行环境维护集中在一个清晰的工作台里。'#13#10#13#10 +
+      '安装程序默认保留你的实例、存档、模组和账户数据。';
   end
   else
   begin
-    WizardForm.WelcomeLabel1.Caption := 'Install Aether Launcher {#MyAppVersion}';
+    WizardForm.WelcomeLabel1.Caption := 'Install 风满启动器 {#MyAppVersion}';
     WizardForm.WelcomeLabel2.Caption :=
-      'A fully redesigned Command Center interface.'#13#10#13#10 +
-      'Clearer hierarchy, larger controls, a global command palette, quick launch deck, ' +
-      'content centers, instance health repair, Server Control Room, and world backups.'#13#10#13#10 +
-      'Setup replaces the previous test build while preserving existing instances, saves, and mods by default.';
+      'Wind on the mountain. A moment just before fullness.'#13#10#13#10 +
+      'Fengman Aerova brings instances, downloads, content, servers, and runtime care into one focused workspace.'#13#10#13#10 +
+      'Existing instances, worlds, mods, and account data are preserved by default.';
   end;
 end;
 
@@ -214,6 +212,7 @@ begin
     Exec(LegacyUninstaller, '/S', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
     Sleep(1500);
   end;
+  Exec('taskkill.exe', '/IM "风满启动器.exe" /F /T', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Exec('taskkill.exe', '/IM "Aether Launcher.exe" /F /T', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
@@ -240,7 +239,7 @@ begin
 
   if not UninstallSilent then
   begin
-    MessageText := '是否同时删除 Aether Launcher 的用户数据？'#13#10#13#10 +
+    MessageText := '是否同时删除风满启动器的用户数据？'#13#10#13#10 +
       '包括实例、存档、模组、资源包、光影、账户、配置和下载缓存。'#13#10 +
       '此操作无法恢复。'#13#10#13#10 +
       '选择“否”将保留所有用户数据，仅卸载程序。';

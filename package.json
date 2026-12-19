@@ -1,9 +1,9 @@
 {
-  "name": "aether-launcher",
+  "name": "fengman-aerova",
   "version": "2.0.6-beta",
-  "description": "Aether Launcher 2.0.6-beta - a refined Windows Minecraft launcher with a unified Download Center header, brighter pagination focus, compact content filters, premium studio interface, and verified in-app updates.",
+  "description": "风满启动器 Aerova 2.0.6-beta - a refined Windows Minecraft launcher with a unified Download Center header, bright pagination focus, compact content filters, premium studio interface, and verified in-app updates.",
   "main": "src/main/main.js",
-  "author": "Aether Launcher",
+  "author": "风满 Aerova",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
@@ -54,8 +54,8 @@
   },
   "build": {
     "appId": "com.aether.launcher",
-    "productName": "Aether Launcher",
-    "artifactName": "Aether-Launcher-${version}-setup.${ext}",
+    "productName": "风满启动器",
+    "artifactName": "Fengman-Aerova-${version}-setup.${ext}",
     "electronDist": "node_modules/electron/dist",
     "asar": true,
     "directories": {

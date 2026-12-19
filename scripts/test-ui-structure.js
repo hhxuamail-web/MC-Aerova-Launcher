@@ -44,7 +44,9 @@ async function main() {
     ['class="brand-signature"', '缺少首页品牌签名'],
     ['山有风，时小满', '缺少风满品牌语言'],
     ['class="panel brand-about-card"', '缺少设置页品牌信息卡'],
-    ['<span class="brand-cn">风满启动器</span>', '标题栏缺少明确的启动器品类名称']
+    ['<span class="brand-cn">风满启动器</span>', '标题栏缺少明确的启动器品类名称'],
+    ['class="titlebar-mark"', '标题栏缺少回风品牌图标'],
+    ['./assets/brand/hui-feng-mark-dark.svg', '缺少回风反白矢量资源']
   ];
   for (const [needle, message] of htmlChecks) {
     if (!html.includes(needle)) throw new Error(message);
@@ -120,7 +122,9 @@ async function main() {
     ['.download-hub-target {', '缺少下载中心目标状态条样式'],
     ['.pagination-page.active:disabled', '缺少分页当前页提亮选中态'],
     ['.brand-signature {', '缺少品牌签名样式'],
-    ['.brand-about-card {', '缺少设置页品牌信息卡样式']
+    ['.brand-about-card {', '缺少设置页品牌信息卡样式'],
+    ['--brand-accent-bright: #79cfc1;', '缺少回风品牌辅助色变量'],
+    ['.titlebar-brand .titlebar-mark {', '缺少标题栏品牌图标样式']
   ];
   for (const [needle, message] of cssChecks) {
     if (!css.includes(needle)) throw new Error(message);

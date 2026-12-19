@@ -13,8 +13,8 @@ if (-not $compiler) {
 }
 $iss = Join-Path $root 'build\installer.iss'
 $payload = Join-Path $root 'dist\win-unpacked'
-if (-not (Test-Path -LiteralPath (Join-Path $payload 'Aether Launcher.exe'))) {
-  throw "Packaged application not found: $payload"
+if (-not (Test-Path -LiteralPath (Join-Path $payload '风满启动器.exe'))) {
+  throw "Packaged application not found: $payload\风满启动器.exe"
 }
 if (-not (Test-Path -LiteralPath (Join-Path $root 'build\aether-wizard.bmp'))) {
   throw 'Inno Setup wizard assets are missing'
@@ -28,7 +28,7 @@ if ($LASTEXITCODE -ne 0) {
   throw "Inno Setup compilation failed with exit code $LASTEXITCODE"
 }
 
-$output = Join-Path $root "dist\Aether-Launcher-$version-setup.exe"
+$output = Join-Path $root "dist\Fengman-Aerova-$version-setup.exe"
 if (-not (Test-Path -LiteralPath $output)) {
   throw "Inno Setup completed without producing expected output: $output"
 }
