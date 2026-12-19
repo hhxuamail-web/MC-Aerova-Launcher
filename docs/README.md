@@ -1,12 +1,12 @@
-# Aether Launcher 2.0.6-beta
+# Fengman Aerova Launcher 2.1.0
 
 **A more complete, dependable, and practical Minecraft Java launcher**
 
-Aether Launcher 2.0.6-beta is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
+Fengman Aerova is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
 
-Version 2.0.6-beta merges the Download Center header with the former standalone introductions on Modpacks, Mods, Resource Packs, Shaders, and Data Packs. Switching tabs now updates one shared icon, scene title, description, and Modrinth target status instead of stacking two large banners. The active pagination page also uses a fully opaque, brighter theme gradient with a highlight edge and glow.
+Version 2.1.0 completes the Fengman / Aerova identity with the Hui Feng (Turning) folded-ribbon A mark, a deep indigo and teal palette, and the brand line “Wind on the mountain. A moment just before fullness.” The brand now spans the title bar, Home, Settings, instance setup, application icon, installer, and uninstaller.
 
-> Version note: 2.0.6-beta is the current preview build, focused on Download Center header consolidation and brighter pagination focus.
+> Version note: 2.1.0 is the first official branded release of Fengman Aerova.
 
 ## Highlights
 
@@ -81,7 +81,8 @@ Version 2.0.6-beta merges the Download Center header with the former standalone 
 - Larger, higher-contrast controls and clearer card hierarchy for practical daily use.
 - Redesigned instance library, download center, content centers, dialogs, backup flows, and task list.
 - Fully collapsible task window while background work continues in Download List.
-- The title bar remains a clean AETHER LAUNCHER wordmark; the current release version appears only in **Settings → Launcher Updates**, for example `v2.0.6-beta`.
+- The title bar clearly identifies **风满启动器 / AEROVA** with the Hui Feng mark; the current version appears in **Settings → Launcher Updates** as `v2.1.0`.
+- Brand colors are deep indigo `#2D2A57`, teal `#3E8E82`, paper `#F7F3EA`, and deep ink `#27234C`, with reverse and light-teal variants for dark surfaces.
 - Minimize, maximize, and close controls use their own no-drag hit regions so the window drag layer never consumes their clicks.
 
 ## Installation
@@ -92,10 +93,10 @@ Requirements:
 - Internet access
 - At least 4 GB RAM; 8 GB or more is recommended for large modpacks
 
-1. Run `Aether-Launcher-2.0.6-beta-setup.exe`.
+1. Run `Fengman-Aerova-2.1.0-setup.exe`.
 2. Choose the installation directory.
 3. Optionally clear old test-build user data; this is disabled by default.
-4. Finish installation and launch Aether.
+4. Finish installation and launch Fengman Aerova.
 
 The installer does not bundle Minecraft clients, libraries, assets, Java, or Modrinth content. Game files are downloaded from external sources when an instance is installed.
 
@@ -130,6 +131,8 @@ Always stop the server with `stop`; do not close the console window directly.
 %APPDATA%\Aether Launcher
 ```
 
+The legacy folder name is retained internally for compatibility. The visible product, installation folder, executable, installer, and uninstaller now use “风满启动器”.
+
 - Settings and account data: `%APPDATA%\Aether Launcher`
 - Game root: `%APPDATA%\Aether Launcher\game`
 - Instances: `%APPDATA%\Aether Launcher\game\instances`
@@ -147,14 +150,14 @@ Always stop the server with `stop`; do not close the console window directly.
 ## Official release folder
 
 ```text
-release/Aether-Launcher-2.0.6-beta
+release/Fengman-Aerova-2.1.0
 ```
 
 It contains:
 
-- `Aether-Launcher-2.0.6-beta-setup.exe`
+- `Fengman-Aerova-2.1.0-setup.exe`
 - English and Chinese README files
-- English and Chinese 2.0.6-beta release notes
+- English and Chinese 2.1.0 release notes
 - `SHA256.txt`
 
 ## Verification
@@ -182,7 +185,7 @@ npm run dist
 - [Advanced Toolbox](ADVANCED-TOOLS.md)
 - [Launcher Updates and Publishing](LAUNCHER-UPDATES.md)
 - [Uninstaller](UNINSTALL.md)
-- [2.0.6-beta release notes](RELEASE-NOTES-2.0.6-beta.md)
+- [2.1.0 release notes](RELEASE-NOTES-2.1.0.md)
 
 ## License
 
