@@ -43,7 +43,7 @@
 
   <div class="app-shell">
     <header class="titlebar">
-      <div class="titlebar-brand"><span class="brand-cube"></span><span>AETHER</span><small>LAUNCHER</small><button class="brand-generation" id="versionPill" type="button" title="检查启动器更新">v2.0.4-fixed</button></div>
+      <div class="titlebar-brand"><span class="brand-cube"></span><span>AETHER</span><small>LAUNCHER</small></div>
       <div class="titlebar-drag"></div>
       <div class="window-controls">
         <button class="window-btn" data-window="minimize" aria-label="最小化"><span></span></button>
@@ -59,7 +59,6 @@
           <span>搜索与命令</span>
           <kbd>Ctrl K</kbd>
         </button>
-        <div class="sidebar-section-label"><span>WORKSPACE</span><small>工作区</small></div>
         <nav class="sidebar-nav" aria-label="主导航">
           <button class="nav-item active" data-page="home"><svg><use href="#i-home"/></svg><span>首页</span><i></i></button>
           <button class="nav-item" data-page="instances"><svg><use href="#i-grid"/></svg><span>实例库</span><em id="instanceCount">0</em><i></i></button>
@@ -409,6 +408,29 @@
                 <div class="multiplayer-tip-license">Powered by Terracotta · AGPL-3.0</div>
               </aside>
             </div>
+            <section class="panel multiplayer-server-tools">
+              <div class="multiplayer-server-tools-head">
+                <span class="multiplayer-section-icon lime"><svg><use href="#i-server"/></svg></span>
+                <div><span class="eyebrow">SERVER SUITE</span><h2>创建与管理服务器</h2><p>从下载服务端到配置、备份与回滚，都在服务器分页完成。</p></div>
+              </div>
+              <div class="multiplayer-server-tool-grid">
+                <button class="toolbox-card toolbox-server-card" id="toolboxServerBuilder">
+                  <span class="toolbox-card-icon server"><svg><use href="#i-server"/></svg></span>
+                  <span class="toolbox-card-copy"><small>SERVER FORGE</small><strong>一键开服</strong><em>下载官方服务端，自动准备 Java 与启动脚本</em></span>
+                  <span class="toolbox-card-arrow"><svg><use href="#i-arrow"/></svg></span>
+                </button>
+                <button class="toolbox-card toolbox-server-card" id="toolboxServerManager">
+                  <span class="toolbox-card-icon server"><svg><use href="#i-server"/></svg></span>
+                  <span class="toolbox-card-copy"><small>SERVER CONTROL ROOM</small><strong>服务器管家</strong><em>编辑核心配置，备份世界并安全回滚</em></span>
+                  <span class="toolbox-card-arrow"><svg><use href="#i-arrow"/></svg></span>
+                </button>
+                <button class="toolbox-card" id="toolboxServerPing">
+                  <span class="toolbox-card-icon violet"><svg><use href="#i-globe"/></svg></span>
+                  <span class="toolbox-card-copy"><small>NETWORK</small><strong>服务器状态</strong><em>检测延迟、版本与在线人数</em></span>
+                  <span class="toolbox-card-arrow"><svg><use href="#i-arrow"/></svg></span>
+                </button>
+              </div>
+            </section>
             <section class="panel saved-servers-panel">
               <div class="saved-servers-head">
                 <div class="saved-servers-title">
@@ -433,16 +455,11 @@
         </section>
 
         <section class="page" id="page-tools">
-          <div class="page-head"><div><span class="eyebrow">AETHER TOOLBOX</span><h1>工具箱</h1><p>运行环境、服务器状态与种子探索，都在一个地方完成。</p></div><span class="source-badge" id="toolsBadge"><span></span>8 TOOLS</span></div>
+          <div class="page-head"><div><span class="eyebrow">AETHER TOOLBOX</span><h1>工具箱</h1><p>运行环境、诊断、备份与种子探索，都在一个地方完成。</p></div><span class="source-badge" id="toolsBadge"><span></span>5 TOOLS</span></div>
           <section class="toolbox-suite">
             <button class="toolbox-card" id="toolboxJava">
               <span class="toolbox-card-icon lime"><svg><use href="#i-bolt"/></svg></span>
               <span class="toolbox-card-copy"><small>RUNTIME</small><strong>Java 运行环境</strong><em>检测本机 Java 版本与路径</em></span>
-              <span class="toolbox-card-arrow"><svg><use href="#i-arrow"/></svg></span>
-            </button>
-            <button class="toolbox-card" id="toolboxServerPing">
-              <span class="toolbox-card-icon violet"><svg><use href="#i-globe"/></svg></span>
-              <span class="toolbox-card-copy"><small>NETWORK</small><strong>服务器状态</strong><em>检测延迟、版本与在线人数</em></span>
               <span class="toolbox-card-arrow"><svg><use href="#i-arrow"/></svg></span>
             </button>
             <button class="toolbox-card" id="toolboxLogs">
@@ -458,16 +475,6 @@
             <button class="toolbox-card toolbox-vault-card" id="toolboxWorldVault">
               <span class="toolbox-card-icon vault"><svg><use href="#i-box"/></svg></span>
               <span class="toolbox-card-copy"><small>WORLD TIME MACHINE · NEW</small><strong>存档时光机</strong><em>一键备份全部世界，并回滚到任意快照</em></span>
-              <span class="toolbox-card-arrow"><svg><use href="#i-arrow"/></svg></span>
-            </button>
-            <button class="toolbox-card toolbox-server-card" id="toolboxServerBuilder">
-              <span class="toolbox-card-icon server"><svg><use href="#i-server"/></svg></span>
-              <span class="toolbox-card-copy"><small>SERVER FORGE · NEW</small><strong>一键开服</strong><em>下载官方服务端，自动准备 Java 与启动脚本</em></span>
-              <span class="toolbox-card-arrow"><svg><use href="#i-arrow"/></svg></span>
-            </button>
-            <button class="toolbox-card toolbox-server-card" id="toolboxServerManager">
-              <span class="toolbox-card-icon server"><svg><use href="#i-server"/></svg></span>
-              <span class="toolbox-card-copy"><small>SERVER CONTROL ROOM · NEW</small><strong>服务器管家</strong><em>编辑核心配置，备份世界并安全回滚</em></span>
               <span class="toolbox-card-arrow"><svg><use href="#i-arrow"/></svg></span>
             </button>
           </section>
@@ -626,7 +633,7 @@
               <div class="settings-title"><span class="setting-icon lime"><svg><use href="#i-refresh"/></svg></span><div><h2>启动器更新</h2><p>从 GitHub Releases 获取新版本信息，下载会转交系统浏览器打开。</p></div><button class="btn ghost small" id="checkLauncherUpdate"><svg><use href="#i-refresh"/></svg>检查更新</button></div>
               <div class="launcher-update-status">
                 <span class="launcher-update-mark"><svg><use href="#i-download"/></svg></span>
-                <div><strong id="launcherUpdateCurrent">当前版本 v2.0.4-fixed</strong><small id="launcherUpdateLatest">尚未检查更新</small></div>
+                <div><strong id="launcherUpdateCurrent">当前版本 v2.0.5</strong><small id="launcherUpdateLatest">尚未检查更新</small></div>
                 <button class="btn primary small hidden" id="settingsUpdateAction"><svg><use href="#i-arrow"/></svg>查看新版本</button>
               </div>
             </section>
@@ -1257,7 +1264,7 @@
         <div><span class="eyebrow">LAUNCHER UPDATE</span><h2 id="updateModalTitle">启动器更新</h2><p id="updateModalSubtitle">检查 GitHub Releases 中是否有新的正式版本。</p></div>
       </div>
       <div class="update-version-route">
-        <div><small>当前版本</small><strong id="updateCurrentVersion">v2.0.4-fixed</strong></div>
+        <div><small>当前版本</small><strong id="updateCurrentVersion">v2.0.5</strong></div>
         <span class="update-route-arrow"><svg><use href="#i-arrow"/></svg></span>
         <div><small>最新版本</small><strong id="updateLatestVersion">—</strong></div>
         <span class="update-route-state" id="updateRouteState"><i></i><span id="updateRouteLabel">尚未检查</span></span>

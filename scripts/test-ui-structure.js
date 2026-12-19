@@ -11,7 +11,7 @@ async function main() {
     fs.readFile(path.join(root, 'src', 'main', 'main.js'), 'utf8')
   ]);
   const pkg = JSON.parse(pkgText);
-  if (pkg.version !== '2.0.4-fixed') throw new Error('UI 发布版本必须为 2.0.4-fixed');
+  if (pkg.version !== '2.0.5') throw new Error('UI 发布版本必须为 2.0.5');
   const htmlChecks = [
     ['class="ui-v2"', '缺少 2.0 界面作用域'],
     ['class="app-body"', '缺少应用主体布局'],
@@ -27,6 +27,10 @@ async function main() {
     ['class="setup-form-surface"', '缺少创建实例配置面板'],
     ['id="downloadWizardStepLabel"', '缺少创建向导步骤提示'],
     ['id="checkLauncherUpdate"', '缺少设置页检查更新入口'],
+    ['id="toolboxServerBuilder"', '缺少服务器页一键开服入口'],
+    ['id="toolboxServerManager"', '缺少服务器页服务器管家入口'],
+    ['id="toolboxServerPing"', '缺少服务器页服务器状态入口'],
+    ['class="multiplayer-server-tool-grid"', '缺少服务器工具套件布局'],
     ['id="updateModal"', '缺少启动器更新面板'],
     ['id="updateDownload"', '缺少新版本下载安装按钮'],
     ['id="updateDownloadProgress"', '缺少更新下载进度区域'],
@@ -47,6 +51,12 @@ async function main() {
   if (html.includes('id="sidebarUpdateCard"')) {
     throw new Error('新版本入口不应重新出现在侧栏');
   }
+  if (html.includes('id="versionPill"') || html.includes('class="brand-generation"')) {
+    throw new Error('标题栏不应重新显示版本号徽标');
+  }
+  if (html.includes('class="sidebar-section-label"') || html.includes('WORKSPACE')) {
+    throw new Error('侧栏不应重新显示 WORKSPACE / 工作区标签');
+  }
   const rendererChecks = [
     ['function commandPaletteCommands()', '缺少命令注册表'],
     ['function updateHeroDeck(', '缺少首页启动台更新逻辑'],
@@ -59,7 +69,8 @@ async function main() {
     ['async function startDownloadAndInstallUpdate()', '缺少软件内下载并安装逻辑'],
     ["window.aether.updates?.onDownloadProgress", '缺少更新下载进度订阅'],
     ['function updateHomeGreeting()', '缺少首页动态问候逻辑'],
-    ['terracotta-idle-grid', '缺少联机房间双栏工作台']
+    ['terracotta-idle-grid', '缺少联机房间双栏工作台'],
+    ["$('.window-controls')?.addEventListener('click'", '缺少标题栏窗口控制事件委托']
   ];
   for (const [needle, message] of rendererChecks) {
     if (!renderer.includes(needle)) throw new Error(message);
@@ -72,6 +83,7 @@ async function main() {
     ['.command-palette', '缺少命令面板样式'],
     ['.task-foot-actions button', '缺少任务浮窗操作按钮布局'],
     ['.window-btn .maximize-icon', '缺少标题栏最大化图标样式'],
+    ['cursor: pointer; pointer-events: auto; -webkit-app-region: no-drag;', '缺少标题栏按钮独立无拖拽命中区'],
     ['.segmented button.active', '缺少分段标签激活态样式'],
     ['.fine-print {', '缺少弹窗提示信息图标排版样式'],
     ['-webkit-user-drag: none', '缺少全局图片禁止拖拽样式'],
@@ -84,7 +96,12 @@ async function main() {
     ['.metric-card-top {', '缺少首页指标卡大厂式层次'],
     ['color-mix(in srgb, var(--instance-color', '缺少实例卡主题联动样式'],
     ['.terracotta-idle-grid {', '缺少联机房间双栏布局样式'],
-    ['#page-discover .search-box {', '缺少下载中心统一紧凑搜索框样式']
+    ['.multiplayer-server-tool-grid {', '缺少服务器工具套件网格样式'],
+    ['#page-discover .search-box {', '缺少下载中心统一紧凑搜索框样式'],
+    ['#page-discover .mod-center-filters .select', '缺少下载中心紧凑下拉框样式'],
+    ['.content-center-filters.has-world-filter {', '缺少数据包五列筛选布局样式'],
+    ['.mod-center-card-title > strong', '缺少内容卡片标题与作者分行样式'],
+    ['.modpack-center-actions, .mod-center-card-foot, .mod-center-card-actions { display: flex; gap: 7px; margin-top: auto;', '缺少内容卡片底部按钮对齐样式']
   ];
   for (const [needle, message] of cssChecks) {
     if (!css.includes(needle)) throw new Error(message);

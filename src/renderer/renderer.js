@@ -122,7 +122,7 @@ const state = {
     savedServers: { instanceId: null, items: [], loading: false, error: '', loaded: false }
   },
   account: { type: 'offline' },
-  launcherVersion: '2.0.4-fixed',
+  launcherVersion: '2.0.5',
   updates: {
     data: null,
     checking: false,
@@ -220,7 +220,7 @@ function contentCenterShell(type) {
         <div class="search-box mod-center-search-box"><svg><use href="#i-search"/></svg><input id="${config.prefix}Search" placeholder="搜索 ${escapeHtml(config.label)}"><kbd>Enter</kbd></div>
         <button class="btn primary" id="${config.prefix}SearchButton"><svg><use href="#i-search"/></svg>搜索${escapeHtml(config.label)}</button>
       </div>
-      <div class="mod-center-filters content-center-filters">
+      <div class="mod-center-filters content-center-filters${type === 'datapack' ? ' has-world-filter' : ''}">
         <label><span>安装到实例</span><select class="select" id="${config.prefix}Instance"></select></label>
         <label><span>Minecraft 版本</span><input class="text-input" id="${config.prefix}GameVersion" readonly value="—"></label>
         ${type === 'datapack' ? `<label><span>目标世界</span><select class="select" id="${config.prefix}World"></select></label>` : ''}
@@ -762,7 +762,7 @@ function renderMultiplayer() {
   $$('.multiplayer-tabs button').forEach((button) => button.classList.toggle('active', button.dataset.multiplayerTab === tab));
   $('#multiplayerServersTab')?.classList.toggle('active', tab === 'servers');
   $('#multiplayerRoomsTab')?.classList.toggle('active', tab === 'rooms');
-  $('#multiplayerProviderPicker')?.classList.remove('hidden');
+  $('#multiplayerProviderPicker')?.classList.toggle('hidden', tab !== 'rooms');
   const body = $('#multiplayerRoomBody');
   if (body) body.innerHTML = renderTerracottaRoom();
   const serverSelect = $('#multiplayerServerInstance');
@@ -4967,12 +4967,14 @@ function bindEvents() {
     openModal('worldsModal');
     await loadWorldList();
   });
-  $$('.window-btn').forEach((button) => button.addEventListener('click', () => {
+  $('.window-controls')?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-window]');
+    if (!button) return;
     const action = button.dataset.window;
     if (action === 'minimize') window.aether.window.minimize();
     if (action === 'maximize') window.aether.window.toggleMaximize();
     if (action === 'close') window.aether.window.close();
-  }));
+  });
   $('#commandPaletteTrigger').addEventListener('click', () => openCommandPalette());
   $('#commandPaletteInput').addEventListener('input', (event) => {
     state.commandPalette.index = 0;
@@ -6316,10 +6318,6 @@ function renderLauncherUpdateState() {
   const latest = data?.latestVersion || '';
   const available = Boolean(data?.updateAvailable && !data?.dismissed);
   const checking = state.updates.checking;
-  const versionPill = $('#versionPill');
-  setTextIfChanged(versionPill, updateVersionLabel(current));
-  versionPill?.classList.toggle('has-update', available);
-  if (versionPill) versionPill.title = available ? `发现新版本 ${updateVersionLabel(latest)}` : '检查启动器更新';
   setTextIfChanged($('#launcherUpdateCurrent'), `当前版本 ${updateVersionLabel(current)}`);
   let settingsMessage = launcherUpdateSummary(data);
   if (data?.updateAvailable && data?.dismissed) settingsMessage = `${updateVersionLabel(latest)} 已发布 · 已选择稍后提醒`;
@@ -6557,7 +6555,6 @@ async function dismissLauncherUpdate() {
 }
 
 function bindAppEvents() {
-  $('#versionPill').addEventListener('click', () => refreshLauncherUpdates({ force: true, open: true, announce: true }));
   $('#checkLauncherUpdate').addEventListener('click', () => refreshLauncherUpdates({ force: true, open: true, announce: true }));
   $('#settingsUpdateAction').addEventListener('click', () => {
     renderUpdateModal();
@@ -7234,7 +7231,6 @@ async function initialize() {
     state.settings = boot.settings;
     state.account = boot.account || { type: 'offline' };
     state.launcherVersion = String(boot.appVersion || state.launcherVersion).replace(/^v/i, '');
-    if ($('#versionPill')) $('#versionPill').textContent = `v${boot.appVersion || '2.0.4-fixed'}`;
     renderLauncherUpdateState();
     refreshLauncherUpdates();
     state.versions = boot.versions?.versions || [];
