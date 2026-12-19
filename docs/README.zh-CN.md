@@ -1,12 +1,12 @@
-# Aether Launcher 2.0.6-beta
+# 风满启动器 2.1.0 · Aerova
 
 **更完整、更稳定、也更顺手的 Minecraft Java 版启动器**
 
-Aether Launcher 2.0.6-beta 是一款面向 Windows 的 Minecraft Java 版启动器，把可靠下载、实例管理、内容获取、运行环境维护和开服工具集中到一个清晰、现代、可持续使用的桌面工作台中。它希望解决的不是单一问题，而是启动游戏前后那些反复遇到的琐碎操作：下载不稳定、模组冲突难查、内容来源分散、存档缺少备份，以及开服步骤过于零散。
+风满启动器 Aerova 2.1.0 是一款面向 Windows 的 Minecraft Java 版启动器，把可靠下载、实例管理、内容获取、运行环境维护和开服工具集中到一个清晰、现代、可持续使用的桌面工作台中。它希望解决的不是单一问题，而是启动游戏前后那些反复遇到的琐碎操作：下载不稳定、模组冲突难查、内容来源分散、存档缺少备份，以及开服步骤过于零散。
 
-2.0.6-beta 把下载中心主头部与整合包、模组、资源包、光影、数据包分页原有的独立介绍横幅融合为一个动态头部：切换分页时同步更新图标、场景标题、说明和 Modrinth 目标状态，不再堆叠两块大横幅；分页当前页的蓝色选中态也改为全不透明高亮，并增加亮边、渐变和柔和光晕。
+2.1.0 完成“风满 / Aerova”品牌升级：采用“回风 / TURNING”一笔折带 A 标志、深紫蓝与青绿品牌色，并把品牌语言“山有风，时小满”接入首页、标题栏、设置页、创建实例工作台、应用图标、安装器与卸载器。
 
-> 版本说明：2.0.6-beta 是当前测试版本，重点整合下载中心头部信息层级并提亮分页选中态。
+> 版本说明：2.1.0 是风满启动器的首个正式品牌版本。
 
 ## 产品特点
 
@@ -84,7 +84,8 @@ Aether Launcher 2.0.6-beta 是一款面向 Windows 的 Minecraft Java 版启动�
 - 更大字号、更高对比度的控件，以及更清晰的卡片与页面层级。
 - 实例库、下载中心、内容中心、弹窗、备份流程和任务列表全部重新设计。
 - 下载浮窗支持整个窗口收起，任务继续在下载列表运行。
-- 标题栏保持纯粹的 AETHER LAUNCHER 品牌标识；当前版本只在“设置 → 启动器更新”显示，例如 `v2.0.6-beta`。
+- 标题栏使用“风满启动器 / AEROVA”与回风标志，让人可以直接识别产品品类和品牌；当前版本在“设置 → 启动器更新”显示为 `v2.1.0`。
+- 品牌色采用深紫蓝 `#2D2A57`、青绿 `#3E8E82`、纸白 `#F7F3EA` 与深墨 `#27234C`，深色界面使用反白和浅青绿变体。
 - 标题栏最小化、最大化与关闭按钮使用独立无拖拽命中区，避免被窗口拖拽层吞掉点击。
 
 ## 安装
@@ -97,10 +98,10 @@ Aether Launcher 2.0.6-beta 是一款面向 Windows 的 Minecraft Java 版启动�
 
 安装步骤：
 
-1. 运行 `Aether-Launcher-2.0.6-beta-setup.exe`。
+1. 运行 `Fengman-Aerova-2.1.0-setup.exe`。
 2. 选择安装目录。
 3. 可选择是否清理旧测试版用户数据；默认不勾选。
-4. 完成安装并启动 Aether Launcher。
+4. 完成安装并启动风满启动器。
 
 安装包不包含 Minecraft 客户端、运行库、资源、Java 或 Modrinth 内容，所有游戏文件均在安装实例时从外部来源下载。
 
@@ -141,6 +142,8 @@ stop
 %APPDATA%\Aether Launcher
 ```
 
+为兼容历史版本，内部数据目录仍保留旧名称；界面和安装目录已统一为“风满启动器”。
+
 主要位置：
 
 - 配置与账户：`%APPDATA%\Aether Launcher`
@@ -163,16 +166,16 @@ stop
 正式版发布目录：
 
 ```text
-release/Aether-Launcher-2.0.6-beta
+release/Fengman-Aerova-2.1.0
 ```
 
 包含：
 
-- `Aether-Launcher-2.0.6-beta-setup.exe`
+- `Fengman-Aerova-2.1.0-setup.exe`
 - `README.md`
 - `README.zh-CN.md`
-- `RELEASE-NOTES-2.0.6-beta.md`
-- `RELEASE-NOTES-2.0.6-beta.zh-CN.md`
+- `RELEASE-NOTES-2.1.0.md`
+- `RELEASE-NOTES-2.1.0.zh-CN.md`
 - `SHA256.txt`
 
 ## 验证
@@ -204,7 +207,7 @@ npm run dist
 - [高级工具箱](ADVANCED-TOOLS.zh-CN.md)
 - [启动器更新与发布](LAUNCHER-UPDATES.zh-CN.md)
 - [卸载程序](UNINSTALL.zh-CN.md)
-- [2.0.6-beta 更新说明](RELEASE-NOTES-2.0.6-beta.zh-CN.md)
+- [2.1.0 更新说明](RELEASE-NOTES-2.1.0.zh-CN.md)
 
 ## 许可证
 
