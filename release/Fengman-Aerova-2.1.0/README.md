@@ -47,7 +47,7 @@ Version 2.1.0 completes the Fengman / Aerova identity with the Hui Feng (Turning
 
 ### GitHub Releases update checks
 
-- Checks the latest stable Release of `hhxuamail-web/MC-Aether-Launcher` after startup and caches the result for eight hours.
+- Checks the latest stable Release of `hhxuamail-web/MC-Aerova-Launcher` after startup and caches the result for eight hours, with the legacy repository kept as a compatibility fallback.
 - The current version and update entry live together in **Settings → Launcher Updates**, without occupying the title bar or sidebar. An undismissed new release opens the update sheet automatically once after the startup check.
 - The update sheet shows current and latest versions, release notes, installer name and size, plus the SHA-256 digest provided by GitHub.
 - **Download and Install** first verifies connectivity to GitHub Releases and the installer node, then downloads inside the launcher with progress, speed, cancellation, and resume support.

@@ -4,6 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 const {
   UpdateService,
+  DEFAULT_REPOSITORY,
   compareVersions,
   isAllowedReleaseUrl,
   isAllowedAssetApiUrl
@@ -14,23 +15,24 @@ function assert(condition, message) {
 }
 
 async function main() {
-  const repository = 'hhxuamail-web/MC-Aether-Launcher';
+  const repository = 'hhxuamail-web/MC-Aerova-Launcher';
+  assert(DEFAULT_REPOSITORY === repository, '默认更新仓库应为 MC-Aerova-Launcher');
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aether-update-test-'));
   const cachePath = path.join(tempDir, 'update-cache.json');
   let now = 1_800_000_000_000;
   const requests = [];
   const release = {
     tag_name: 'v2.1.0',
-    name: 'Aether Launcher 2.1.0',
+    name: '风满启动器 2.1.0',
     body: '## 更新内容\n- 新功能\n- 稳定性修复',
     html_url: `https://github.com/${repository}/releases/tag/v2.1.0`,
     published_at: '2026-12-20T10:00:00Z',
     prerelease: false,
     assets: [
       {
-        name: 'Aether-Launcher-2.1.0-setup.exe',
+        name: 'Fengman-Aerova-2.1.0-setup.exe',
         url: `https://api.github.com/repos/${repository}/releases/assets/12345`,
-        browser_download_url: `https://github.com/${repository}/releases/download/v2.1.0/Aether-Launcher-2.1.0-setup.exe`,
+        browser_download_url: `https://github.com/${repository}/releases/download/v2.1.0/Fengman-Aerova-2.1.0-setup.exe`,
         size: 112000000,
         digest: 'sha256:ABCDEF0123456789',
         download_count: 42
@@ -107,7 +109,7 @@ async function main() {
   const offline = await service.check({ force: true });
   assert(offline.status === 'error' && offline.updateAvailable, '离线时应保留缓存的新版本提示并报告错误');
 
-  const installerBytes = Buffer.from('Aether Launcher installer test payload');
+  const installerBytes = Buffer.from('Fengman Aerova installer test payload');
   const installerDigest = crypto.createHash('sha256').update(installerBytes).digest('hex');
   const downloadRelease = {
     ...release,
@@ -152,7 +154,7 @@ async function main() {
   });
   assert(downloaded.ok && fs.existsSync(downloaded.path), '应下载更新安装包');
   assert(downloaded.sha256 === installerDigest && downloaded.size === installerBytes.length, '安装包校验信息错误');
-  assert(downloaded.name === 'Aether-Launcher-2.1.0-setup.exe', '更新安装包文件名错误');
+  assert(downloaded.name === 'Fengman-Aerova-2.1.0-setup.exe', '更新安装包文件名错误');
   assert(stages.includes('downloading') && stages.includes('verifying') && stages.at(-1) === 'ready', '更新下载阶段不完整');
   assert(progress.includes(100), '更新下载进度应到达 100%');
   const reused = await downloader.downloadInstaller();

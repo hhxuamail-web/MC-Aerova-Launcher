@@ -2,8 +2,9 @@
 
 Aether Launcher 直接使用 GitHub Releases 作为更新来源，不需要额外部署 `update.json`。
 
-- 仓库：`hhxuamail-web/MC-Aether-Launcher`
-- 检查地址：`https://api.github.com/repos/hhxuamail-web/MC-Aether-Launcher/releases/latest`
+- 仓库：`hhxuamail-web/MC-Aerova-Launcher`
+- 检查地址：`https://api.github.com/repos/hhxuamail-web/MC-Aerova-Launcher/releases/latest`
+- 兼容回退：`hhxuamail-web/MC-Aether-Launcher`
 - 缓存：用户数据目录下的 `update-cache.json`
 
 ## 客户端行为
@@ -25,7 +26,7 @@ Aether Launcher 直接使用 GitHub Releases 作为更新来源，不需要额�
 1. 更新 `package.json` 的版本号，例如 `2.1.0`。
 2. 打包安装器并计算 SHA-256。
 3. 在 GitHub 创建 Release，标签必须使用可比较的语义化版本，例如 `v2.1.0`。
-4. 上传安装器，文件名建议使用 `Aether-Launcher-2.1.0-setup.exe`。
+4. 上传安装器，文件名建议使用 `Fengman-Aerova-2.1.0-setup.exe`。
 5. 不要勾选 `This is a pre-release`，否则 GitHub 的 latest 接口不会返回它。
 6. 在 Release 正文中填写本版本更新内容。
 7. 发布 Release。

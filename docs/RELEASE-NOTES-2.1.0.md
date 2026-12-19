@@ -17,6 +17,7 @@
 ## Product and compatibility
 
 - Executable, installation directory, release installer, and uninstaller now use the Fengman name.
+- Update checks now target `hhxuamail-web/MC-Aerova-Launcher`, with the legacy repository retained as a compatibility fallback.
 - Installer filename: `Fengman-Aerova-2.1.0-setup.exe`.
 - The internal `%APPDATA%\Aether Launcher` data directory remains compatible so existing instances, saves, accounts, and update history are preserved.
 - Retains the unified Download Center header, compact filters, active-page highlight, bottom-aligned content actions, and server suite from 2.0.6-beta.

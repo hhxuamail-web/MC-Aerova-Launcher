@@ -5,7 +5,8 @@ const crypto = require('crypto');
 const path = require('path');
 const { downloadFile: defaultDownloadFile, getNetworkFetch } = require('./download-engine');
 
-const DEFAULT_REPOSITORY = 'hhxuamail-web/MC-Aether-Launcher';
+const DEFAULT_REPOSITORY = 'hhxuamail-web/MC-Aerova-Launcher';
+const LEGACY_REPOSITORY = 'hhxuamail-web/MC-Aether-Launcher';
 const CACHE_TTL_MS = 8 * 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 7000;
 const MAX_RESPONSE_BYTES = 512 * 1024;
@@ -93,7 +94,7 @@ async function defaultProbe(url, { signal, headers = {} } = {}) {
     redirect: 'follow',
     signal: signal || AbortSignal.timeout(10000),
     headers: {
-      'User-Agent': 'Aether-Launcher-Updater',
+      'User-Agent': 'Fengman-Aerova-Updater',
       'Accept-Encoding': 'identity',
       ...headers
     }
@@ -113,13 +114,17 @@ async function defaultProbe(url, { signal, headers = {} } = {}) {
   return { ok: true, status: response.status, url: response.url || url };
 }
 
+function repositoryCandidates(repository) {
+  const values = Array.isArray(repository) ? repository : [repository];
+  return [...new Set(values.map((item) => String(item || '').trim()).filter(Boolean))];
+}
+
 function isAllowedReleaseUrl(value, repository) {
   try {
     const parsed = new URL(String(value || ''));
-    const expectedPrefix = `/${String(repository).toLowerCase()}/releases/`;
-    return parsed.protocol === 'https:'
-      && parsed.hostname === 'github.com'
-      && parsed.pathname.toLowerCase().startsWith(expectedPrefix);
+    if (parsed.protocol !== 'https:' || parsed.hostname !== 'github.com') return false;
+    const pathName = parsed.pathname.toLowerCase();
+    return repositoryCandidates(repository).some((item) => pathName.startsWith(`/${item.toLowerCase()}/releases/`));
   } catch {
     return false;
   }
@@ -128,11 +133,12 @@ function isAllowedReleaseUrl(value, repository) {
 function isAllowedAssetApiUrl(value, repository) {
   try {
     const parsed = new URL(String(value || ''));
-    const expectedPrefix = `/repos/${String(repository).toLowerCase()}/releases/assets/`;
-    return parsed.protocol === 'https:'
-      && parsed.hostname === 'api.github.com'
-      && parsed.pathname.toLowerCase().startsWith(expectedPrefix)
-      && /^\d+$/.test(parsed.pathname.slice(expectedPrefix.length));
+    if (parsed.protocol !== 'https:' || parsed.hostname !== 'api.github.com') return false;
+    const pathName = parsed.pathname.toLowerCase();
+    return repositoryCandidates(repository).some((item) => {
+      const expectedPrefix = `/repos/${item.toLowerCase()}/releases/assets/`;
+      return pathName.startsWith(expectedPrefix) && /^\d+$/.test(parsed.pathname.slice(expectedPrefix.length));
+    });
   } catch {
     return false;
   }
@@ -143,25 +149,26 @@ function normalizeRelease(raw, repository) {
   const tagName = String(raw.tag_name || '').trim();
   const version = tagName.replace(/^v/i, '');
   if (!parseVersion(version)) return null;
-  const htmlUrl = isAllowedReleaseUrl(raw.html_url, repository)
+  const repositories = repositoryCandidates(repository);
+  const htmlUrl = isAllowedReleaseUrl(raw.html_url, repositories)
     ? raw.html_url
-    : `https://github.com/${repository}/releases`;
+    : `https://github.com/${repositories[0]}/releases`;
   const assets = Array.isArray(raw.assets) ? raw.assets : [];
   const installers = assets
-    .filter((asset) => /\.exe$/i.test(String(asset?.name || '')) && isAllowedReleaseUrl(asset?.browser_download_url, repository))
+    .filter((asset) => /\.exe$/i.test(String(asset?.name || '')) && isAllowedReleaseUrl(asset?.browser_download_url, repositories))
     .map((asset) => ({
-      name: String(asset.name || 'Aether-Launcher-setup.exe').slice(0, 180),
+      name: String(asset.name || 'Fengman-Aerova-setup.exe').slice(0, 180),
       url: asset.browser_download_url,
-      apiUrl: isAllowedAssetApiUrl(asset.url, repository) ? asset.url : '',
+      apiUrl: isAllowedAssetApiUrl(asset.url, repositories) ? asset.url : '',
       size: Math.max(0, Number(asset.size) || 0),
       sha256: String(asset.digest || '').replace(/^sha256:/i, '').toLowerCase() || null,
       downloadCount: Math.max(0, Number(asset.download_count) || 0)
     }));
-  const installer = installers.find((asset) => /aether-launcher-.*-setup\.exe$/i.test(asset.name)) || installers[0] || null;
+  const installer = installers.find((asset) => /(?:fengman-aerova|aether-launcher)-.*-setup\.exe$/i.test(asset.name)) || installers[0] || null;
   return {
     version,
     tagName,
-    title: String(raw.name || `Aether Launcher ${version}`).trim().slice(0, 160),
+    title: String(raw.name || `风满启动器 ${version}`).trim().slice(0, 160),
     notes: String(raw.body || '').slice(0, MAX_NOTES_LENGTH),
     htmlUrl,
     publishedAt: raw.published_at || null,
@@ -184,6 +191,7 @@ class UpdateService {
   }) {
     this.appVersion = String(appVersion || '0.0.0').replace(/^v/i, '');
     this.repository = String(repository || DEFAULT_REPOSITORY);
+    this.repositories = repositoryCandidates([this.repository, LEGACY_REPOSITORY]);
     this.cachePath = cachePath;
     this.downloadDir = downloadDir || path.join(path.dirname(cachePath || process.cwd()), 'updates');
     this.request = request;
@@ -229,7 +237,7 @@ class UpdateService {
       error: '',
       release: null,
       asset: null,
-      releasePageUrl: `https://github.com/${this.repository}/releases`
+      releasePageUrl: `https://github.com/${this.repositories[0]}/releases`
     };
   }
 
@@ -257,7 +265,7 @@ class UpdateService {
     if (this.cache.release) {
       const state = this.stateFromRelease(this.cache.release, { fromCache: true });
       if (this.cache.noRelease && Number(this.cache.checkedAt)) {
-        return { ...state, status: 'no-release', updateAvailable: false, release: null, asset: null, releasePageUrl: `https://github.com/${this.repository}/releases` };
+        return { ...state, status: 'no-release', updateAvailable: false, release: null, asset: null, releasePageUrl: `https://github.com/${this.repositories[0]}/releases` };
       }
       return state;
     }
@@ -288,74 +296,85 @@ class UpdateService {
   }
 
   async performCheck() {
-    const url = `https://api.github.com/repos/${this.repository}/releases/latest`;
     const headers = {
       'Accept': 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',
-      'User-Agent': `Aether-Launcher/${this.appVersion}`
+      'User-Agent': `Fengman-Aerova/${this.appVersion}`
     };
     if (this.cache.etag) headers['If-None-Match'] = this.cache.etag;
-    try {
-      const response = await this.request(url, headers);
-      const checkedAt = this.now();
-      if (response.statusCode === 304 && this.cache.release) {
-        this.cache.checkedAt = checkedAt;
-        this.cache.noRelease = false;
-        this.lastError = '';
-        this.saveCache();
-        return this.getState();
-      }
-      if (response.statusCode === 404) {
+    const checkedAt = this.now();
+    let sawNotFound = false;
+    let lastFailure = null;
+    for (const repository of this.repositories) {
+      try {
+        const url = `https://api.github.com/repos/${repository}/releases/latest`;
+        const response = await this.request(url, headers);
+        if (response.statusCode === 304 && this.cache.release) {
+          this.cache.checkedAt = checkedAt;
+          this.cache.noRelease = false;
+          this.cache.repository = repository;
+          this.lastError = '';
+          this.saveCache();
+          return this.getState();
+        }
+        if (response.statusCode === 404) {
+          sawNotFound = true;
+          continue;
+        }
+        if (response.statusCode !== 200) {
+          throw new Error(`GitHub Releases 返回 ${response.statusCode}`);
+        }
+        let raw;
+        try {
+          raw = JSON.parse(response.body || '{}');
+        } catch {
+          throw new Error('更新信息不是有效的 JSON');
+        }
+        const release = normalizeRelease(raw, this.repositories);
+        if (!release) throw new Error('最新发布缺少有效的版本号');
+        const etag = response.headers?.etag || response.headers?.ETag || '';
         this.cache = {
           ...this.cache,
-          etag: '',
+          etag: String(etag || ''),
           checkedAt,
-          release: null,
-          noRelease: true
+          release,
+          noRelease: false,
+          repository
         };
         this.lastError = '';
         this.saveCache();
         return this.getState();
+      } catch (error) {
+        lastFailure = error;
       }
-      if (response.statusCode !== 200) {
-        throw new Error(`GitHub Releases 返回 ${response.statusCode}`);
-      }
-      let raw;
-      try {
-        raw = JSON.parse(response.body || '{}');
-      } catch {
-        throw new Error('更新信息不是有效的 JSON');
-      }
-      const release = normalizeRelease(raw, this.repository);
-      if (!release) throw new Error('最新发布缺少有效的版本号');
-      const etag = response.headers?.etag || response.headers?.ETag || '';
+    }
+    if (sawNotFound && !lastFailure) {
       this.cache = {
         ...this.cache,
-        etag: String(etag || ''),
+        etag: '',
         checkedAt,
-        release,
-        noRelease: false
+        release: null,
+        noRelease: true
       };
       this.lastError = '';
       this.saveCache();
       return this.getState();
-    } catch (error) {
-      this.lastError = error?.message || '检查更新失败';
-      if (this.cache.release) {
-        return {
-          ...this.stateFromRelease(this.cache.release, { fromCache: true }),
-          ok: false,
-          status: 'error',
-          error: this.lastError
-        };
-      }
+    }
+    this.lastError = lastFailure?.message || '未找到可用的 GitHub Releases 仓库';
+    if (this.cache.release) {
       return {
-        ...this.baseState(),
+        ...this.stateFromRelease(this.cache.release, { fromCache: true }),
         ok: false,
         status: 'error',
         error: this.lastError
       };
     }
+    return {
+      ...this.baseState(),
+      ok: false,
+      status: 'error',
+      error: this.lastError
+    };
   }
 
   dismiss(version) {
@@ -369,13 +388,13 @@ class UpdateService {
   downloadUrl() {
     const state = this.getState();
     const candidate = state.asset?.url || state.release?.htmlUrl || '';
-    return isAllowedReleaseUrl(candidate, this.repository) ? candidate : '';
+    return isAllowedReleaseUrl(candidate, this.repositories) ? candidate : '';
   }
 
   releasePageUrl() {
     const state = this.getState();
     const candidate = state.release?.htmlUrl || '';
-    return isAllowedReleaseUrl(candidate, this.repository) ? candidate : '';
+    return isAllowedReleaseUrl(candidate, this.repositories) ? candidate : '';
   }
 
   installerTarget() {
@@ -384,7 +403,7 @@ class UpdateService {
       throw new Error('当前没有可下载的新版本');
     }
     const asset = state.asset;
-    if (!isAllowedReleaseUrl(asset.url, this.repository)) {
+    if (!isAllowedReleaseUrl(asset.url, this.repositories)) {
       throw new Error('安装包地址不属于当前 GitHub 仓库');
     }
     if (!Number.isFinite(Number(asset.size)) || Number(asset.size) <= 0) {
@@ -394,8 +413,8 @@ class UpdateService {
       throw new Error('该 Release 未提供 SHA-256，无法安全自动安装');
     }
     const safeName = path.basename(String(asset.name || ''));
-    if (!/^Aether-Launcher-.*-setup\.exe$/i.test(safeName)) {
-      throw new Error('发布附件不是 Aether Launcher 安装程序');
+    if (!/^(?:Fengman-Aerova|Aether-Launcher)-.*-setup\.exe$/i.test(safeName)) {
+      throw new Error('发布附件不是风满启动器安装程序');
     }
     return {
       path: path.join(this.downloadDir, safeName),
@@ -552,6 +571,7 @@ class UpdateService {
 module.exports = {
   UpdateService,
   DEFAULT_REPOSITORY,
+  LEGACY_REPOSITORY,
   CACHE_TTL_MS,
   compareVersions,
   parseVersion,

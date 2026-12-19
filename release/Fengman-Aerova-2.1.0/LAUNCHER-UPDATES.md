@@ -2,8 +2,9 @@
 
 Aether Launcher uses GitHub Releases directly as its update source. No separate `update.json` host is required.
 
-- Repository: `hhxuamail-web/MC-Aether-Launcher`
-- Check endpoint: `https://api.github.com/repos/hhxuamail-web/MC-Aether-Launcher/releases/latest`
+- Repository: `hhxuamail-web/MC-Aerova-Launcher`
+- Check endpoint: `https://api.github.com/repos/hhxuamail-web/MC-Aerova-Launcher/releases/latest`
+- Compatibility fallback: `hhxuamail-web/MC-Aether-Launcher`
 - Cache: `update-cache.json` inside the launcher user-data directory
 
 ## Client behavior
@@ -25,7 +26,7 @@ Aether Launcher uses GitHub Releases directly as its update source. No separate 
 1. Update the `package.json` version, for example `2.1.0`.
 2. Build the installer and calculate its SHA-256.
 3. Create a GitHub Release with a semantic tag such as `v2.1.0`.
-4. Attach the installer, preferably named `Aether-Launcher-2.1.0-setup.exe`.
+4. Attach the installer, preferably named `Fengman-Aerova-2.1.0-setup.exe`.
 5. Do not mark it as a pre-release; GitHub's latest endpoint skips pre-releases.
 6. Put the release summary and changes in the Release body.
 7. Publish the Release.

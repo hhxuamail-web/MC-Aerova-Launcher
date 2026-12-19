@@ -50,7 +50,7 @@
 
 ### GitHub Releases 更新检查
 
-- 启动后自动检查 `hhxuamail-web/MC-Aether-Launcher` 的最新正式 Release，并缓存 8 小时。
+- 启动后自动检查 `hhxuamail-web/MC-Aerova-Launcher` 的最新正式 Release，并缓存 8 小时；旧仓库地址作为兼容回退。
 - 当前版本和更新入口统一显示在“设置 → 启动器更新”，不占用标题栏或侧栏；启动检查发现未关闭提醒的新版本时会自动弹出一次更新窗口。
 - 更新面板展示当前版本、最新版本、发布说明、安装包名称、大小和 GitHub 提供的 SHA-256。
 - 点击“下载并安装”后，先检测 GitHub Releases 与安装包下载节点，再在启动器内下载并显示进度、速度和取消操作。
