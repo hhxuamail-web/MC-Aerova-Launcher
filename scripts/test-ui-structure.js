@@ -11,7 +11,7 @@ async function main() {
     fs.readFile(path.join(root, 'src', 'main', 'main.js'), 'utf8')
   ]);
   const pkg = JSON.parse(pkgText);
-  if (pkg.version !== '2.0.5') throw new Error('UI 发布版本必须为 2.0.5');
+  if (pkg.version !== '2.0.6-beta') throw new Error('UI 发布版本必须为 2.0.6-beta');
   const htmlChecks = [
     ['class="ui-v2"', '缺少 2.0 界面作用域'],
     ['class="app-body"', '缺少应用主体布局'],
@@ -31,6 +31,9 @@ async function main() {
     ['id="toolboxServerManager"', '缺少服务器页服务器管家入口'],
     ['id="toolboxServerPing"', '缺少服务器页服务器状态入口'],
     ['class="multiplayer-server-tool-grid"', '缺少服务器工具套件布局'],
+    ['class="download-hub-context"', '缺少融合后的下载中心头部上下文'],
+    ['id="downloadHubTarget"', '缺少融合后的下载中心目标状态'],
+    ['id="discoverHeadline"', '缺少下载中心分页动态标题'],
     ['id="updateModal"', '缺少启动器更新面板'],
     ['id="updateDownload"', '缺少新版本下载安装按钮'],
     ['id="updateDownloadProgress"', '缺少更新下载进度区域'],
@@ -51,6 +54,9 @@ async function main() {
   if (html.includes('id="sidebarUpdateCard"')) {
     throw new Error('新版本入口不应重新出现在侧栏');
   }
+  if (html.includes('class="mod-center-hero"')) {
+    throw new Error('下载中心分页不应重新出现独立的大横幅');
+  }
   if (html.includes('id="versionPill"') || html.includes('class="brand-generation"')) {
     throw new Error('标题栏不应重新显示版本号徽标');
   }
@@ -70,7 +76,8 @@ async function main() {
     ["window.aether.updates?.onDownloadProgress", '缺少更新下载进度订阅'],
     ['function updateHomeGreeting()', '缺少首页动态问候逻辑'],
     ['terracotta-idle-grid', '缺少联机房间双栏工作台'],
-    ["$('.window-controls')?.addEventListener('click'", '缺少标题栏窗口控制事件委托']
+    ["$('.window-controls')?.addEventListener('click'", '缺少标题栏窗口控制事件委托'],
+    ['function updateDownloadHubTarget(', '缺少下载中心头部动态状态逻辑']
   ];
   for (const [needle, message] of rendererChecks) {
     if (!renderer.includes(needle)) throw new Error(message);
@@ -101,7 +108,10 @@ async function main() {
     ['#page-discover .mod-center-filters .select', '缺少下载中心紧凑下拉框样式'],
     ['.content-center-filters.has-world-filter {', '缺少数据包五列筛选布局样式'],
     ['.mod-center-card-title > strong', '缺少内容卡片标题与作者分行样式'],
-    ['.modpack-center-actions, .mod-center-card-foot, .mod-center-card-actions { display: flex; gap: 7px; margin-top: auto;', '缺少内容卡片底部按钮对齐样式']
+    ['.modpack-center-actions, .mod-center-card-foot, .mod-center-card-actions { display: flex; gap: 7px; margin-top: auto;', '缺少内容卡片底部按钮对齐样式'],
+    ['.download-hub-context {', '缺少融合后的下载中心头部样式'],
+    ['.download-hub-target {', '缺少下载中心目标状态条样式'],
+    ['.pagination-page.active:disabled', '缺少分页当前页提亮选中态']
   ];
   for (const [needle, message] of cssChecks) {
     if (!css.includes(needle)) throw new Error(message);

@@ -1,7 +1,7 @@
 {
   "name": "aether-launcher",
-  "version": "2.0.5",
-  "description": "Aether Launcher 2.0.5 - a refined Windows Minecraft launcher with a focused server suite, uncluttered workspace, premium studio interface, 85% global scale, and verified in-app updates.",
+  "version": "2.0.6-beta",
+  "description": "Aether Launcher 2.0.6-beta - a refined Windows Minecraft launcher with a unified Download Center header, brighter pagination focus, compact content filters, premium studio interface, and verified in-app updates.",
   "main": "src/main/main.js",
   "author": "Aether Launcher",
   "license": "MIT",

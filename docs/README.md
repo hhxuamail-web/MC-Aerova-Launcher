@@ -1,12 +1,12 @@
-# Aether Launcher 2.0.5
+# Aether Launcher 2.0.6-beta
 
 **A more complete, dependable, and practical Minecraft Java launcher**
 
-Aether Launcher 2.0.5 is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
+Aether Launcher 2.0.6-beta is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
 
-Version 2.0.5 tightens the interface hierarchy: the sidebar “WORKSPACE” label and title-bar version badge are removed, while the current version remains available in **Settings → Launcher Updates**. One-Click Server Forge, Server Control Room, and Server Status now live together under **Multiplayer → Servers**, keeping that tab focused on direct connections and server management.
+Version 2.0.6-beta merges the Download Center header with the former standalone introductions on Modpacks, Mods, Resource Packs, Shaders, and Data Packs. Switching tabs now updates one shared icon, scene title, description, and Modrinth target status instead of stacking two large banners. The active pagination page also uses a fully opaque, brighter theme gradient with a highlight edge and glow.
 
-> Version note: 2.0.5 is the current recommended release, focused on the server workflow and cleaner window chrome.
+> Version note: 2.0.6-beta is the current preview build, focused on Download Center header consolidation and brighter pagination focus.
 
 ## Highlights
 
@@ -75,11 +75,13 @@ Version 2.0.5 tightens the interface hierarchy: the sidebar “WORKSPACE” labe
 - The Multiplayer section uses a balanced two-column room workspace, structured onboarding, and unified saved-server forms; the Servers tab no longer shows the Terracotta provider card.
 - Every Download Center search field, select, filter label, and action bar now uses a compact height; all five data-pack filters stay on one row so results reach the first screen sooner.
 - Content cards use equal-height flex layouts with Details and Install actions pinned to the bottom, while titles, authors, and download counts occupy separate lines.
+- The Download Center header and per-library introduction now share one dynamic surface that updates its icon, headline, description, and target status with the selected tab.
+- The active pagination page uses a brighter theme gradient, full-opacity text, a luminous border, and a theme-aware glow.
 - A dedicated two-column setup studio for creating instances and right-side workspace panels for dialogs.
 - Larger, higher-contrast controls and clearer card hierarchy for practical daily use.
 - Redesigned instance library, download center, content centers, dialogs, backup flows, and task list.
 - Fully collapsible task window while background work continues in Download List.
-- The title bar remains a clean AETHER LAUNCHER wordmark; the current release version appears only in **Settings → Launcher Updates**, for example `v2.0.5`.
+- The title bar remains a clean AETHER LAUNCHER wordmark; the current release version appears only in **Settings → Launcher Updates**, for example `v2.0.6-beta`.
 - Minimize, maximize, and close controls use their own no-drag hit regions so the window drag layer never consumes their clicks.
 
 ## Installation
@@ -90,7 +92,7 @@ Requirements:
 - Internet access
 - At least 4 GB RAM; 8 GB or more is recommended for large modpacks
 
-1. Run `Aether-Launcher-2.0.5-setup.exe`.
+1. Run `Aether-Launcher-2.0.6-beta-setup.exe`.
 2. Choose the installation directory.
 3. Optionally clear old test-build user data; this is disabled by default.
 4. Finish installation and launch Aether.
@@ -145,14 +147,14 @@ Always stop the server with `stop`; do not close the console window directly.
 ## Official release folder
 
 ```text
-release/Aether-Launcher-2.0.5
+release/Aether-Launcher-2.0.6-beta
 ```
 
 It contains:
 
-- `Aether-Launcher-2.0.5-setup.exe`
+- `Aether-Launcher-2.0.6-beta-setup.exe`
 - English and Chinese README files
-- English and Chinese 2.0.5 release notes
+- English and Chinese 2.0.6-beta release notes
 - `SHA256.txt`
 
 ## Verification
@@ -180,7 +182,7 @@ npm run dist
 - [Advanced Toolbox](ADVANCED-TOOLS.md)
 - [Launcher Updates and Publishing](LAUNCHER-UPDATES.md)
 - [Uninstaller](UNINSTALL.md)
-- [2.0.5 release notes](RELEASE-NOTES-2.0.5.md)
+- [2.0.6-beta release notes](RELEASE-NOTES-2.0.6-beta.md)
 
 ## License
 
