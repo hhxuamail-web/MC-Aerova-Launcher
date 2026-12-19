@@ -1,12 +1,12 @@
-# Aether Launcher 2.0.4
+# Aether Launcher 2.0.4-fixed
 
 **更完整、更稳定、也更顺手的 Minecraft Java 版启动器**
 
-Aether Launcher 2.0.4 是一款面向 Windows 的 Minecraft Java 版启动器，把可靠下载、实例管理、内容获取、运行环境维护和开服工具集中到一个清晰、现代、可持续使用的桌面工作台中。它希望解决的不是单一问题，而是启动游戏前后那些反复遇到的琐碎操作：下载不稳定、模组冲突难查、内容来源分散、存档缺少备份，以及开服步骤过于零散。
+Aether Launcher 2.0.4-fixed 是一款面向 Windows 的 Minecraft Java 版启动器，把可靠下载、实例管理、内容获取、运行环境维护和开服工具集中到一个清晰、现代、可持续使用的桌面工作台中。它希望解决的不是单一问题，而是启动游戏前后那些反复遇到的琐碎操作：下载不稳定、模组冲突难查、内容来源分散、存档缺少备份，以及开服步骤过于零散。
 
-2.0.4 是整合 2.0.3-fixed 全部修正后的稳定版本：下载中心只保留主标题“下载中心”，界面使用 85% 全局缩放，版本比较正确识别 `fixed / hotfix / patch` 发布后修订后缀，并保留启动更新弹窗、应用内下载、SHA-256 校验和自动安装流程。
+2.0.4-fixed 在 2.0.4 基础上重整多人游戏板块：联机房间改为均衡双栏工作台，补齐隐私、免注册、P2P 与自动中转说明及快速教程；服务器页统一 Terracotta 服务卡、直连表单、局域网引导与服务器列表层级。
 
-> 版本说明：2.0.4 是当前推荐下载的稳定版本，可直接替换旧版 2.0.3 并使用标准版本升级链。
+> 版本说明：2.0.4-fixed 是当前推荐的修订版本，重点调优多人游戏板块 UI。
 
 ## 产品特点
 
@@ -76,11 +76,13 @@ Aether Launcher 2.0.4 是一款面向 Windows 的 Minecraft Java 版启动器，
 - 首页使用按时间变化的个性化问候、沉浸式启动主卡和有图标的指标卡，强化“继续游玩”和内容发现动线。
 - 实例卡片使用每个实例自己的主题色生成顶部光带与背景氛围，下载中心采用独立主视觉头部。
 - 整体界面缩放为 85%，让同一窗口承载更多内容，同时保持核心文字清晰。
+- 多人游戏板块采用双栏联机工作台、统一的 Terracotta 服务卡、引导步骤和服务器列表表单层级。
+- 下载中心全部搜索框统一采用 38px 紧凑高度，减少筛选区域占用。
 - 创建实例使用独立双栏安装工作台，常用弹窗改为右侧全高工作面板。
 - 更大字号、更高对比度的控件，以及更清晰的卡片与页面层级。
 - 实例库、下载中心、内容中心、弹窗、备份流程和任务列表全部重新设计。
 - 下载浮窗支持整个窗口收起，任务继续在下载列表运行。
-- 顶部直接显示实际版本，例如 `v2.0.4`。
+- 顶部直接显示实际版本，例如 `v2.0.4-fixed`。
 
 ## 安装
 
@@ -92,7 +94,7 @@ Aether Launcher 2.0.4 是一款面向 Windows 的 Minecraft Java 版启动器，
 
 安装步骤：
 
-1. 运行 `Aether-Launcher-2.0.4-setup.exe`。
+1. 运行 `Aether-Launcher-2.0.4-fixed-setup.exe`。
 2. 选择安装目录。
 3. 可选择是否清理旧测试版用户数据；默认不勾选。
 4. 完成安装并启动 Aether Launcher。
@@ -158,16 +160,16 @@ stop
 正式版发布目录：
 
 ```text
-release/Aether-Launcher-2.0.4
+release/Aether-Launcher-2.0.4-fixed
 ```
 
 包含：
 
-- `Aether-Launcher-2.0.4-setup.exe`
+- `Aether-Launcher-2.0.4-fixed-setup.exe`
 - `README.md`
 - `README.zh-CN.md`
-- `RELEASE-NOTES-2.0.4.md`
-- `RELEASE-NOTES-2.0.4.zh-CN.md`
+- `RELEASE-NOTES-2.0.4-fixed.md`
+- `RELEASE-NOTES-2.0.4-fixed.zh-CN.md`
 - `SHA256.txt`
 
 ## 验证
@@ -199,7 +201,7 @@ npm run dist
 - [高级工具箱](ADVANCED-TOOLS.zh-CN.md)
 - [启动器更新与发布](LAUNCHER-UPDATES.zh-CN.md)
 - [卸载程序](UNINSTALL.zh-CN.md)
-- [2.0.4 更新说明](RELEASE-NOTES-2.0.4.zh-CN.md)
+- [2.0.4-fixed 更新说明](RELEASE-NOTES-2.0.4-fixed.zh-CN.md)
 
 ## 许可证
 
