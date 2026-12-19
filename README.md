@@ -1,13 +1,13 @@
-[README.md](https://github.com/user-attachments/files/36581578/README.md)
-# Aether Launcher 2.0.5
+[README.md](https://github.com/user-attachments/files/36586573/README.md)
+# Fengman Aerova Launcher 2.1.0
 
 **A more complete, dependable, and practical Minecraft Java launcher**
 
-Aether Launcher 2.0.5 is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
+Fengman Aerova is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
 
-Version 2.0.5 tightens the interface hierarchy: the sidebar “WORKSPACE” label and title-bar version badge are removed, while the current version remains available in **Settings → Launcher Updates**. One-Click Server Forge, Server Control Room, and Server Status now live together under **Multiplayer → Servers**, keeping that tab focused on direct connections and server management.
+Version 2.1.0 completes the Fengman / Aerova identity with the Hui Feng (Turning) folded-ribbon A mark, a deep indigo and teal palette, and the brand line “Wind on the mountain. A moment just before fullness.” The brand now spans the title bar, Home, Settings, instance setup, application icon, installer, and uninstaller.
 
-> Version note: 2.0.5 is the current recommended release, focused on the server workflow and cleaner window chrome.
+> Version note: 2.1.0 is the first official branded release of Fengman Aerova.
 
 ## Highlights
 
@@ -76,11 +76,14 @@ Version 2.0.5 tightens the interface hierarchy: the sidebar “WORKSPACE” labe
 - The Multiplayer section uses a balanced two-column room workspace, structured onboarding, and unified saved-server forms; the Servers tab no longer shows the Terracotta provider card.
 - Every Download Center search field, select, filter label, and action bar now uses a compact height; all five data-pack filters stay on one row so results reach the first screen sooner.
 - Content cards use equal-height flex layouts with Details and Install actions pinned to the bottom, while titles, authors, and download counts occupy separate lines.
+- The Download Center header and per-library introduction now share one dynamic surface that updates its icon, headline, description, and target status with the selected tab.
+- The active pagination page uses a brighter theme gradient, full-opacity text, a luminous border, and a theme-aware glow.
 - A dedicated two-column setup studio for creating instances and right-side workspace panels for dialogs.
 - Larger, higher-contrast controls and clearer card hierarchy for practical daily use.
 - Redesigned instance library, download center, content centers, dialogs, backup flows, and task list.
 - Fully collapsible task window while background work continues in Download List.
-- The title bar remains a clean AETHER LAUNCHER wordmark; the current release version appears only in **Settings → Launcher Updates**, for example `v2.0.5`.
+- The title bar clearly identifies **风满启动器 / AEROVA** with the Hui Feng mark; the current version appears in **Settings → Launcher Updates** as `v2.1.0`.
+- Brand colors are deep indigo `#2D2A57`, teal `#3E8E82`, paper `#F7F3EA`, and deep ink `#27234C`, with reverse and light-teal variants for dark surfaces.
 - Minimize, maximize, and close controls use their own no-drag hit regions so the window drag layer never consumes their clicks.
 
 ## Installation
@@ -91,10 +94,10 @@ Requirements:
 - Internet access
 - At least 4 GB RAM; 8 GB or more is recommended for large modpacks
 
-1. Run `Aether-Launcher-2.0.5-setup.exe`.
+1. Run `Fengman-Aerova-2.1.0-setup.exe`.
 2. Choose the installation directory.
 3. Optionally clear old test-build user data; this is disabled by default.
-4. Finish installation and launch Aether.
+4. Finish installation and launch Fengman Aerova.
 
 The installer does not bundle Minecraft clients, libraries, assets, Java, or Modrinth content. Game files are downloaded from external sources when an instance is installed.
 
@@ -129,6 +132,8 @@ Always stop the server with `stop`; do not close the console window directly.
 %APPDATA%\Aether Launcher
 ```
 
+The legacy folder name is retained internally for compatibility. The visible product, installation folder, executable, installer, and uninstaller now use “风满启动器”.
+
 - Settings and account data: `%APPDATA%\Aether Launcher`
 - Game root: `%APPDATA%\Aether Launcher\game`
 - Instances: `%APPDATA%\Aether Launcher\game\instances`
@@ -146,14 +151,14 @@ Always stop the server with `stop`; do not close the console window directly.
 ## Official release folder
 
 ```text
-release/Aether-Launcher-2.0.5
+release/Fengman-Aerova-2.1.0
 ```
 
 It contains:
 
-- `Aether-Launcher-2.0.5-setup.exe`
+- `Fengman-Aerova-2.1.0-setup.exe`
 - English and Chinese README files
-- English and Chinese 2.0.5 release notes
+- English and Chinese 2.1.0 release notes
 - `SHA256.txt`
 
 ## Verification
@@ -173,15 +178,6 @@ npm run dist
 - The executable is unsigned; SmartScreen may require **More info → Run anyway**.
 - Minecraft, BMCLAPI, Fabric, Forge, NeoForge, Modrinth, and Terracotta availability depends on third-party services.
 - Public servers should use online authentication or a whitelist.
-
-## Documentation
-
-- [Download Center](DOWNLOAD-CENTER.md)
-- [Mod Center](MOD-CENTER.md)
-- [Advanced Toolbox](ADVANCED-TOOLS.md)
-- [Launcher Updates and Publishing](LAUNCHER-UPDATES.md)
-- [Uninstaller](UNINSTALL.md)
-- [2.0.5 release notes](RELEASE-NOTES-2.0.5.md)
 
 ## License
 
