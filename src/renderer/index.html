@@ -224,15 +224,31 @@
 
         <section class="page" id="page-discover">
           <div class="page-head download-hub-head">
-            <div><h1>下载中心</h1></div>
-            <div class="download-head-actions">
-              <div class="download-catalog-stats">
-                <span><b id="catalogReleaseCount">0</b> 正式版</span>
-                <span><b id="catalogSnapshotCount">0</b> 快照</span>
-                <span><b id="catalogLegacyCount">0</b> 远古版</span>
+            <div class="download-hub-context">
+              <span class="content-library-orbit" id="discoverHeroIcon"><svg><use id="discoverHeroIconUse" href="#i-download"/></svg></span>
+              <div class="download-hub-copy">
+                <div class="download-hub-title-row">
+                  <h1>下载中心</h1>
+                  <span class="download-hub-scene"><i></i><strong id="discoverHeadline">选择并安装游戏版本</strong></span>
+                </div>
+                <p id="discoverSubtitle">浏览完整 Minecraft 版本目录，校验运行环境后从外部镜像创建实例。</p>
               </div>
-              <button class="btn ghost" id="openDownloadManager"><svg><use href="#i-download"/></svg>下载列表<span class="download-entry-count" id="downloadEntryCount">0</span></button>
-              <div class="source-badge" id="discoverSource"><span></span>智能测速选源</div>
+            </div>
+            <div class="download-hub-side">
+              <div class="download-head-actions">
+                <div class="download-catalog-stats">
+                  <span><b id="catalogReleaseCount">0</b> 正式版</span>
+                  <span><b id="catalogSnapshotCount">0</b> 快照</span>
+                  <span><b id="catalogLegacyCount">0</b> 远古版</span>
+                </div>
+                <button class="btn ghost" id="openDownloadManager"><svg><use href="#i-download"/></svg>下载列表<span class="download-entry-count" id="downloadEntryCount">0</span></button>
+                <div class="source-badge" id="discoverSource"><span></span>智能测速选源</div>
+              </div>
+              <div class="download-hub-target hidden" id="downloadHubTarget">
+                <span>MODRINTH</span>
+                <strong id="downloadHubTargetTitle">选择目标实例</strong>
+                <small id="downloadHubTargetDetail">按当前分页条件筛选兼容内容</small>
+              </div>
             </div>
           </div>
           <div class="segmented tabs">
@@ -268,7 +284,6 @@
             </div>
           </div>
           <div class="tab-panel" id="tab-modpacks">
-            <div class="mod-center-hero"><div class="mod-center-hero-copy"><span class="content-library-orbit"><svg><use href="#i-cube"/></svg></span><div><span class="eyebrow">MODPACK MARKET</span><strong>一次装好整套冒险</strong><p>按游戏版本、加载器与玩法筛选整合包，选择具体版本后准备完整实例。</p></div></div><div class="mod-center-target-pill"><span>MODRINTH</span><strong>整合包市场</strong><small>按所选条件筛选兼容项目</small></div></div>
             <section class="panel mod-center-search-panel">
               <div class="mod-center-search-main"><div class="search-box mod-center-search-box"><svg><use href="#i-search"/></svg><input id="modpackSearch" placeholder="搜索整合包名称、玩法或主题"><kbd>Enter</kbd></div><button class="btn primary" id="modpackSearchButton"><svg><use href="#i-search"/></svg>搜索整合包</button></div>
               <div class="mod-center-filters modpack-filters">
@@ -292,13 +307,6 @@
             </section>
           </div>
           <div class="tab-panel" id="tab-mods">
-            <div class="mod-center-hero">
-              <div class="mod-center-hero-copy">
-                <span class="content-library-orbit"><svg><use href="#i-box"/></svg></span>
-                <div><span class="eyebrow">MOD CENTER</span><strong>从一个想法，找到整套兼容模组</strong><p>按目标实例筛选真实可安装版本，查看前置依赖后再下载；来源与下载量直接来自 Modrinth。</p></div>
-              </div>
-              <div class="mod-center-target-pill" id="modCenterTargetPill"><span>MODRINTH</span><strong>选择目标实例</strong><small>版本与加载器将自动匹配</small></div>
-            </div>
             <section class="panel mod-center-search-panel">
               <div class="mod-center-search-main">
                 <div class="search-box mod-center-search-box"><svg><use href="#i-search"/></svg><input id="modLibrarySearch" placeholder="搜索模组名称、玩法或功能，例如 Sodium、JEI、Create"><kbd>Enter</kbd></div>
@@ -633,7 +641,7 @@
               <div class="settings-title"><span class="setting-icon lime"><svg><use href="#i-refresh"/></svg></span><div><h2>启动器更新</h2><p>从 GitHub Releases 获取新版本信息，下载会转交系统浏览器打开。</p></div><button class="btn ghost small" id="checkLauncherUpdate"><svg><use href="#i-refresh"/></svg>检查更新</button></div>
               <div class="launcher-update-status">
                 <span class="launcher-update-mark"><svg><use href="#i-download"/></svg></span>
-                <div><strong id="launcherUpdateCurrent">当前版本 v2.0.5</strong><small id="launcherUpdateLatest">尚未检查更新</small></div>
+                <div><strong id="launcherUpdateCurrent">当前版本 v2.0.6-beta</strong><small id="launcherUpdateLatest">尚未检查更新</small></div>
                 <button class="btn primary small hidden" id="settingsUpdateAction"><svg><use href="#i-arrow"/></svg>查看新版本</button>
               </div>
             </section>
@@ -1264,7 +1272,7 @@
         <div><span class="eyebrow">LAUNCHER UPDATE</span><h2 id="updateModalTitle">启动器更新</h2><p id="updateModalSubtitle">检查 GitHub Releases 中是否有新的正式版本。</p></div>
       </div>
       <div class="update-version-route">
-        <div><small>当前版本</small><strong id="updateCurrentVersion">v2.0.5</strong></div>
+        <div><small>当前版本</small><strong id="updateCurrentVersion">v2.0.6-beta</strong></div>
         <span class="update-route-arrow"><svg><use href="#i-arrow"/></svg></span>
         <div><small>最新版本</small><strong id="updateLatestVersion">—</strong></div>
         <span class="update-route-state" id="updateRouteState"><i></i><span id="updateRouteLabel">尚未检查</span></span>

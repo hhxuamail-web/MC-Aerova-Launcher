@@ -1,5 +1,5 @@
 #define MyAppName "Aether Launcher"
-#define MyAppVersion "2.0.5"
+#define MyAppVersion "2.0.6-beta"
 #define MyAppPublisher "Aether Launcher"
 #define MyAppExeName "Aether Launcher.exe"
 #define MyAppId "{{A83D6876-73B7-49E3-9F62-4ACB69D4EF13}"
@@ -30,8 +30,8 @@ AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 AppCopyright=Copyright (C) 2026 Aether Launcher
-VersionInfoVersion=2.0.5.0
-VersionInfoProductVersion=2.0.5.0
+VersionInfoVersion=2.0.6.0
+VersionInfoProductVersion=2.0.6.0
 VersionInfoProductName={#MyAppName}
 VersionInfoDescription={#MyAppName} official installer
 DefaultDirName={#MyDefaultDir}

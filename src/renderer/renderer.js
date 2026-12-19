@@ -122,7 +122,7 @@ const state = {
     savedServers: { instanceId: null, items: [], loading: false, error: '', loaded: false }
   },
   account: { type: 'offline' },
-  launcherVersion: '2.0.5',
+  launcherVersion: '2.0.6-beta',
   updates: {
     data: null,
     checking: false,
@@ -201,20 +201,8 @@ const contentLibraryConfig = {
 
 function contentCenterShell(type) {
   const config = contentLibraryConfig[type];
-  const copy = {
-    resourcepack: ['换一套方块外观', '按目标实例版本筛选兼容资源包，查看版本详情后直接安装到正确目录。'],
-    shader: ['换一种世界光线', '搜索兼容光影，检查具体文件版本与体积，再安装到目标实例。'],
-    datapack: ['给世界添加规则与玩法', '按目标实例版本筛选数据包，并选择要应用到的本地世界。']
-  }[type];
   const categoryOptions = config.categories.map((item) => `<option value="${escapeHtml(item)}">${escapeHtml(modCategoryLabels[item] || item)}</option>`).join('');
   return `
-    <div class="mod-center-hero">
-      <div class="mod-center-hero-copy">
-        <span class="content-library-orbit"><svg><use href="#i-${config.icon}"/></svg></span>
-        <div><span class="eyebrow">${escapeHtml(config.eyebrow)}</span><strong>${escapeHtml(copy[0])}</strong><p>${escapeHtml(copy[1])}</p></div>
-      </div>
-      <div class="mod-center-target-pill" id="${config.prefix}TargetPill"><span>MODRINTH</span><strong>选择目标实例</strong><small>${escapeHtml(config.label)}兼容筛选</small></div>
-    </div>
     <section class="panel mod-center-search-panel">
       <div class="mod-center-search-main">
         <div class="search-box mod-center-search-box"><svg><use href="#i-search"/></svg><input id="${config.prefix}Search" placeholder="搜索 ${escapeHtml(config.label)}"><kbd>Enter</kbd></div>
@@ -3859,7 +3847,6 @@ function populateModpackFilters() {
 
 async function loadModpacks(reset = false, scrollList = false) {
   if (reset) state.modpackOffset = 0;
-  $('#tab-modpacks .mod-center-hero').classList.remove('hidden');
   $('#tab-modpacks .mod-center-search-panel').classList.remove('hidden');
   $('#modpackCenterBrowse').classList.remove('hidden');
   $('#modpackCenterDetail').classList.add('hidden');
@@ -3925,7 +3912,6 @@ function renderModpacks() {
 }
 
 function closeModpackCenterDetail() {
-  $('#tab-modpacks .mod-center-hero').classList.remove('hidden');
   $('#tab-modpacks .mod-center-search-panel').classList.remove('hidden');
   $('#modpackCenterBrowse').classList.remove('hidden');
   $('#modpackCenterDetail').classList.add('hidden');
@@ -3936,7 +3922,6 @@ function closeModpackCenterDetail() {
 async function openModpackCenterDetail(index) {
   const pack = state.modpacks[Number(index)];
   if (!pack) return;
-  $('#tab-modpacks .mod-center-hero').classList.add('hidden');
   $('#tab-modpacks .mod-center-search-panel').classList.add('hidden');
   $('#modpackCenterBrowse').classList.add('hidden');
   $('#modpackCenterDetail').classList.remove('hidden');
@@ -4249,7 +4234,6 @@ function populateModLibraryInstances() {
   const select = $('#modLibraryInstance');
   const gameVersion = $('#modLibraryGameVersion');
   const loader = $('#modLibraryLoader');
-  const targetPill = $('#modCenterTargetPill');
   if (!instances.length) {
     select.innerHTML = '<option value="">没有可安装模组的实例</option>';
     select.disabled = true;
@@ -4257,7 +4241,7 @@ function populateModLibraryInstances() {
     loader.value = '—';
     $('#manageLibraryMods').disabled = true;
     $('#modLibraryStatus').textContent = '请先创建 Fabric、Forge 或 NeoForge 实例，再使用模组库。';
-    targetPill.innerHTML = '<span>MODRINTH</span><strong>没有可用实例</strong><small>原版实例不能加载模组</small>';
+    updateDownloadHubTarget('MODRINTH', '没有可用实例', '原版实例不能加载模组');
     $('#modLibraryGrid').innerHTML = '<div class="mod-library-empty"><strong>没有可用的模组实例</strong><p>原版实例不能加载模组。请先创建一个 Fabric、Forge 或 NeoForge 实例。</p><button class="btn primary" data-open-create>创建模组实例</button></div>';
     return false;
   }
@@ -4269,7 +4253,7 @@ function populateModLibraryInstances() {
   const instance = currentModLibraryInstance();
   gameVersion.value = instance.mcVersion;
   loader.value = loaderLabels[instance.loader] || instance.loader;
-  targetPill.innerHTML = `<span>MODRINTH</span><strong>${escapeHtml(instance.name)}</strong><small>Minecraft ${escapeHtml(instance.mcVersion)} · ${escapeHtml(loaderLabels[instance.loader] || instance.loader)}</small>`;
+  updateDownloadHubTarget('MODRINTH', instance.name, `Minecraft ${instance.mcVersion} · ${loaderLabels[instance.loader] || instance.loader}`);
   $('#modLibraryStatus').textContent = `只显示兼容 ${instance.mcVersion} 与 ${loaderLabels[instance.loader] || instance.loader} 的可安装项目；前置依赖会自动解析。`;
   return true;
 }
@@ -4317,7 +4301,6 @@ async function loadModLibrary(reset = false, scrollList = false) {
   state.modLibrary.sort = $('#modLibrarySort').value;
   state.modLibrary.detail = null;
   state.modLibrary.plan = null;
-  $('.mod-center-hero')?.classList.remove('hidden');
   $('.mod-center-search-panel')?.classList.remove('hidden');
   $('#modCenterBrowse').classList.remove('hidden');
   $('#modCenterDetail').classList.add('hidden');
@@ -4367,7 +4350,6 @@ async function installModFromLibrary(button) {
 }
 
 function closeModCenterDetail(clear = true) {
-  $('.mod-center-hero')?.classList.remove('hidden');
   $('.mod-center-search-panel')?.classList.remove('hidden');
   $('#modCenterBrowse').classList.remove('hidden');
   $('#modCenterDetail').classList.add('hidden');
@@ -4382,7 +4364,6 @@ function closeModCenterDetail(clear = true) {
 async function openModCenterDetail(projectId, author = 'Modrinth') {
   const instance = currentModLibraryInstance();
   if (!instance) return;
-  $('.mod-center-hero')?.classList.add('hidden');
   $('.mod-center-search-panel')?.classList.add('hidden');
   $('#modCenterBrowse').classList.add('hidden');
   $('#modCenterDetail').classList.remove('hidden');
@@ -4556,14 +4537,13 @@ async function populateContentLibraryInstances(type) {
   const status = $(`#${config.prefix}Status`);
   const grid = $(`#${config.prefix}Grid`);
   const gameVersion = $(`#${config.prefix}GameVersion`);
-  const targetPill = $(`#${config.prefix}TargetPill`);
   if (!select || !status || !grid) return false;
   if (!state.instances.length) {
     select.innerHTML = '<option value="">没有可用实例</option>';
     select.disabled = true;
     if (manage) manage.disabled = true;
     gameVersion.value = '—';
-    targetPill.innerHTML = '<span>MODRINTH</span><strong>没有可用实例</strong><small>请先创建游戏实例</small>';
+    updateDownloadHubTarget('MODRINTH', '没有可用实例', '请先创建游戏实例');
     status.textContent = `请先创建一个游戏实例，再使用${config.label}中心。`;
     grid.innerHTML = `<div class="mod-library-empty"><strong>实例库还是空的</strong><p>${config.label}可以安装到任意 Minecraft 实例。</p></div>`;
     renderContentPagination(type, true);
@@ -4576,7 +4556,7 @@ async function populateContentLibraryInstances(type) {
   select.value = library.instanceId;
   const instance = currentContentLibraryInstance(type);
   gameVersion.value = instance?.mcVersion || '—';
-  targetPill.innerHTML = `<span>MODRINTH</span><strong>${escapeHtml(instance?.name || '选择实例')}</strong><small>Minecraft ${escapeHtml(instance?.mcVersion || '')} · ${escapeHtml(config.label)}</small>`;
+  updateDownloadHubTarget('MODRINTH', instance?.name || '选择实例', `Minecraft ${instance?.mcVersion || ''} · ${config.label}`);
   if (type === 'datapack' && instance) {
     const worldSelect = $('#datapackWorld');
     try {
@@ -4729,7 +4709,6 @@ function closeContentCenterDetail(type) {
   const config = contentLibraryConfig[type];
   const library = contentLibraryState(type);
   const host = $(`#${config.prefix}Catalog`);
-  host?.querySelector('.mod-center-hero')?.classList.remove('hidden');
   host?.querySelector('.mod-center-search-panel')?.classList.remove('hidden');
   $(`#${config.prefix}CenterBrowse`).classList.remove('hidden');
   $(`#${config.prefix}CenterDetail`).classList.add('hidden');
@@ -4744,7 +4723,6 @@ async function openContentCenterDetail(type, projectId, author = 'Modrinth') {
   const instance = currentContentLibraryInstance(type);
   if (!config || !instance) return;
   const host = $(`#${config.prefix}Catalog`);
-  host.querySelector('.mod-center-hero').classList.add('hidden');
   host.querySelector('.mod-center-search-panel').classList.add('hidden');
   $(`#${config.prefix}CenterBrowse`).classList.add('hidden');
   $(`#${config.prefix}CenterDetail`).classList.remove('hidden');
@@ -4865,19 +4843,62 @@ function openSelectedModManager() {
   openModManager(state.modLibrary.instanceId);
 }
 
+function updateDownloadHubTarget(source, title, detail, visible = true) {
+  const target = $('#downloadHubTarget');
+  if (!target) return;
+  target.classList.toggle('hidden', !visible);
+  if (!visible) return;
+  const sourceNode = target.querySelector('span');
+  if (sourceNode) sourceNode.textContent = source || 'MODRINTH';
+  setTextIfChanged($('#downloadHubTargetTitle'), title || '');
+  setTextIfChanged($('#downloadHubTargetDetail'), detail || '');
+}
+
 function switchDiscoverTab(tab) {
   const discoverHeaders = {
-    versions: ['VERSION CATALOG', '浏览完整 Minecraft 版本目录，校验运行环境后从外部镜像创建实例。'],
-    modpacks: ['MODPACK MARKET', '浏览社区整合包，选择兼容版本并把游戏、加载器与模组内容一次准备完成。'],
-    mods: ['MOD CENTER', '按目标实例的版本与加载器搜索模组，查看兼容版本和前置依赖后再安装。'],
-    resourcepacks: ['RESOURCE PACK STUDIO', '为当前实例寻找兼容资源包，下载后直接放入正确目录。'],
-    shaders: ['SHADER ATELIER', '浏览兼容光影项目，选择目标实例后直接安装。'],
-    datapacks: ['DATA PACK WORKSHOP', '按目标实例的版本浏览数据包，并选择要应用到的本地世界。']
+    versions: {
+      icon: 'download',
+      headline: '选择并安装游戏版本',
+      subtitle: '浏览完整 Minecraft 版本目录，校验运行环境后从外部镜像创建实例。'
+    },
+    modpacks: {
+      icon: 'cube',
+      headline: '一次装好整套冒险',
+      subtitle: '按游戏版本、加载器与玩法筛选整合包，选择具体版本后准备完整实例。',
+      target: ['整合包市场', '按所选条件筛选兼容项目']
+    },
+    mods: {
+      icon: 'box',
+      headline: '从一个想法，找到整套兼容模组',
+      subtitle: '按目标实例筛选真实可安装版本，查看前置依赖后再下载；来源与下载量直接来自 Modrinth。',
+      target: ['选择目标实例', '版本与加载器将自动匹配']
+    },
+    resourcepacks: {
+      icon: 'grid',
+      headline: '换一套方块外观',
+      subtitle: '按目标实例版本筛选兼容资源包，查看版本详情后直接安装到正确目录。',
+      target: ['选择目标实例', '资源包兼容筛选']
+    },
+    shaders: {
+      icon: 'bolt',
+      headline: '换一种世界光线',
+      subtitle: '搜索兼容光影，检查具体文件版本与体积，再安装到目标实例。',
+      target: ['选择目标实例', '光影兼容筛选']
+    },
+    datapacks: {
+      icon: 'cube',
+      headline: '给世界添加规则与玩法',
+      subtitle: '按目标实例版本筛选数据包，并选择要应用到的本地世界。',
+      target: ['选择目标实例', '数据包兼容筛选']
+    }
   };
   const header = discoverHeaders[tab];
   if (header) {
-    if ($('#discoverEyebrow')) $('#discoverEyebrow').textContent = header[0];
-    if ($('#discoverSubtitle')) $('#discoverSubtitle').textContent = header[1];
+    setTextIfChanged($('#discoverHeadline'), header.headline);
+    setTextIfChanged($('#discoverSubtitle'), header.subtitle);
+    $('#discoverHeroIconUse')?.setAttribute('href', `#i-${header.icon}`);
+    if (header.target) updateDownloadHubTarget('MODRINTH', header.target[0], header.target[1]);
+    else updateDownloadHubTarget('', '', '', false);
   }
   $$('.tabs button').forEach((button) => button.classList.toggle('active', button.dataset.tab === tab));
   $$('.tab-panel').forEach((panel) => panel.classList.toggle('active', panel.id === `tab-${tab}`));
