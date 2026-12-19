@@ -1,7 +1,7 @@
 {
   "name": "aether-launcher",
-  "version": "2.0.4-fixed",
-  "description": "Aether Launcher 2.0.4-fixed - a refined Windows Minecraft launcher with a tuned multiplayer workspace, premium studio interface, 85% global scale, and verified in-app updates.",
+  "version": "2.0.5",
+  "description": "Aether Launcher 2.0.5 - a refined Windows Minecraft launcher with a focused server suite, uncluttered workspace, premium studio interface, 85% global scale, and verified in-app updates.",
   "main": "src/main/main.js",
   "author": "Aether Launcher",
   "license": "MIT",

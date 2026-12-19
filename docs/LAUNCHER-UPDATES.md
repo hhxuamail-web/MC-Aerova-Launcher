@@ -13,7 +13,7 @@ Aether Launcher uses GitHub Releases directly as its update source. No separate 
 - Supports GitHub `ETag` and `304 Not Modified`.
 - Version comparison supports post-release suffixes such as `fixed`, `hotfix`, and `patch` while retaining standard ordering for `alpha`, `beta`, and `rc` pre-releases.
 - The persistent update entry lives in **Settings → Launcher Updates**.
-- When a new release is found and has not been dismissed, the update sheet opens automatically once; the title-bar version pill also receives an update dot.
+- When a new release is found and has not been dismissed, the update sheet opens automatically once; current version and update status are shown together in **Settings → Launcher Updates**.
 - **Later** suppresses only the current release; a newer version can prompt again.
 - **Download and Install** first refreshes release metadata and probes both the GitHub API and installer redirect node. It prefers the binary asset endpoint on `api.github.com`, with the browser download URL as a fallback.
 - Files are downloaded to `%LOCALAPPDATA%\aether-launcher-updater` with progress, speed, cancellation, resume, and verified-file reuse.

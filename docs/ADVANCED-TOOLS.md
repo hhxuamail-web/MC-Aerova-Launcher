@@ -18,6 +18,7 @@
 
 ## One-Click Server Forge
 
+- Opens from **Multiplayer → Servers**, alongside the other server management tools.
 - Reads the selected version from the current Mojang manifest.
 - Downloads the official `server.jar` through the external mirror pipeline; no server files are bundled in the installer.
 - Uses Java matching the target version, preparing the runtime when needed.
@@ -37,6 +38,7 @@
 
 ## Server Control Room
 
+- Opens from **Multiplayer → Servers**, next to One-Click Server Forge and Server Status.
 - Edits MOTD, port, player cap, difficulty, default game mode, view distance, simulation distance, spawn protection, PvP, whitelist, online mode, and command blocks.
 - Preserves all other keys in `server.properties` when saving exposed settings.
 - Detects whether the server is listening on its configured port and clearly states when changes require a restart.
