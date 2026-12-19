@@ -1,13 +1,13 @@
-[Uploading README.md…]()
-# Aether Launcher 2.0.4-fixed
+[README.md](https://github.com/user-attachments/files/36581578/README.md)
+# Aether Launcher 2.0.5
 
 **A more complete, dependable, and practical Minecraft Java launcher**
 
-Aether Launcher 2.0.4-fixed is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
+Aether Launcher 2.0.5 is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
 
-Version 2.0.4-fixed refines the Multiplayer section with a balanced two-column room workspace, privacy and relay guidance, quick onboarding, a consistent Terracotta provider card, and unified server forms and lists.
+Version 2.0.5 tightens the interface hierarchy: the sidebar “WORKSPACE” label and title-bar version badge are removed, while the current version remains available in **Settings → Launcher Updates**. One-Click Server Forge, Server Control Room, and Server Status now live together under **Multiplayer → Servers**, keeping that tab focused on direct connections and server management.
 
-> Version note: 2.0.4-fixed is the current recommended revision, focused on the multiplayer UI.
+> Version note: 2.0.5 is the current recommended release, focused on the server workflow and cleaner window chrome.
 
 ## Highlights
 
@@ -49,7 +49,7 @@ Version 2.0.4-fixed refines the Multiplayer section with a balanced two-column r
 ### GitHub Releases update checks
 
 - Checks the latest stable Release of `hhxuamail-web/MC-Aether-Launcher` after startup and caches the result for eight hours.
-- The persistent new-version entry lives only in **Settings → Launcher Updates**; the sidebar stays unchanged. An undismissed new release opens the update sheet automatically once after the startup check, and the title-bar version pill receives a badge.
+- The current version and update entry live together in **Settings → Launcher Updates**, without occupying the title bar or sidebar. An undismissed new release opens the update sheet automatically once after the startup check.
 - The update sheet shows current and latest versions, release notes, installer name and size, plus the SHA-256 digest provided by GitHub.
 - **Download and Install** first verifies connectivity to GitHub Releases and the installer node, then downloads inside the launcher with progress, speed, cancellation, and resume support.
 - After download, the launcher verifies file size and SHA-256 before starting the Inno Setup installer; Windows may request administrator confirmation.
@@ -60,10 +60,9 @@ Version 2.0.4-fixed refines the Multiplayer section with a balanced two-column r
 
 - **Safe Mode Launch**: temporarily removes mods and restores them after game exit.
 - **World Time Machine**: backs up all worlds and restores individual snapshots with a safety backup.
-- **One-Click Server Forge**: downloads the official server, prepares Java, EULA, server properties, and launch files.
-- **Server Control Room**: edits core server settings and creates, restores, or removes world-and-configuration backups.
 - Online/offline server authentication switching.
-- Instance health scan and repair from the Instance Library maintenance toolbar, plus Java scanning, server ping, log diagnosis, and seed maps.
+- Instance health scan and repair from the Instance Library maintenance toolbar, while the Toolbox keeps Java scanning, log diagnosis, Safe Mode, World Time Machine, and seed maps.
+- **Multiplayer → Servers** brings together **One-Click Server Forge**, **Server Control Room**, and **Server Status** for official server downloads, configuration and backup management, latency checks, and player counts.
 
 ### Interface
 
@@ -74,13 +73,15 @@ Version 2.0.4-fixed refines the Multiplayer section with a balanced two-column r
 - The home page now uses time-aware greetings, an immersive launch surface, icon-led metric cards, and stronger continue-playing and discovery paths.
 - Instance cards derive their accent line and ambient color from each instance palette, while the Download Center uses its own hero header.
 - The complete interface is scaled to 85% to show more content while keeping primary text clear.
-- The Multiplayer section uses a balanced two-column room workspace, a consistent Terracotta provider card, structured onboarding, and unified saved-server forms.
-- Every Download Center search field uses the same compact 38px height to keep filters above the fold.
+- The Multiplayer section uses a balanced two-column room workspace, structured onboarding, and unified saved-server forms; the Servers tab no longer shows the Terracotta provider card.
+- Every Download Center search field, select, filter label, and action bar now uses a compact height; all five data-pack filters stay on one row so results reach the first screen sooner.
+- Content cards use equal-height flex layouts with Details and Install actions pinned to the bottom, while titles, authors, and download counts occupy separate lines.
 - A dedicated two-column setup studio for creating instances and right-side workspace panels for dialogs.
 - Larger, higher-contrast controls and clearer card hierarchy for practical daily use.
 - Redesigned instance library, download center, content centers, dialogs, backup flows, and task list.
 - Fully collapsible task window while background work continues in Download List.
-- The title bar displays the actual release version.
+- The title bar remains a clean AETHER LAUNCHER wordmark; the current release version appears only in **Settings → Launcher Updates**, for example `v2.0.5`.
+- Minimize, maximize, and close controls use their own no-drag hit regions so the window drag layer never consumes their clicks.
 
 ## Installation
 
@@ -90,7 +91,7 @@ Requirements:
 - Internet access
 - At least 4 GB RAM; 8 GB or more is recommended for large modpacks
 
-1. Run `Aether-Launcher-2.0.4-fixed-setup.exe`.
+1. Run `Aether-Launcher-2.0.5-setup.exe`.
 2. Choose the installation directory.
 3. Optionally clear old test-build user data; this is disabled by default.
 4. Finish installation and launch Aether.
@@ -104,7 +105,7 @@ The installer does not bundle Minecraft clients, libraries, assets, Java, or Mod
 3. Select Java and memory, then add the installation to the Download List.
 4. Launch the game from **Instances** after installation.
 5. Use **Safe Mode Launch** when diagnosing mod conflicts.
-6. Open **Toolbox → One-Click Server Forge** to create a local Java server.
+6. Open **Multiplayer → Servers → One-Click Server Forge** to create a local Java server.
 
 ## Server Forge
 
@@ -145,14 +146,14 @@ Always stop the server with `stop`; do not close the console window directly.
 ## Official release folder
 
 ```text
-release/Aether-Launcher-2.0.4-fixed
+release/Aether-Launcher-2.0.5
 ```
 
 It contains:
 
-- `Aether-Launcher-2.0.4-fixed-setup.exe`
+- `Aether-Launcher-2.0.5-setup.exe`
 - English and Chinese README files
-- English and Chinese 2.0.4-fixed release notes
+- English and Chinese 2.0.5 release notes
 - `SHA256.txt`
 
 ## Verification
@@ -180,7 +181,7 @@ npm run dist
 - [Advanced Toolbox](ADVANCED-TOOLS.md)
 - [Launcher Updates and Publishing](LAUNCHER-UPDATES.md)
 - [Uninstaller](UNINSTALL.md)
-- [2.0.4-fixed release notes](RELEASE-NOTES-2.0.4-fixed.md)
+- [2.0.5 release notes](RELEASE-NOTES-2.0.5.md)
 
 ## License
 
