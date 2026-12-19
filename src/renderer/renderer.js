@@ -122,7 +122,7 @@ const state = {
     savedServers: { instanceId: null, items: [], loading: false, error: '', loaded: false }
   },
   account: { type: 'offline' },
-  launcherVersion: '2.0.4',
+  launcherVersion: '2.0.4-fixed',
   updates: {
     data: null,
     checking: false,
@@ -654,17 +654,35 @@ function renderTerracottaRoom() {
   const disabled = state.multiplayer.busy ? 'disabled' : '';
   if (!running) {
     return `
-      <section class="panel terracotta-shell">
+      <section class="panel terracotta-shell terracotta-idle">
         <div class="terracotta-aurora"></div>
+        <div class="terracotta-idle-grid">
         <div class="terracotta-start-card">
           <span class="terracotta-orb"><img class="terracotta-logo-main" src="assets/terracotta-icon.png" alt="Terracotta Logo"></span>
           <div>
             <span class="room-kicker">TERRACOTTA SESSION</span>
             <h2>开始联机会话</h2>
-            <p>联机服务未运行。请创建房间或加入房间以开始联机。</p>
+            <p>启动陶瓦联机后，可以创建自己的房间邀请朋友，也可以输入邀请码直接加入对方的世界。</p>
             <div class="terracotta-start-actions"><button class="btn terracotta-primary" data-room-action="start" ${disabled}><svg><use href="#i-play"/></svg>${state.multiplayer.busy ? '正在准备陶瓦联机...' : '启动陶瓦联机'}</button><button class="btn ghost" data-room-action="tutorial"><svg><use href="#i-info"/></svg>使用教程</button></div>
             <small class="terracotta-install-note">首次使用时自动下载约 7.8 MB，并校验官方 SHA-256。</small>
           </div>
+        </div>
+        <aside class="terracotta-idle-aside">
+          <div class="terracotta-proof-list">
+            <div><span><svg><use href="#i-shield"/></svg></span><div><strong>房间信息不经过 Aether</strong><small>通过陶瓦本地接口与点对点网络连接</small></div></div>
+            <div><span><svg><use href="#i-users"/></svg></span><div><strong>无需注册账户</strong><small>房主创建邀请码，朋友直接加入</small></div></div>
+            <div><span><svg><use href="#i-refresh"/></svg></span><div><strong>P2P 优先，自动中转</strong><small>直连不可用时自动切换可用线路</small></div></div>
+          </div>
+          <div class="terracotta-quick-guide">
+            <span class="eyebrow">QUICK STEPS</span>
+            <strong>三步开始联机</strong>
+            <ol>
+              <li><i>1</i><span>启动任意 Minecraft 世界</span></li>
+              <li><i>2</i><span>在游戏内选择“对局域网开放”</span></li>
+              <li><i>3</i><span>回到这里启动服务并创建或加入房间</span></li>
+            </ol>
+          </div>
+        </aside>
         </div>
         ${error}
         <div class="terracotta-footer"><span class="terracotta-footer-brand"><img src="assets/terracotta-icon.png" alt=""><span>Powered by <b>Terracotta</b></span></span><span>无需注册 · P2P 优先 · 自动切换中转</span></div>
@@ -744,7 +762,7 @@ function renderMultiplayer() {
   $$('.multiplayer-tabs button').forEach((button) => button.classList.toggle('active', button.dataset.multiplayerTab === tab));
   $('#multiplayerServersTab')?.classList.toggle('active', tab === 'servers');
   $('#multiplayerRoomsTab')?.classList.toggle('active', tab === 'rooms');
-  $('#multiplayerProviderPicker')?.classList.toggle('hidden', tab !== 'rooms');
+  $('#multiplayerProviderPicker')?.classList.remove('hidden');
   const body = $('#multiplayerRoomBody');
   if (body) body.innerHTML = renderTerracottaRoom();
   const serverSelect = $('#multiplayerServerInstance');
@@ -7216,7 +7234,7 @@ async function initialize() {
     state.settings = boot.settings;
     state.account = boot.account || { type: 'offline' };
     state.launcherVersion = String(boot.appVersion || state.launcherVersion).replace(/^v/i, '');
-    if ($('#versionPill')) $('#versionPill').textContent = `v${boot.appVersion || '2.0.4'}`;
+    if ($('#versionPill')) $('#versionPill').textContent = `v${boot.appVersion || '2.0.4-fixed'}`;
     renderLauncherUpdateState();
     refreshLauncherUpdates();
     state.versions = boot.versions?.versions || [];

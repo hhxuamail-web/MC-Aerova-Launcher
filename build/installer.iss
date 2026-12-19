@@ -1,5 +1,5 @@
 #define MyAppName "Aether Launcher"
-#define MyAppVersion "2.0.4"
+#define MyAppVersion "2.0.4-fixed"
 #define MyAppPublisher "Aether Launcher"
 #define MyAppExeName "Aether Launcher.exe"
 #define MyAppId "{{A83D6876-73B7-49E3-9F62-4ACB69D4EF13}"

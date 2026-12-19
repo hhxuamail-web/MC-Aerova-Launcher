@@ -11,7 +11,7 @@ async function main() {
     fs.readFile(path.join(root, 'src', 'main', 'main.js'), 'utf8')
   ]);
   const pkg = JSON.parse(pkgText);
-  if (pkg.version !== '2.0.4') throw new Error('UI 发布版本必须为 2.0.4');
+  if (pkg.version !== '2.0.4-fixed') throw new Error('UI 发布版本必须为 2.0.4-fixed');
   const htmlChecks = [
     ['class="ui-v2"', '缺少 2.0 界面作用域'],
     ['class="app-body"', '缺少应用主体布局'],
@@ -58,7 +58,8 @@ async function main() {
     ["window.aether.updates?.onState", '缺少启动器更新状态订阅'],
     ['async function startDownloadAndInstallUpdate()', '缺少软件内下载并安装逻辑'],
     ["window.aether.updates?.onDownloadProgress", '缺少更新下载进度订阅'],
-    ['function updateHomeGreeting()', '缺少首页动态问候逻辑']
+    ['function updateHomeGreeting()', '缺少首页动态问候逻辑'],
+    ['terracotta-idle-grid', '缺少联机房间双栏工作台']
   ];
   for (const [needle, message] of rendererChecks) {
     if (!renderer.includes(needle)) throw new Error(message);
@@ -81,7 +82,9 @@ async function main() {
     ['.launcher-update-status {', '缺少设置页更新状态样式'],
     ['.update-download-progress {', '缺少更新下载进度样式'],
     ['.metric-card-top {', '缺少首页指标卡大厂式层次'],
-    ['color-mix(in srgb, var(--instance-color', '缺少实例卡主题联动样式']
+    ['color-mix(in srgb, var(--instance-color', '缺少实例卡主题联动样式'],
+    ['.terracotta-idle-grid {', '缺少联机房间双栏布局样式'],
+    ['#page-discover .search-box {', '缺少下载中心统一紧凑搜索框样式']
   ];
   for (const [needle, message] of cssChecks) {
     if (!css.includes(needle)) throw new Error(message);
