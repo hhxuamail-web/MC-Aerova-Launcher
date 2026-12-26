@@ -15,6 +15,7 @@
 - Title bar, Home, and Settings brand components use the new Hui Feng mark and no longer show the old Aether wording.
 - The application background is now pure black `#000000`; radial light pools, glow shadows, colored drop shadows, and decorative luminous pseudo-elements were removed from every module.
 - Cards, buttons, inputs, pagination, and dialogs now use flat surfaces, with hierarchy expressed only through borders, fills, type weight, and spacing.
+- Four solid surface levels distinguish the black page, dark panels, nested cards, and inputs; stronger headings, secondary text, borders, and selected states keep the interface legible without glow.
 
 ## Product and compatibility
 

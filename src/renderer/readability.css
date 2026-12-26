@@ -1,0 +1,115 @@
+/* Readability and flat surface hierarchy layered over the pure-black base. */
+:root {
+  --text: #f7f9f7;
+  --text-soft: #d9dfdb;
+  --muted: #a3aea8;
+  --faint: #77837d;
+  --border: #323232;
+  --border-strong: #4a4a4a;
+}
+
+.panel { background: #111 !important; border-color: #343434 !important; }
+.dashboard-launch-card,
+.download-hub-head,
+.terracotta-shell,
+.setup-studio,
+.setup-workspace,
+.modal,
+.command-palette,
+.task-dock,
+.toast,
+.brand-about-card { background: #141414 !important; border-color: #383838 !important; }
+.hero-deck-feature,
+.recent-item,
+.metric-card,
+.instance-v3-card,
+.quick-actions > button,
+.toolbox-card,
+.modpack-card,
+.mod-center-card,
+.content-center-card,
+.saved-server-item,
+.launcher-update-status,
+.theme-options button,
+.source-options button,
+.multiplayer-provider-badge,
+.multiplayer-server-card,
+.multiplayer-tip-card,
+.terracotta-start-card,
+.terracotta-choice,
+.terracotta-choice.guest,
+.room-code-hero,
+.setup-world-card,
+.setup-form-surface,
+.account-action-card,
+.account-identity-card,
+.account-code-card { background: #1c1c1c !important; border-color: #3b3b3b !important; }
+.metric-card:hover,
+.instance-v3-card:hover,
+.quick-actions > button:hover,
+.toolbox-card:hover,
+.modpack-card:hover,
+.mod-center-card:hover,
+.content-center-card:hover,
+.saved-server-item:hover,
+.theme-options button:hover,
+.source-options button:hover { background: #232323 !important; border-color: #555 !important; }
+
+.btn { background-color: #1d1d1d !important; border-color: #414141 !important; color: #e8ede9 !important; }
+.btn:hover:not(:disabled) { background-color: #272727 !important; border-color: #5a5a5a !important; }
+.btn.ghost { background-color: #171717 !important; border-color: #3b3b3b !important; }
+.btn.ghost:hover:not(:disabled) { background-color: #202020 !important; }
+.btn.primary,
+.btn.primary:hover:not(:disabled) { border-color: var(--lime) !important; }
+.select,
+.text-input,
+.search-box,
+.input-with-prefix { background-color: #090909 !important; border-color: #3c3c3c !important; }
+.select:hover,
+.text-input:hover,
+.search-box:hover { border-color: #515151 !important; }
+
+.sidebar-command { background-color: #111 !important; border-color: #323232 !important; }
+.nav-item { color: #b2bdb7 !important; }
+.nav-item:hover { background-color: #1a1a1a !important; color: #f0f4f1 !important; }
+.nav-item.active { background-color: #1d1d1d !important; border-color: #3c3c3c !important; color: #fff !important; }
+.profile-card { background-color: #171717 !important; border-color: #343434 !important; }
+.segmented button { color: #a8b3ad !important; }
+.segmented button:hover { background-color: #1a1a1a !important; color: #f0f4f1 !important; }
+.segmented button.active,
+.tabs button.active,
+.theme-options button.active,
+.source-options button.active { background: rgba(var(--accent-rgb), .11) !important; border-color: var(--lime) !important; color: #fff !important; }
+.version-row.selected { background: rgba(var(--accent-rgb), .09) !important; border-color: rgba(var(--accent-rgb), .48) !important; }
+
+.eyebrow { color: #91a09a; font-size: 10.5px; }
+.page-head p,
+.view-head p,
+.settings-title p,
+.dashboard-card-head p,
+.modpack-info p,
+.mod-center-description,
+.mod-center-card-title small,
+.modpack-stats,
+.mod-center-card-versions,
+.source-options small,
+.theme-options small { color: var(--muted) !important; }
+.download-hub-copy > p { max-width: 760px; color: #adb7b1 !important; line-height: 1.5; text-wrap: balance; }
+.settings-grid { gap: 18px; }
+.settings-section { padding: 26px; }
+.settings-title { margin-bottom: 18px; }
+.settings-title h2 { font-size: 18px; letter-spacing: -.015em; }
+.settings-title p { font-size: 12.5px; line-height: 1.55; }
+.modpack-grid,
+.mod-center-grid,
+.content-center-grid { gap: 18px; }
+.modpack-heading h3,
+.mod-center-card-title > strong { font-size: 14.5px; }
+.tag,
+.mod-center-card-tags span { background: #232323 !important; color: #a8b3ad !important; }
+.modpack-stats { border-top-color: #303030; }
+.metric-card-top,
+.metric-card-value small { color: #aab5af; }
+.dashboard-card-head p { font-size: 12.5px; }
+.sidebar-nav { margin-top: 14px !important; }
+.sidebar-command { margin-bottom: 0 !important; }
