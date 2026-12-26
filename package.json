@@ -1,7 +1,7 @@
 {
   "name": "fengman-aerova",
-  "version": "2.1.0",
-  "description": "风满启动器 Aerova 2.1.0 - a refined Windows Minecraft launcher with the Hui Feng identity, unified Download Center, compact content filters, premium studio interface, and verified in-app updates.",
+  "version": "2.1.1",
+  "description": "风满启动器 Aerova 2.1.1 - a refined Windows Minecraft launcher with the Hui Feng identity, unified Download Center, compact content filters, premium studio interface, and verified in-app updates.",
   "main": "src/main/main.js",
   "author": "风满 Aerova",
   "license": "MIT",
