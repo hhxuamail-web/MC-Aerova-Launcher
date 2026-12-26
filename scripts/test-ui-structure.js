@@ -124,7 +124,10 @@ async function main() {
     ['.brand-signature {', '缺少品牌签名样式'],
     ['.brand-about-card {', '缺少设置页品牌信息卡样式'],
     ['--brand-accent-bright: #79cfc1;', '缺少回风品牌辅助色变量'],
-    ['.titlebar-brand .titlebar-mark {', '缺少标题栏品牌图标样式']
+    ['.titlebar-brand .titlebar-mark {', '缺少标题栏品牌图标样式'],
+    ['--bg: #000;', '缺少纯黑应用背景'],
+    ['/* Pure black, flat and glow-free normalization. */', '缺少无光晕扁平规范'],
+    ['box-shadow: none !important; text-shadow: none !important;', '缺少全局光晕禁用规则']
   ];
   for (const [needle, message] of cssChecks) {
     if (!css.includes(needle)) throw new Error(message);

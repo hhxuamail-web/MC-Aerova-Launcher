@@ -83,6 +83,7 @@ Version 2.1.0 completes the Fengman / Aerova identity with the Hui Feng (Turning
 - Fully collapsible task window while background work continues in Download List.
 - The title bar clearly identifies **风满启动器 / AEROVA** with the Hui Feng mark; the current version appears in **Settings → Launcher Updates** as `v2.1.0`.
 - Brand colors are deep indigo `#2D2A57`, teal `#3E8E82`, paper `#F7F3EA`, and deep ink `#27234C`, with reverse and light-teal variants for dark surfaces.
+- The application background is pure black `#000000`; cards, panels, buttons, dialogs, and navigation use flat surfaces with no glow, colored shadow, or radial light pools.
 - Minimize, maximize, and close controls use their own no-drag hit regions so the window drag layer never consumes their clicks.
 
 ## Installation

@@ -2013,6 +2013,138 @@ kbd {
   .command-item em { display: none; }
   .command-footer { display: none; }
 }
+/* Pure black, flat and glow-free normalization. */
+:root {
+  --bg: #000;
+  --bg-elevated: #060606;
+  --surface: #090909;
+  --surface-2: #0d0d0d;
+  --surface-3: #121212;
+  --border: #232323;
+  --border-strong: #363636;
+  --shadow: none;
+}
+html, body, .app-shell { background: #000 !important; background-image: none !important; }
+.titlebar, .sidebar { background: #000 !important; background-image: none !important; border-color: #1b1b1b !important; }
+body *, body *::before, body *::after { box-shadow: none !important; text-shadow: none !important; }
+.dashboard-launch-card::before,
+.dashboard-launch-card::after,
+.metric-card::after,
+.instance-v3-card::before,
+.download-hub-head::after,
+.terracotta-aurora { display: none !important; }
+.panel,
+.dashboard-launch-card,
+.metric-card,
+.instance-v3-card,
+.library-v3-rail,
+.download-hub-head,
+.modpack-card,
+.mod-center-card,
+.content-center-card,
+.multiplayer-provider-badge,
+.multiplayer-server-card,
+.multiplayer-tip-card,
+.saved-servers-panel,
+.terracotta-shell,
+.terracotta-start-card,
+.terracotta-choice,
+.terracotta-choice.guest,
+.room-code-hero,
+.toolbox-card,
+.seed-map-masthead,
+.seed-map-empty,
+.seed-map-loading,
+.modal,
+.account-identity-card,
+.account-action-card,
+.account-code-card,
+.setup-studio,
+.setup-sidebar,
+.setup-world-card,
+.setup-workspace,
+.setup-form-surface,
+.command-palette,
+.task-dock,
+.toast,
+.brand-about-card,
+.image-load-failed {
+  background: #0b0b0b !important;
+  background-image: none !important;
+}
+.metric-card,
+.instance-v3-card,
+.quick-actions > button,
+.toolbox-card,
+.modpack-card,
+.mod-center-card,
+.content-center-card { background: #0d0d0d !important; }
+.metric-card:hover,
+.quick-actions > button:hover,
+.toolbox-card:hover,
+.modpack-card:hover,
+.mod-center-card:hover,
+.content-center-card:hover,
+.instance-v3-card:hover { background: #121212 !important; }
+.modpack-image,
+.mod-image-failed,
+.mod-center-card-icon,
+.instance-v3-icon { background: #050505 !important; background-image: none !important; }
+.sidebar-command,
+.profile-card,
+.nav-item,
+.nav-item.active,
+.btn,
+.btn:hover:not(:disabled),
+.btn.ghost,
+.btn.ghost:hover:not(:disabled),
+.btn.primary,
+.btn.primary:hover:not(:disabled),
+.segmented button,
+.segmented button.active,
+.segmented button:hover,
+.pagination-page,
+.pagination-page.active,
+.pagination-page.active:disabled,
+.tabs button,
+.tabs button.active,
+.source-options button,
+.theme-options button,
+.account-action-card,
+.task-dock { background-image: none !important; }
+.btn,
+.btn:hover:not(:disabled) { background-color: #141414 !important; }
+.btn.ghost,
+.btn.ghost:hover:not(:disabled) { background-color: #0f0f0f !important; }
+.btn.primary,
+.btn.primary:hover:not(:disabled) { background-color: var(--lime) !important; color: var(--lime-ink) !important; }
+.sidebar-command { background-color: #080808 !important; }
+.account-avatar { background: var(--lime) !important; background-image: none !important; }
+.version-row.selected,
+.task-v3-item.running { background: #101010 !important; background-image: none !important; }
+.profile-card,
+.nav-item.active { background-color: #0d0d0d !important; }
+.nav-item:hover,
+.sidebar-command:hover { background-color: #121212 !important; }
+.segmented button.active,
+.tabs button.active,
+.theme-options button.active,
+.source-options button.active { background-color: #151515 !important; color: var(--lime) !important; }
+.pagination-page.active,
+.pagination-page.active:disabled { background: var(--lime) !important; color: var(--lime-ink) !important; }
+.select,
+.text-input,
+.search-box,
+.input-with-prefix,
+.command-search-row,
+.command-palette-input { background: #050505 !important; background-image: none !important; }
+.select:focus,
+.text-input:focus,
+.search-box:focus-within,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible { outline: 1px solid var(--lime) !important; outline-offset: 1px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }

@@ -13,6 +13,8 @@
 - Primary: `#2D2A57`; accent: `#3E8E82`; paper: `#F7F3EA`; deep ink: `#27234C`.
 - Dark surfaces use the paper main form and light-teal `#79CFC1` accent block.
 - Title bar, Home, and Settings brand components use the new Hui Feng mark and no longer show the old Aether wording.
+- The application background is now pure black `#000000`; radial light pools, glow shadows, colored drop shadows, and decorative luminous pseudo-elements were removed from every module.
+- Cards, buttons, inputs, pagination, and dialogs now use flat surfaces, with hierarchy expressed only through borders, fills, type weight, and spacing.
 
 ## Product and compatibility
 
