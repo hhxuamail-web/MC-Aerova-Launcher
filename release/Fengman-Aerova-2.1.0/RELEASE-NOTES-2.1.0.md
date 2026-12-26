@@ -16,6 +16,7 @@
 - The application background is now pure black `#000000`; radial light pools, glow shadows, colored drop shadows, and decorative luminous pseudo-elements were removed from every module.
 - Cards, buttons, inputs, pagination, and dialogs now use flat surfaces, with hierarchy expressed only through borders, fills, type weight, and spacing.
 - Four solid surface levels distinguish the black page, dark panels, nested cards, and inputs; stronger headings, secondary text, borders, and selected states keep the interface legible without glow.
+- Fixed the missing gap between the sidebar search and Home navigation, a truncated Toolbox label, and the seed-map viewport covering its settings and masthead.
 
 ## Product and compatibility
 
