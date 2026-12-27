@@ -12,7 +12,7 @@ async function main() {
     fs.readFile(path.join(root, 'src', 'main', 'main.js'), 'utf8')
   ]);
   const pkg = JSON.parse(pkgText);
-  if (pkg.version !== '2.1.2') throw new Error('UI 发布版本必须为 2.1.2');
+  if (pkg.version !== '2.1.3') throw new Error('UI 发布版本必须为 2.1.3');
   const htmlChecks = [
     ['class="ui-v2"', '缺少 2.0 界面作用域'],
     ['class="app-body"', '缺少应用主体布局'],
@@ -144,7 +144,8 @@ async function main() {
     ['.memory-optimize-modal {', '缺少内存优化弹窗样式'],
     ['.memory-optimize-progress {', '缺少内存优化进度条样式'],
     ['.memory-optimize-stats {', '缺少内存优化统计卡样式'],
-    ['.memory-optimize-modal.running .memory-optimize-orbit svg', '缺少内存优化运行动效']
+    ['.memory-optimize-modal.running .memory-optimize-orbit svg', '缺少内存优化运行动效'],
+    ['#updateModal .update-modal { zoom: 0.7; }', '缺少新版本弹窗 70% 缩放']
   ];
   for (const [needle, message] of memoryCssChecks) {
     if (!readability.includes(needle)) throw new Error(message);
