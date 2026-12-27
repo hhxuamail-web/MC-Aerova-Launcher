@@ -91,6 +91,7 @@ contextBridge.exposeInMainWorld('aether', {
     testSources: () => ipcRenderer.invoke('settings:test-sources')
   },
   tools: {
+    optimizeMemory: () => ipcRenderer.invoke('tools:optimize-memory'),
     pingServer: (address) => ipcRenderer.invoke('tools:ping-server', address),
     listServers: () => ipcRenderer.invoke('tools:list-servers'),
     createServer: (payload) => ipcRenderer.invoke('tools:create-server', payload),

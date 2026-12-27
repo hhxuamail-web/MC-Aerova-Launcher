@@ -11,6 +11,7 @@ const DEFAULT_SETTINGS = {
   maxMemory: 4096,
   minMemory: 1024,
   closeOnLaunch: false,
+  optimizeMemoryBeforeLaunch: false,
   concurrency: 16,
   themeColor: 'lime',
   multiplayerServerAddress: ''

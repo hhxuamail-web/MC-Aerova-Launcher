@@ -1,5 +1,14 @@
 # Aether Advanced Toolbox
 
+## Memory Optimization
+
+- Opens from **Toolbox → Memory Optimize**, or search for **Memory Optimize** with `Ctrl + K`.
+- Uses the same practical approach as PCL memory optimization: trims the idle working sets of background processes accessible to the current user so Windows can reclaim physical memory pages that are not currently needed.
+- Never terminates processes and never modifies game files, caches, worlds, or user data.
+- Reports available memory before and after optimization, working-set memory trimmed, processes trimmed, and elapsed time.
+- Enable **Optimize memory before launch** under **Settings → Performance** to run the same safe pass before normal launches, multiplayer server launches, and Safe Mode launches. A failed optimization never blocks the game from starting.
+- Windows only.
+
 ## Safe Mode Launch
 
 - Temporarily moves the complete `mods` directory aside, creates an empty mods directory, and starts the selected instance.
@@ -47,6 +56,8 @@
 - Automatically creates a safety backup of the current server state before restoring an older backup.
 
 ## Tests
+
+`node scripts/test-memory-optimizer.js` performs one real safe memory pass and verifies the available-memory, reclaimed-memory, process-count, elapsed-time, and timestamp fields.
 
 `node scripts/test-advanced-tools.js` verifies safe-mode storage/restoration, world-snapshot listing, rollback, and the pre-restore safety snapshot.
 

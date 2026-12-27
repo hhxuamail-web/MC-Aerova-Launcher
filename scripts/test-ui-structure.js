@@ -3,15 +3,16 @@ const path = require('path');
 
 async function main() {
   const root = process.cwd();
-  const [pkgText, html, css, renderer, main] = await Promise.all([
+  const [pkgText, html, css, readability, renderer, main] = await Promise.all([
     fs.readFile(path.join(root, 'package.json'), 'utf8'),
     fs.readFile(path.join(root, 'src', 'renderer', 'index.html'), 'utf8'),
     fs.readFile(path.join(root, 'src', 'renderer', 'styles.css'), 'utf8'),
+    fs.readFile(path.join(root, 'src', 'renderer', 'readability.css'), 'utf8'),
     fs.readFile(path.join(root, 'src', 'renderer', 'renderer.js'), 'utf8'),
     fs.readFile(path.join(root, 'src', 'main', 'main.js'), 'utf8')
   ]);
   const pkg = JSON.parse(pkgText);
-  if (pkg.version !== '2.1.1') throw new Error('UI 发布版本必须为 2.1.1');
+  if (pkg.version !== '2.1.2') throw new Error('UI 发布版本必须为 2.1.2');
   const htmlChecks = [
     ['class="ui-v2"', '缺少 2.0 界面作用域'],
     ['class="app-body"', '缺少应用主体布局'],
@@ -30,6 +31,10 @@ async function main() {
     ['id="toolboxServerBuilder"', '缺少服务器页一键开服入口'],
     ['id="toolboxServerManager"', '缺少服务器页服务器管家入口'],
     ['id="toolboxServerPing"', '缺少服务器页服务器状态入口'],
+    ['id="toolboxMemoryOptimize"', '缺少工具箱内存优化入口'],
+    ['id="memoryOptimizeModal"', '缺少内存优化弹窗'],
+    ['id="runMemoryOptimize"', '缺少内存优化执行按钮'],
+    ['id="optimizeMemoryBeforeLaunch"', '缺少启动前自动内存优化开关'],
     ['class="multiplayer-server-tool-grid"', '缺少服务器工具套件布局'],
     ['class="download-hub-context"', '缺少融合后的下载中心头部上下文'],
     ['id="downloadHubTarget"', '缺少融合后的下载中心目标状态'],
@@ -86,7 +91,10 @@ async function main() {
     ['function updateHomeGreeting()', '缺少首页动态问候逻辑'],
     ['terracotta-idle-grid', '缺少联机房间双栏工作台'],
     ["$('.window-controls')?.addEventListener('click'", '缺少标题栏窗口控制事件委托'],
-    ['function updateDownloadHubTarget(', '缺少下载中心头部动态状态逻辑']
+    ['function updateDownloadHubTarget(', '缺少下载中心头部动态状态逻辑'],
+    ['function openMemoryOptimizeTool()', '缺少内存优化入口逻辑'],
+    ['async function runMemoryOptimization()', '缺少内存优化执行逻辑'],
+    ['window.aether.tools.optimizeMemory()', '缺少内存优化 IPC 调用']
   ];
   for (const [needle, message] of rendererChecks) {
     if (!renderer.includes(needle)) throw new Error(message);
@@ -131,6 +139,21 @@ async function main() {
   ];
   for (const [needle, message] of cssChecks) {
     if (!css.includes(needle)) throw new Error(message);
+  }
+  const memoryCssChecks = [
+    ['.memory-optimize-modal {', '缺少内存优化弹窗样式'],
+    ['.memory-optimize-progress {', '缺少内存优化进度条样式'],
+    ['.memory-optimize-stats {', '缺少内存优化统计卡样式'],
+    ['.memory-optimize-modal.running .memory-optimize-orbit svg', '缺少内存优化运行动效']
+  ];
+  for (const [needle, message] of memoryCssChecks) {
+    if (!readability.includes(needle)) throw new Error(message);
+  }
+  if (!main.includes("ipcMain.handle('tools:optimize-memory'")) {
+    throw new Error('缺少内存优化主进程 IPC');
+  }
+  if (!main.includes('optimizeMemoryBeforeLaunchIfEnabled()')) {
+    throw new Error('缺少启动前自动内存优化逻辑');
   }
   if (!main.includes("screenshotPage === 'ui-interaction-audit'")) {
     throw new Error('缺少 UI 交互验收入口');

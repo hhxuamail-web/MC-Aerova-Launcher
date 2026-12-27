@@ -122,7 +122,7 @@ const state = {
     savedServers: { instanceId: null, items: [], loading: false, error: '', loaded: false }
   },
   account: { type: 'offline' },
-  launcherVersion: '2.1.1',
+  launcherVersion: '2.1.2',
   updates: {
     data: null,
     checking: false,
@@ -502,6 +502,7 @@ function commandPaletteCommands() {
     { id: 'action-update', section: '操作', title: '检查启动器更新', subtitle: '从 GitHub Releases 检查新的正式版本', icon: 'refresh', keywords: 'update upgrade version 更新 升级 新版本', run: () => refreshLauncherUpdates({ force: true, open: true, announce: true }) },
     { id: 'action-health', section: '工具', title: '实例体检与修复', subtitle: '检查模组冲突、缺失前置和磁盘占用', icon: 'shield', keywords: 'health scan repair 体检 修复', run: () => openHealthTool($('#toolInstanceSelect')?.value || '') },
     { id: 'action-java', section: '工具', title: 'Java 运行环境', subtitle: '扫描本机 Java 与运行时', icon: 'bolt', keywords: 'java runtime 运行环境', run: () => openJavaTool() },
+    { id: 'action-memory', section: '工具', title: '内存优化', subtitle: '整理后台进程闲置内存页，释放可用内存', icon: 'cpu', keywords: 'memory optimize trim ram 内存 优化 清理', run: () => openMemoryOptimizeTool() },
     { id: 'action-log', section: '工具', title: '启动日志诊断', subtitle: '分析最近一次游戏日志', icon: 'info', keywords: 'log diagnosis crash 日志 崩溃', run: () => openLogTool() },
     { id: 'action-safe', section: '工具', title: '安全模式启动', subtitle: '临时移除模组并自动恢复', icon: 'shield', keywords: 'safe mode mods 安全模式', run: () => openSafeModeTool() },
     { id: 'action-vault', section: '工具', title: '存档时光机', subtitle: '备份和回滚实例世界', icon: 'box', keywords: 'world backup restore 存档 备份 回滚', run: () => openWorldVaultTool() },
@@ -975,6 +976,7 @@ function applySettingsToUI() {
   $('#customMirrorWrap').classList.toggle('hidden', settings.downloadSource !== 'custom');
   $$('#sourceOptions button').forEach((button) => button.classList.toggle('active', button.dataset.source === settings.downloadSource));
   $('#closeOnLaunch').classList.toggle('active', Boolean(settings.closeOnLaunch));
+  $('#optimizeMemoryBeforeLaunch').classList.toggle('active', Boolean(settings.optimizeMemoryBeforeLaunch));
   if ($('#newInstanceMemory')) $('#newInstanceMemory').value = String(Math.min(16384, Math.max(2048, settings.maxMemory || 4096)));
   $('#modalMemory').value = String(Math.min(16384, Math.max(2048, settings.maxMemory || 4096)));
   $('#modalSource').value = settings.downloadSource || 'auto';
@@ -1062,6 +1064,108 @@ function renderJavaToolList() {
     }).join('')}`
     : '';
   list.innerHTML = instanceRows + runtimeRows;
+}
+
+let memoryOptimizeRun = null;
+let memoryOptimizeTicker = null;
+
+function setMemoryOptimizeButton(label, disabled = false) {
+  const button = $('#runMemoryOptimize');
+  if (!button) return;
+  button.disabled = disabled;
+  button.innerHTML = `<svg><use href="#i-refresh"/></svg>${escapeHtml(label)}`;
+}
+
+function resetMemoryOptimizeView() {
+  const modal = $('#memoryOptimizeModal .memory-optimize-modal');
+  const bar = $('#memoryOptimizeProgressBar');
+  if (!modal || !bar) return;
+  modal.classList.remove('running', 'success', 'error');
+  bar.style.transition = 'none';
+  bar.style.width = '0%';
+  requestAnimationFrame(() => { bar.style.transition = ''; });
+  $('#memoryOptimizeTitle').textContent = '准备优化内存';
+  $('#memoryOptimizeDetail').textContent = '将回收后台程序暂时不用的物理内存页。';
+  $('#memoryBeforeFree').textContent = '—';
+  $('#memoryAfterFree').textContent = '—';
+  $('#memoryTrimmedBytes').textContent = '—';
+  $('#memoryTrimmedCount').textContent = '—';
+  setMemoryOptimizeButton('开始优化');
+}
+
+function openMemoryOptimizeTool() {
+  if (!memoryOptimizeRun) resetMemoryOptimizeView();
+  openModal('memoryOptimizeModal');
+}
+
+async function runMemoryOptimization() {
+  if (memoryOptimizeRun) return;
+  const modal = $('#memoryOptimizeModal .memory-optimize-modal');
+  const bar = $('#memoryOptimizeProgressBar');
+  const title = $('#memoryOptimizeTitle');
+  const detail = $('#memoryOptimizeDetail');
+  if (!modal || !bar || !title || !detail) return;
+
+  modal.classList.remove('success', 'error');
+  modal.classList.add('running');
+  setMemoryOptimizeButton('正在优化...', true);
+  title.textContent = '正在扫描后台进程';
+  detail.textContent = '正在识别可整理的进程工作集，不会结束任何程序。';
+  bar.style.width = '6%';
+  let progress = 6;
+  const startedAt = Date.now();
+  clearInterval(memoryOptimizeTicker);
+  memoryOptimizeTicker = setInterval(() => {
+    progress = Math.min(92, progress + Math.max(0.6, (92 - progress) * 0.07));
+    bar.style.width = `${progress.toFixed(1)}%`;
+    if (Date.now() - startedAt > 2600) {
+      title.textContent = '正在统计可用内存';
+      detail.textContent = '等待系统回收闲置内存页并统计整理结果。';
+    } else if (Date.now() - startedAt > 900) {
+      title.textContent = '正在整理闲置工作集';
+      detail.textContent = '逐个整理当前用户可访问的后台进程。';
+    }
+  }, 220);
+
+  try {
+    memoryOptimizeRun = Promise.resolve(window.aether.tools.optimizeMemory());
+    const result = await memoryOptimizeRun;
+    clearInterval(memoryOptimizeTicker);
+    memoryOptimizeTicker = null;
+    const before = Math.max(0, Number(result.beforeFreeBytes) || 0);
+    const after = Math.max(0, Number(result.afterFreeBytes) || 0);
+    const reclaimed = Math.max(0, Number(result.reclaimedBytes) || 0);
+    const trimmedBytes = Math.max(0, Number(result.trimmedBytes) || 0);
+    const trimmed = Math.max(0, Number(result.trimmedProcesses) || 0);
+    const seconds = (Math.max(0, Number(result.elapsedMs) || 0) / 1000).toFixed(1);
+    $('#memoryBeforeFree').textContent = formatBytes(before);
+    $('#memoryAfterFree').textContent = formatBytes(after);
+    $('#memoryTrimmedBytes').textContent = formatBytes(trimmedBytes);
+    $('#memoryTrimmedCount').textContent = `${trimmed} 个`;
+    bar.style.width = '100%';
+    modal.classList.remove('running');
+    modal.classList.add('success');
+    title.textContent = trimmed > 0 || reclaimed > 0 ? '内存优化完成' : '内存已保持轻快';
+    detail.textContent = trimmed > 0 && reclaimed > 0
+      ? `已整理 ${trimmed} 个进程，耗时 ${seconds} 秒；系统可用内存增加 ${formatBytes(reclaimed)}。`
+      : trimmed > 0
+        ? `已整理 ${trimmed} 个进程，耗时 ${seconds} 秒；期间系统可用内存受后台活动影响。`
+        : `当前没有可整理的闲置工作集，耗时 ${seconds} 秒。`;
+    setMemoryOptimizeButton('再次优化');
+    showToast('内存优化完成', trimmedBytes > 0 ? `已整理 ${formatBytes(trimmedBytes)} 工作集` : '当前内存已处于轻快状态');
+  } catch (error) {
+    clearInterval(memoryOptimizeTicker);
+    memoryOptimizeTicker = null;
+    bar.style.width = '100%';
+    modal.classList.remove('running');
+    modal.classList.add('error');
+    title.textContent = '内存优化失败';
+    detail.textContent = error?.message || '未知错误';
+    setMemoryOptimizeButton('重试');
+    showToast('内存优化失败', error?.message || '未知错误', 'error');
+  } finally {
+    memoryOptimizeRun = null;
+  }
 }
 
 async function openJavaTool() {
@@ -5387,6 +5491,7 @@ function bindSettingsEvents() {
   $('#settingConcurrency').addEventListener('input', (event) => { $('#concurrencyValue').textContent = event.target.value; });
   $('#settingConcurrency').addEventListener('change', (event) => saveSettings({ concurrency: Number(event.target.value) }));
   $('#closeOnLaunch').addEventListener('click', () => saveSettings({ closeOnLaunch: !state.settings.closeOnLaunch }));
+  $('#optimizeMemoryBeforeLaunch').addEventListener('click', () => saveSettings({ optimizeMemoryBeforeLaunch: !state.settings.optimizeMemoryBeforeLaunch }));
   $$('[data-pick]').forEach((button) => button.addEventListener('click', async () => {
     try {
       const selected = await window.aether.settings.pickDirectory(button.dataset.pick);
@@ -6920,6 +7025,8 @@ function bindAppEvents() {
   $('#detailWorlds').addEventListener('click', openWorldTools);
   $('#importLocalMods').addEventListener('click', importLocalModsFromDialog);
   $('#toolboxJava').addEventListener('click', openJavaTool);
+  $('#toolboxMemoryOptimize').addEventListener('click', openMemoryOptimizeTool);
+  $('#runMemoryOptimize').addEventListener('click', runMemoryOptimization);
   $('#javaToolList').addEventListener('click', async (event) => {
     const button = event.target.closest('[data-prepare-java]');
     if (!button || button.disabled) return;
