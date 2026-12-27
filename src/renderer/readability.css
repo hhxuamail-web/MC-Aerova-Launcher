@@ -127,3 +127,23 @@
 .seed-map-stage { position: relative; flex: 1 1 auto; min-height: 480px; }
 .seed-map-panel.map-fullscreen .seed-map-viewport { min-height: 0; }
 .seed-map-panel.map-fullscreen .seed-map-stage { min-height: 0; flex: 1; }
+.toolbox-card-icon.memory { color: #79d6ff; border-color: #2e4656; background: #10202a; }
+.memory-optimize-modal { width: min(680px, 100%); height: auto; max-height: calc(100vh - 28px); align-self: center; margin: auto; border-radius: 20px; }
+.memory-optimize-stage { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 18px; border: 1px solid #353535; border-radius: 16px; background: #171717; }
+.memory-optimize-orbit { width: 62px; height: 62px; flex: 0 0 62px; display: grid; place-items: center; border: 1px solid #3d5665; border-radius: 17px; background: #111c24; color: #79d6ff; }
+.memory-optimize-orbit svg { width: 28px; height: 28px; }
+.memory-optimize-modal.running .memory-optimize-orbit svg { animation: spin 1.2s linear infinite; }
+.memory-optimize-modal.success .memory-optimize-orbit { color: #b7f35b; border-color: #405530; background: #172014; }
+.memory-optimize-modal.error .memory-optimize-orbit { color: #ff8d8d; border-color: #573838; background: #211616; }
+.memory-optimize-stage strong { display: block; font-size: 16px; }
+.memory-optimize-stage p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.memory-optimize-progress { height: 8px; margin-top: 14px; overflow: hidden; border-radius: 99px; background: #222; }
+.memory-optimize-progress i { display: block; width: 0; height: 100%; border-radius: inherit; background: #79d6ff; transition: width .24s ease; }
+.memory-optimize-modal.success .memory-optimize-progress i { background: #b7f35b; }
+.memory-optimize-modal.error .memory-optimize-progress i { background: #ff8d8d; }
+.memory-optimize-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.memory-optimize-stats > div { min-width: 0; padding: 13px; border: 1px solid #353535; border-radius: 13px; background: #171717; }
+.memory-optimize-stats small { display: block; color: var(--muted); font-size: 10.5px; }
+.memory-optimize-stats strong { display: block; margin-top: 5px; overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.memory-optimize-modal .tool-feature-actions { margin-top: 16px; }
+@media (max-width: 640px) { .memory-optimize-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

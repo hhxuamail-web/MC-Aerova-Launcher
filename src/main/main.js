@@ -21,6 +21,7 @@ const { MinecraftService, safeName } = require('./minecraft');
 const { ModrinthService } = require('./modrinth');
 const { AccountService } = require('./accounts');
 const { fetchImageDataUrl } = require('./images');
+const { optimizeMemory } = require('./memory-optimizer');
 const { SEED_MAP_ISOLATION_SCRIPT } = require('./seed-map');
 const { MultiplayerService } = require('./multiplayer');
 const { pingMinecraftServer } = require('./server-ping');
@@ -162,12 +163,23 @@ async function launchTrackedInstance(id, overrides = {}) {
     loader: instance.loader
   });
   try {
+    await optimizeMemoryBeforeLaunchIfEnabled();
     const result = await minecraft.launchInstance(id, { overrides: overrides || {} });
     if (settingsStore.get('closeOnLaunch')) mainWindow?.minimize();
     return result;
   } catch (error) {
     if (session?.id) playHistory?.cancel(session.id);
     throw error;
+  }
+}
+
+async function optimizeMemoryBeforeLaunchIfEnabled() {
+  if (!settingsStore.get('optimizeMemoryBeforeLaunch')) return;
+  try {
+    const optimized = await optimizeMemory();
+    startupLog('memory-optimize-before-launch', optimized);
+  } catch (error) {
+    startupLog('memory-optimize-before-launch-failed', error.message);
   }
 }
 
@@ -546,6 +558,12 @@ function createWindow() {
                           ? "(async()=>{await refreshInstances(); window.__toolDebug={count:state.instances.length,ids:state.instances.map(i=>i.id)}; navigate('tools'); await openSafeModeTool(); window.__toolDebug.value=$('#safeModeInstance').value; window.__toolDebug.options=[...$('#safeModeInstance').options].map(o=>({value:o.value,text:o.textContent})); await new Promise(r=>setTimeout(r,700));})();"
 : screenshotPage === 'world-vault-tool'
                           ? "(async()=>{await refreshInstances(); navigate('tools'); await openWorldVaultTool(); await new Promise(r=>setTimeout(r,700));})();"
+: screenshotPage === 'memory-optimize-tool'
+                          ? "(async()=>{navigate('tools'); openMemoryOptimizeTool(); await new Promise(r=>setTimeout(r,500));})();"
+: screenshotPage === 'memory-optimize-result'
+                          ? "(async()=>{navigate('tools'); openMemoryOptimizeTool(); await runMemoryOptimization(); await new Promise(r=>setTimeout(r,500));})();"
+: screenshotPage === 'memory-settings'
+                          ? "(async()=>{navigate('settings'); await new Promise(r=>setTimeout(r,250)); $('#optimizeMemoryBeforeLaunch')?.closest('.switch-row')?.scrollIntoView({block:'center'}); await new Promise(r=>setTimeout(r,350));})();"
 : screenshotPage === 'server-builder-tool'
                           ? "(async()=>{await refreshInstances(); navigate('tools'); await openServerBuilderTool(); await new Promise(r=>setTimeout(r,700));})();"
 : screenshotPage === 'server-manager-tool'
@@ -791,7 +809,10 @@ function registerIpc() {
   ipcMain.handle('instances:safe-mode-status', async (_event, id) => minecraft.getSafeModeStatus(id));
   ipcMain.handle('instances:disable-mods', async (_event, id) => minecraft.disableInstanceMods(id));
   ipcMain.handle('instances:restore-mods', async (_event, id) => minecraft.restoreInstanceMods(id));
-  ipcMain.handle('instances:launch-safe-mode', async (_event, id, overrides) => minecraft.launchInstanceSafeMode(id, overrides || {}));
+  ipcMain.handle('instances:launch-safe-mode', async (_event, id, overrides) => {
+    await optimizeMemoryBeforeLaunchIfEnabled();
+    return minecraft.launchInstanceSafeMode(id, overrides || {});
+  });
   ipcMain.handle('instances:seed-info', async (_event, value) => minecraft.seedInfo(value));
   ipcMain.handle('instances:set-mod-enabled', async (_event, id, fileName, enabled) => minecraft.setInstanceModEnabled(id, fileName, enabled));
   ipcMain.handle('instances:delete-mod', async (_event, id, fileName) => minecraft.deleteInstanceMod(id, fileName));
@@ -812,7 +833,7 @@ function registerIpc() {
   });
 
   ipcMain.handle('settings:update', async (_event, patch) => {
-    const allowed = ['playerName', 'downloadSource', 'customMirror', 'gameDirectory', 'javaPath', 'maxMemory', 'minMemory', 'closeOnLaunch', 'concurrency', 'themeColor', 'multiplayerServerAddress'];
+    const allowed = ['playerName', 'downloadSource', 'customMirror', 'gameDirectory', 'javaPath', 'maxMemory', 'minMemory', 'closeOnLaunch', 'optimizeMemoryBeforeLaunch', 'concurrency', 'themeColor', 'multiplayerServerAddress'];
     const safePatch = {};
     for (const key of allowed) {
       if (Object.prototype.hasOwnProperty.call(patch || {}, key)) safePatch[key] = patch[key];
@@ -820,6 +841,7 @@ function registerIpc() {
     if (safePatch.maxMemory) safePatch.maxMemory = Math.max(512, Math.min(32768, Number(safePatch.maxMemory)));
     if (safePatch.minMemory) safePatch.minMemory = Math.max(256, Math.min(8192, Number(safePatch.minMemory)));
     if (safePatch.concurrency) safePatch.concurrency = Math.max(1, Math.min(32, Number(safePatch.concurrency)));
+    if (Object.prototype.hasOwnProperty.call(safePatch, 'optimizeMemoryBeforeLaunch')) safePatch.optimizeMemoryBeforeLaunch = Boolean(safePatch.optimizeMemoryBeforeLaunch);
     if (safePatch.downloadSource && !['auto', 'official', 'bmclapi', 'custom'].includes(safePatch.downloadSource)) {
       delete safePatch.downloadSource;
     }
@@ -864,6 +886,7 @@ function registerIpc() {
       return { ok: false, error: error.message };
     }
   });
+  ipcMain.handle('tools:optimize-memory', async () => optimizeMemory());
   ipcMain.handle('tools:ping-server', async (_event, address) => pingMinecraftServer(address));
   ipcMain.handle('tools:list-servers', async () => minecraft.listMinecraftServers());
   ipcMain.handle('tools:create-server', async (_event, payload) => minecraft.createMinecraftServer(payload || {}));

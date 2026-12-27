@@ -1,5 +1,5 @@
 #define MyAppName "风满启动器"
-#define MyAppVersion "2.1.1"
+#define MyAppVersion "2.1.2"
 #define MyAppPublisher "风满 Aerova"
 #define MyAppExeName "风满启动器.exe"
 #define MyAppId "{{A83D6876-73B7-49E3-9F62-4ACB69D4EF13}"
@@ -30,8 +30,8 @@ AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 AppCopyright=Copyright (C) 2026 风满 Aerova
-VersionInfoVersion=2.1.1.0
-VersionInfoProductVersion=2.1.1.0
+VersionInfoVersion=2.1.2.0
+VersionInfoProductVersion=2.1.2.0
 VersionInfoProductName={#MyAppName}
 VersionInfoDescription={#MyAppName} official installer
 DefaultDirName={#MyDefaultDir}

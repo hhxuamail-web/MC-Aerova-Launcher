@@ -1,7 +1,7 @@
 {
   "name": "fengman-aerova",
-  "version": "2.1.1",
-  "description": "风满启动器 Aerova 2.1.1 - a refined Windows Minecraft launcher with the Hui Feng identity, unified Download Center, compact content filters, premium studio interface, and verified in-app updates.",
+  "version": "2.1.2",
+  "description": "风满启动器 Aerova 2.1.2 - a refined Windows Minecraft launcher with the Hui Feng identity, unified Download Center, PCL-style memory optimization, premium studio interface, and verified in-app updates.",
   "main": "src/main/main.js",
   "author": "风满 Aerova",
   "license": "MIT",
@@ -16,7 +16,7 @@
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",
-    "check": "node --check src/main/main.js && node --check src/main/accounts.js && node --check src/main/download.js && node --check src/main/download-engine.js && node --check src/main/download-inventory.js && node --check src/main/images.js && node --check src/main/minecraft.js && node --check src/main/mirror.js && node --check src/main/multiplayer.js && node --check src/main/modrinth.js && node --check src/main/seed-map.js && node --check src/main/server-list.js && node --check src/main/server-ping.js && node --check src/main/store.js && node --check src/main/tasks.js && node --check src/main/update-service.js && node --check src/preload.js && node --check src/renderer/task-coalescer.js && node --check src/renderer/renderer.js",
+    "check": "node --check src/main/main.js && node --check src/main/accounts.js && node --check src/main/download.js && node --check src/main/download-engine.js && node --check src/main/download-inventory.js && node --check src/main/images.js && node --check src/main/memory-optimizer.js && node --check src/main/minecraft.js && node --check src/main/mirror.js && node --check src/main/multiplayer.js && node --check src/main/modrinth.js && node --check src/main/seed-map.js && node --check src/main/server-list.js && node --check src/main/server-ping.js && node --check src/main/store.js && node --check src/main/tasks.js && node --check src/main/update-service.js && node --check src/preload.js && node --check src/renderer/task-coalescer.js && node --check src/renderer/renderer.js",
     "test:catalog": "node scripts/test-download-catalog.js",
     "test:all-versions": "node scripts/test-all-version-metadata.js",
     "test:concurrent": "node scripts/test-concurrent-downloads.js",
@@ -38,6 +38,7 @@
     "test:health-repair": "node scripts/test-health-repair.js",
     "test:server-builder": "node scripts/test-server-builder.js",
     "test:server-manager": "node scripts/test-server-manager.js",
+    "test:memory-optimizer": "node scripts/test-memory-optimizer.js",
     "test:pause-resume": "node scripts/test-pause-resume-download.js",
     "test:auto-source": "node scripts/test-auto-source-download.js",
     "test:electron-sources": "electron scripts/test-electron-sources.js",
