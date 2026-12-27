@@ -147,3 +147,4 @@
 .memory-optimize-stats strong { display: block; margin-top: 5px; overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
 .memory-optimize-modal .tool-feature-actions { margin-top: 16px; }
 @media (max-width: 640px) { .memory-optimize-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#updateModal .update-modal { zoom: 0.7; }
