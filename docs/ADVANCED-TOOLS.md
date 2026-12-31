@@ -1,5 +1,21 @@
 # Aether Advanced Toolbox
 
+## Workbench Component Navigation and Standalone Pages
+
+- The Toolbox uses a component-style **Tool Overview cards + standalone feature pages** structure without a duplicate top tab bar. Tool Overview contains six cards: Java Runtime, Launch Log Diagnosis, Safe Mode Launch, Memory Optimization, World Time Machine, and Seed Explorer.
+- Click a component card to open its feature page. Each page has a **Back to Toolbox** button in the top-right corner, and `Esc` or `Alt + Left` also returns to Tool Overview.
+- Every feature opens as its own page rather than a dialog; entering from the Instance Library, world list, or command palette automatically opens the matching workbench page.
+- Tool Overview includes all six feature cards, including the Seed Explorer preview card that jumps straight to the seed workbench.
+
+## Seed Explorer
+
+- Accepts numeric and text seeds, converts text seeds to stable numeric seeds, and supports random seed generation.
+- Lets users choose a Minecraft Java release platform; changing the version reloads the current seed map.
+- Stores recently used seeds and supports favorites, reloading, removing one entry, or clearing history.
+- Searches biomes and structures inside the map, with quick searches for villages, strongholds, ancient cities, and trial chambers plus a color-coded biome list.
+- The toolbar provides favorite, copy, share link, zoom, in-app fullscreen, and open-in-browser actions, with a slow-loading status hint.
+- Exiting fullscreen or switching to another workbench page restores the normal layout while keeping saved seed favorites.
+
 ## Memory Optimization
 
 - Opens from **Toolbox → Memory Optimize**, or search for **Memory Optimize** with `Ctrl + K`.

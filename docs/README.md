@@ -1,12 +1,12 @@
-# Fengman Aerova Launcher 2.1.3
+# Fengman Aerova Launcher 2.1.4
 
 **A more complete, dependable, and practical Minecraft Java launcher**
 
 Fengman Aerova is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
 
-Version 2.1.3 continues the Fengman / Aerova identity with the Hui Feng (Turning) folded-ribbon A mark, a deep indigo and teal palette, and the brand line “Wind on the mountain. A moment just before fullness.” The brand spans the title bar, Home, Settings, instance setup, application icon, installer, and uninstaller. It keeps the PCL-style memory optimizer and scales the Update Available dialog to 70% of its previous size.
+Version 2.1.4 continues the Fengman / Aerova identity and rebuilds the Toolbox as standalone component pages without a duplicate top tab bar. Seed Explorer gains history, favorites, and quick searches; the Download Center now uses a “Download Center / current section title” hierarchy with rebalanced stats and download actions; major page headings are reduced globally.
 
-> Version note: 2.1.3 is the current maintenance release of Fengman Aerova, focused on a more compact Update Available dialog at 70% scale.
+> Version note: 2.1.4 is the current feature release of Fengman Aerova, focused on the component Toolbox, Seed Explorer redesign, and Download Center header re-layout.
 
 ## Highlights
 
@@ -57,6 +57,8 @@ Version 2.1.3 continues the Fengman / Aerova identity with the Hui Feng (Turning
 
 ### Advanced toolbox
 
+- **Component workbench**: Tool Overview contains six component cards — Java Runtime, Launch Log Diagnosis, Safe Mode Launch, Memory Optimization, World Time Machine, and Seed Explorer. Each opens as a standalone page rather than a dialog, with a Back to Toolbox button and `Esc` / `Alt + Left` shortcuts.
+- **Seed Explorer**: recent seeds, favorites, version switching, quick biome and structure searches, zoom, copy, share link, in-app fullscreen, and open-in-browser actions.
 - **Memory Optimization**: trims the idle working sets of background processes accessible to the current user without terminating programs or modifying game files, then reports before/after available memory, working-set memory trimmed, trimmed process count, and elapsed time. An optional pre-launch pass is available in Settings.
 - **Safe Mode Launch**: temporarily removes mods and restores them after game exit.
 - **World Time Machine**: backs up all worlds and restores individual snapshots with a safety backup.
@@ -69,6 +71,7 @@ Version 2.1.3 continues the Fengman / Aerova identity with the Hui Feng (Turning
 - 16 themes with theme-aware cards and controls.
 - Microsoft YaHei for UI text and Times New Roman for decorative English labels.
 - Unified Graphite Studio visual system across Home, Instance Library, Download Center, Multiplayer, Toolbox, and Settings.
+- Major page headings, tool page titles, and dialog titles are reduced globally for a tighter reading rhythm.
 - Fixed left navigation rail, global command palette with `Ctrl + K`, and a quick launch dashboard on the home page.
 - The home page now uses time-aware greetings, an immersive launch surface, icon-led metric cards, and stronger continue-playing and discovery paths.
 - Instance cards derive their accent line and ambient color from each instance palette, while the Download Center uses its own hero header.
@@ -77,13 +80,13 @@ Version 2.1.3 continues the Fengman / Aerova identity with the Hui Feng (Turning
 - The Multiplayer section uses a balanced two-column room workspace, structured onboarding, and unified saved-server forms; the Servers tab no longer shows the Terracotta provider card.
 - Every Download Center search field, select, filter label, and action bar now uses a compact height; all five data-pack filters stay on one row so results reach the first screen sooner.
 - Content cards use equal-height flex layouts with Details and Install actions pinned to the bottom, while titles, authors, and download counts occupy separate lines.
-- The Download Center header and per-library introduction now share one dynamic surface that updates its icon, headline, description, and target status with the selected tab.
+- The Download Center header uses **Download Center** as the overall title and shows the current section title beside it — Game Versions, Modpacks, Mod Center, Resource Packs, Shaders, or Data Packs. Catalog stats sit under the description, while the Download List button and target-instance chip stay on the right.
 - The active pagination page uses a brighter theme gradient, full-opacity text, a luminous border, and a theme-aware glow.
 - A dedicated two-column setup studio for creating instances and right-side workspace panels for dialogs.
 - Larger, higher-contrast controls and clearer card hierarchy for practical daily use.
 - Redesigned instance library, download center, content centers, dialogs, backup flows, and task list.
 - Fully collapsible task window while background work continues in Download List.
-- The title bar clearly identifies **风满启动器 / AEROVA** with the Hui Feng mark; the current version appears in **Settings → Launcher Updates** as `v2.1.3`.
+- The title bar clearly identifies **风满启动器 / AEROVA** with the Hui Feng mark; the current version appears in **Settings → Launcher Updates** as `v2.1.4`.
 - Brand colors are deep indigo `#2D2A57`, teal `#3E8E82`, paper `#F7F3EA`, and deep ink `#27234C`, with reverse and light-teal variants for dark surfaces.
 - The application background is pure black `#000000`; cards, panels, buttons, dialogs, and navigation use flat surfaces with no glow, colored shadow, or radial light pools.
 - Four solid surface levels separate page, panel, nested card, and input controls, with stronger secondary text, headings, borders, and selected states.
@@ -97,7 +100,7 @@ Requirements:
 - Internet access
 - At least 4 GB RAM; 8 GB or more is recommended for large modpacks
 
-1. Run `Fengman-Aerova-2.1.3-setup.exe`.
+1. Run `Fengman-Aerova-2.1.4-setup.exe`.
 2. Choose the installation directory.
 3. Optionally clear old test-build user data; this is disabled by default.
 4. Finish installation and launch Fengman Aerova.
@@ -154,14 +157,14 @@ The legacy folder name is retained internally for compatibility. The visible pro
 ## Official release folder
 
 ```text
-release/Fengman-Aerova-2.1.3
+release/Fengman-Aerova-2.1.4
 ```
 
 It contains:
 
-- `Fengman-Aerova-2.1.3-setup.exe`
+- `Fengman-Aerova-2.1.4-setup.exe`
 - English and Chinese README files
-- English and Chinese 2.1.3 release notes
+- English and Chinese 2.1.4 release notes
 - `SHA256.txt`
 
 ## Verification
@@ -190,7 +193,7 @@ npm run dist
 - [Advanced Toolbox](ADVANCED-TOOLS.md)
 - [Launcher Updates and Publishing](LAUNCHER-UPDATES.md)
 - [Uninstaller](UNINSTALL.md)
-- [2.1.3 release notes](RELEASE-NOTES-2.1.3.md)
+- [2.1.4 release notes](RELEASE-NOTES-2.1.4.md)
 
 ## License
 
