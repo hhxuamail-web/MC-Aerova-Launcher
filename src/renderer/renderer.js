@@ -96,6 +96,10 @@ const state = {
   seedQueryData: null,
   seedEmbeddedUrl: null,
   seedMapPlatform: null,
+  seedMapLoadTimer: null,
+  seedHistory: [],
+  seedFavorites: [],
+  toolsView: 'overview',
   playHistory: [],
   pinnedWorlds: [],
   calendarCursor: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
@@ -122,7 +126,7 @@ const state = {
     savedServers: { instanceId: null, items: [], loading: false, error: '', loaded: false }
   },
   account: { type: 'offline' },
-  launcherVersion: '2.1.3',
+  launcherVersion: '2.1.4',
   updates: {
     data: null,
     checking: false,
@@ -445,7 +449,70 @@ function scrollToList(selector) {
   content.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 }
 
+function clearSeedMapLoadTimer() {
+  if (state.seedMapLoadTimer) {
+    clearTimeout(state.seedMapLoadTimer);
+    state.seedMapLoadTimer = null;
+  }
+}
+
+const TOOL_PAGE_SELECTORS = {
+  overview: '#toolsOverviewView',
+  java: '#toolsJavaView',
+  logs: '#toolsLogsView',
+  safe: '#toolsSafeView',
+  memory: '#toolsMemoryView',
+  vault: '#toolsVaultView',
+  seed: '#toolsSeedView'
+};
+
+function activateToolView(view) {
+  if (view === 'java') {
+    $('#javaToolList').innerHTML = '<div class="backup-empty">正在检测 Java...</div>';
+    $('#javaToolSummary').textContent = '正在扫描 PATH、Java 目录和 Mojang 运行时。';
+    loadJavaRuntimes().then(renderJavaToolList).catch((error) => {
+      $('#javaToolList').innerHTML = `<div class="backup-empty">检测失败：${escapeHtml(error.message)}</div>`;
+    });
+  } else if (view === 'logs') {
+    populateToolLogInstances();
+  } else if (view === 'safe') {
+    const id = populateNamedToolInstanceSelect('safeModeInstance', state.safeMode.instanceId);
+    loadSafeModeStatus(id);
+  } else if (view === 'memory') {
+    if (!memoryOptimizeRun) resetMemoryOptimizeView();
+  } else if (view === 'vault') {
+    const id = populateNamedToolInstanceSelect('worldVaultInstance', state.worldVault.instanceId);
+    if (id) loadWorldVault(id);
+    else renderWorldVault();
+  } else if (view === 'seed') {
+    populateSeedMapVersions();
+    renderSeedCollections();
+  }
+}
+
+function switchToolsView(view = 'overview', { focus = false } = {}) {
+  const next = Object.prototype.hasOwnProperty.call(TOOL_PAGE_SELECTORS, view) ? view : 'overview';
+  state.toolsView = next;
+  $('#toolsBadge')?.classList.toggle('hidden', next !== 'overview');
+  $('#toolboxBack')?.classList.toggle('hidden', next === 'overview');
+  for (const [key, selector] of Object.entries(TOOL_PAGE_SELECTORS)) $(selector)?.classList.toggle('active', key === next);
+  if (next !== 'seed') setSeedMapFullscreen(false);
+  activateToolView(next);
+  if (next === 'seed' && focus) requestAnimationFrame(() => $('#toolSeedInput')?.focus());
+}
+
+function openToolPage(view) {
+  if (!$('#page-tools')?.classList.contains('active')) navigate('tools');
+  switchToolsView(view);
+}
+
+function openSeedExplorer() {
+  openToolPage('seed');
+  requestAnimationFrame(() => $('#toolSeedInput')?.focus());
+}
+
 function resetSeedMapTool() {
+  clearSeedMapLoadTimer();
   state.seedQueryData = null;
   state.seedEmbeddedUrl = null;
   state.seedMapPlatform = null;
@@ -464,15 +531,23 @@ function resetSeedMapTool() {
   $('#seedMapEmpty').classList.remove('hidden');
   $('#seedMapCurrentSeed').textContent = '尚未加载';
   $('#seedMapCurrentVersion').textContent = '选择版本后开始探索';
+  $('#seedToolbarSeed').textContent = '尚未加载';
+  $('#seedToolbarVersion').textContent = '选择版本';
   $('#seedMapCopy').disabled = true;
+  const favorite = $('#seedMapFavorite');
+  favorite?.classList.remove('active');
+  if (favorite?.querySelector('span')) favorite.querySelector('span').textContent = '收藏';
   $('#seedMapStatus').textContent = '输入种子后加载地图；也可从世界列表中直接打开。';
 }
 
 function navigate(page) {
   const toolsPage = $('#page-tools');
-  const leavingTools = page !== 'tools' && toolsPage?.classList.contains('active');
+  const wasOnTools = Boolean(toolsPage?.classList.contains('active'));
+  const enteringTools = page === 'tools' && !wasOnTools;
+  const leavingTools = page !== 'tools' && wasOnTools;
   if (page !== 'tools' && $('.seed-map-panel')?.classList.contains('map-fullscreen')) setSeedMapFullscreen(false);
-  if (page === 'tools' || leavingTools) resetSeedMapTool();
+  if (enteringTools || leavingTools) resetSeedMapTool();
+  if (enteringTools) switchToolsView('overview');
   $$('.nav-item').forEach((item) => item.classList.toggle('active', item.dataset.page === page));
   $$('.page').forEach((section) => section.classList.toggle('active', section.id === `page-${page}`));
   $('.content').scrollTop = 0;
@@ -503,6 +578,7 @@ function commandPaletteCommands() {
     { id: 'action-health', section: '工具', title: '实例体检与修复', subtitle: '检查模组冲突、缺失前置和磁盘占用', icon: 'shield', keywords: 'health scan repair 体检 修复', run: () => openHealthTool($('#toolInstanceSelect')?.value || '') },
     { id: 'action-java', section: '工具', title: 'Java 运行环境', subtitle: '扫描本机 Java 与运行时', icon: 'bolt', keywords: 'java runtime 运行环境', run: () => openJavaTool() },
     { id: 'action-memory', section: '工具', title: '内存优化', subtitle: '整理后台进程闲置内存页，释放可用内存', icon: 'cpu', keywords: 'memory optimize trim ram 内存 优化 清理', run: () => openMemoryOptimizeTool() },
+    { id: 'action-seed', section: '工具', title: '种子探索器', subtitle: '按种子与版本查看地形、群系和结构', icon: 'globe', keywords: 'seed map chunkbase 种子 地图 群系 结构', run: () => openSeedExplorer() },
     { id: 'action-log', section: '工具', title: '启动日志诊断', subtitle: '分析最近一次游戏日志', icon: 'info', keywords: 'log diagnosis crash 日志 崩溃', run: () => openLogTool() },
     { id: 'action-safe', section: '工具', title: '安全模式启动', subtitle: '临时移除模组并自动恢复', icon: 'shield', keywords: 'safe mode mods 安全模式', run: () => openSafeModeTool() },
     { id: 'action-vault', section: '工具', title: '存档时光机', subtitle: '备份和回滚实例世界', icon: 'box', keywords: 'world backup restore 存档 备份 回滚', run: () => openWorldVaultTool() },
@@ -964,7 +1040,6 @@ function applySettingsToUI() {
   renderAccount();
   applyTheme(settings.themeColor);
   $$('#themeOptions button').forEach((button) => button.classList.toggle('active', button.dataset.theme === (settings.themeColor || 'lime')));
-  $('#discoverSource').innerHTML = `<span></span>${escapeHtml(sourceLabels[settings.downloadSource] || '智能测速选源')}`;
   $('#settingPlayerName').value = settings.playerName || '';
   $('#settingJavaPath').value = settings.javaPath || '';
   $('#settingGameDir').value = settings.gameDirectory || '';
@@ -1077,7 +1152,7 @@ function setMemoryOptimizeButton(label, disabled = false) {
 }
 
 function resetMemoryOptimizeView() {
-  const modal = $('#memoryOptimizeModal .memory-optimize-modal');
+  const modal = $('#toolsMemoryView .memory-optimize-panel');
   const bar = $('#memoryOptimizeProgressBar');
   if (!modal || !bar) return;
   modal.classList.remove('running', 'success', 'error');
@@ -1094,13 +1169,12 @@ function resetMemoryOptimizeView() {
 }
 
 function openMemoryOptimizeTool() {
-  if (!memoryOptimizeRun) resetMemoryOptimizeView();
-  openModal('memoryOptimizeModal');
+  openToolPage('memory');
 }
 
 async function runMemoryOptimization() {
   if (memoryOptimizeRun) return;
-  const modal = $('#memoryOptimizeModal .memory-optimize-modal');
+  const modal = $('#toolsMemoryView .memory-optimize-panel');
   const bar = $('#memoryOptimizeProgressBar');
   const title = $('#memoryOptimizeTitle');
   const detail = $('#memoryOptimizeDetail');
@@ -1169,11 +1243,7 @@ async function runMemoryOptimization() {
 }
 
 async function openJavaTool() {
-  openModal('javaToolModal');
-  $('#javaToolList').innerHTML = '<div class="backup-empty">正在检测 Java...</div>';
-  $('#javaToolSummary').textContent = '正在扫描 PATH、Java 目录和 Mojang 运行时。';
-  await loadJavaRuntimes();
-  renderJavaToolList();
+  openToolPage('java');
 }
 
 function populateToolLogInstances() {
@@ -1187,12 +1257,7 @@ function populateToolLogInstances() {
 }
 
 function openLogTool() {
-  populateToolLogInstances();
-  if (!state.instances.length) {
-    showToast('还没有实例', '创建实例后才能分析启动日志', 'error');
-    return;
-  }
-  openModal('logToolModal');
+  openToolPage('logs');
 }
 
 async function runLogTool() {
@@ -1201,8 +1266,13 @@ async function runLogTool() {
     showToast('请选择实例', '', 'error');
     return;
   }
-  closeModal('logToolModal');
-  await openCrashDiagnosis(id);
+  const button = $('#runToolLog');
+  button.disabled = true;
+  try {
+    await openCrashDiagnosis(id);
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function populateHealthInstances(preferredId = '') {
@@ -1518,7 +1588,13 @@ function renderSafeModeStatus(status) {
 
 async function loadSafeModeStatus(id) {
   state.safeMode.instanceId = id;
-  if (!id) return;
+  if (!id) {
+    $('#safeModeStatus').classList.remove('active');
+    $('#safeModeStatus').innerHTML = '<span><svg><use href="#i-shield"/></svg></span><div><strong>等待选择实例</strong><p>创建实例后即可检查模组状态并使用安全模式。</p></div>';
+    $('#safeModeRestore').disabled = true;
+    $('#safeModeLaunch').disabled = true;
+    return;
+  }
   state.safeMode.loading = true;
   $('#safeModeStatus').innerHTML = '<span><span class="mod-spinner"></span></span><div><strong>正在检查模组状态</strong><p>读取实例与临时禁用目录...</p></div>';
   try {
@@ -1534,13 +1610,7 @@ async function loadSafeModeStatus(id) {
 }
 
 async function openSafeModeTool() {
-  if (!state.instances.length) {
-    showToast('还没有实例', '创建实例后才能使用安全模式', 'error');
-    return;
-  }
-  const id = populateNamedToolInstanceSelect('safeModeInstance', state.safeMode.instanceId);
-  openModal('safeModeModal');
-  await loadSafeModeStatus(id);
+  openToolPage('safe');
 }
 
 async function launchSafeModeFromTool() {
@@ -1551,8 +1621,8 @@ async function launchSafeModeFromTool() {
   button.textContent = '正在准备安全模式...';
   try {
     const result = await window.aether.instances.launchSafeMode(id, {});
-    closeModal('safeModeModal');
     showToast('已进入安全模式', result.autoRestore ? '游戏退出后会自动恢复全部模组' : '当前模组已处于安全模式禁用的状态');
+    await loadSafeModeStatus(id);
   } catch (error) {
     showToast('安全模式启动失败', error.message, 'error');
     await loadSafeModeStatus(id);
@@ -1580,11 +1650,13 @@ function renderWorldVault() {
   const summary = $('#worldVaultSummary');
   const list = $('#worldVaultList');
   if (!vault.instanceId) {
+    $('#worldVaultBackupAll').disabled = true;
     summary.innerHTML = '<strong>等待选择实例</strong><small>选择实例后读取存档与历史快照。</small>';
     list.innerHTML = '<div class="backup-empty">暂无快照</div>';
     return;
   }
   const instance = state.instances.find((item) => item.id === vault.instanceId);
+  $('#worldVaultBackupAll').disabled = !instance;
   summary.innerHTML = `<strong>${escapeHtml(instance?.name || '实例')}</strong><small>${vault.worlds.length} 个世界 · ${vault.backups.length} 份历史快照</small>`;
   if (!vault.backups.length) {
     list.innerHTML = '<div class="backup-empty"><strong>还没有存档快照</strong><p>点击“备份全部世界”创建第一组时光机快照。</p></div>';
@@ -1599,9 +1671,16 @@ function renderWorldVault() {
 }
 
 async function loadWorldVault(id = $('#worldVaultInstance').value) {
-  if (!id) return;
+  if (!id) {
+    state.worldVault.instanceId = '';
+    state.worldVault.worlds = [];
+    state.worldVault.backups = [];
+    renderWorldVault();
+    return;
+  }
   state.worldVault.instanceId = id;
   state.worldVault.loading = true;
+  $('#worldVaultBackupAll').disabled = true;
   $('#worldVaultList').innerHTML = '<div class="backup-empty">正在读取世界与历史快照...</div>';
   try {
     const [worlds, backupData] = await Promise.all([
@@ -1615,17 +1694,12 @@ async function loadWorldVault(id = $('#worldVaultInstance').value) {
     $('#worldVaultList').innerHTML = `<div class="backup-empty">读取失败：${escapeHtml(error.message)}</div>`;
   } finally {
     state.worldVault.loading = false;
+    $('#worldVaultBackupAll').disabled = !state.worldVault.instanceId || !state.instances.some((item) => item.id === state.worldVault.instanceId);
   }
 }
 
 async function openWorldVaultTool() {
-  if (!state.instances.length) {
-    showToast('还没有实例', '创建世界后才能使用存档时光机', 'error');
-    return;
-  }
-  const id = populateNamedToolInstanceSelect('worldVaultInstance', state.worldVault.instanceId);
-  openModal('worldVaultModal');
-  await loadWorldVault(id);
+  openToolPage('vault');
 }
 
 async function backupAllVaultWorlds() {
@@ -2728,11 +2802,15 @@ function renderCrashDiagnosis(result) {
   const suggestions = result.suggestions || [];
   $('#diagnosticSuggestions').innerHTML = suggestions.length ? suggestions.map((item) => '<li>' + escapeHtml(item) + '</li>').join('') : '<li>展开日志并查找第一条 Exception 或 Caused by。</li>';
   $('#diagnosticLog').textContent = result.excerpt || '日志中没有可显示的诊断片段。';
-  openModal('diagnosticModal');
+  switchToolsView('logs');
 }
 
 async function openCrashDiagnosis(instanceId, code = null) {
   try {
+    openToolPage('logs');
+    populateToolLogInstances();
+    const select = $('#toolLogInstance');
+    if (select && instanceId && [...select.options].some((option) => option.value === instanceId)) select.value = instanceId;
     const result = await window.aether.instances.diagnose(instanceId, code);
     renderCrashDiagnosis(result);
   } catch (error) {
@@ -2803,16 +2881,170 @@ function renderWorldList() {
   }).join('');
 }
 
+const SEED_HISTORY_KEY = 'fengman-aerova.seed-history.v1';
+const SEED_FAVORITES_KEY = 'fengman-aerova.seed-favorites.v1';
+const SEED_HISTORY_LIMIT = 8;
+const SEED_FAVORITES_LIMIT = 12;
+
+function seedVersionLabel(platform) {
+  const value = String(platform || '');
+  const option = [...($('#toolSeedVersion')?.options || [])].find((item) => item.value === value);
+  if (option) return option.textContent.replace(/\s*·\s*最新$/, '');
+  return value.startsWith('java_') ? 'Java ' + value.slice(5).replace(/_/g, '.') : 'Java 26.3';
+}
+
+function setSeedMapSummary(seed, platform) {
+  const value = seed || '尚未加载';
+  const version = platform ? seedVersionLabel(platform) : '选择版本';
+  $('#seedMapCurrentSeed').textContent = value;
+  $('#seedMapCurrentVersion').textContent = version;
+  $('#seedToolbarSeed').textContent = value;
+  $('#seedToolbarVersion').textContent = version;
+}
+
 function populateSeedMapVersions() {
   const select = $('#toolSeedVersion');
-  if (!select || !state.versions.length) return;
+  if (!select) return;
+  if (!state.versions.length) {
+    $('#seedVersionMeta').textContent = 'Java 正式版';
+    return;
+  }
   const current = select.value;
+  const currentOption = select.selectedOptions?.[0];
+  const latestRelease = state.latest?.release || '';
   const releases = state.versions.filter((version) => version.type === 'release');
-  const values = releases.map((version) => ({ value: 'java_' + version.id.replace(/\./g, '_'), label: 'Java ' + version.id }));
+  const values = releases.map((version) => ({
+    value: 'java_' + version.id.replace(/\./g, '_'),
+    label: 'Java ' + version.id + (version.id === latestRelease ? ' · 最新' : '')
+  }));
   if (!values.some((item) => item.value === 'java_26_3')) values.unshift({ value: 'java_26_3', label: 'Java 26.3' });
-  select.innerHTML = values.map((item) => '<option value="' + item.value + '">' + escapeHtml(item.label) + '</option>').join('');
-  if (values.some((item) => item.value === current)) select.value = current;
-  else select.value = values[0]?.value || 'java_26_3';
+  if (current && !values.some((item) => item.value === current)) {
+    values.push({ value: current, label: currentOption?.textContent || seedVersionLabel(current) });
+  }
+  select.innerHTML = values.map((item) => '<option value="' + escapeHtml(item.value) + '">' + escapeHtml(item.label) + '</option>').join('');
+  select.value = values.some((item) => item.value === current) ? current : values[0]?.value || 'java_26_3';
+  $('#seedVersionMeta').textContent = '正式版 · ' + releases.length + ' 个版本';
+}
+
+function readStoredSeedList(key, limit) {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+    if (!Array.isArray(parsed)) return [];
+    const result = [];
+    for (const raw of parsed) {
+      const item = {
+        seed: String(raw?.seed || raw?.normalizedSeed || '').trim(),
+        normalizedSeed: String(raw?.normalizedSeed || '').trim(),
+        platform: String(raw?.platform || 'java_26_3'),
+        updatedAt: Number(raw?.updatedAt) || 0
+      };
+      if (!item.seed || !item.normalizedSeed) continue;
+      if (result.some((entry) => entry.normalizedSeed === item.normalizedSeed && entry.platform === item.platform)) continue;
+      result.push(item);
+      if (result.length >= limit) break;
+    }
+    return result;
+  } catch {
+    return [];
+  }
+}
+
+function saveSeedCollections() {
+  try {
+    localStorage.setItem(SEED_HISTORY_KEY, JSON.stringify(state.seedHistory));
+    localStorage.setItem(SEED_FAVORITES_KEY, JSON.stringify(state.seedFavorites));
+  } catch {}
+}
+
+function loadSeedCollections() {
+  state.seedHistory = readStoredSeedList(SEED_HISTORY_KEY, SEED_HISTORY_LIMIT);
+  state.seedFavorites = readStoredSeedList(SEED_FAVORITES_KEY, SEED_FAVORITES_LIMIT);
+  renderSeedCollections();
+}
+
+function currentSeedFavoriteIndex() {
+  const data = state.seedQueryData;
+  if (!data) return -1;
+  const platform = state.seedMapPlatform || $('#toolSeedVersion')?.value || '';
+  return state.seedFavorites.findIndex((item) => item.normalizedSeed === data.normalizedSeed && item.platform === platform);
+}
+
+function renderSeedCollections() {
+  const renderItems = (items, kind) => items.map((item, index) => {
+    const version = seedVersionLabel(item.platform);
+    const value = item.seed || item.normalizedSeed;
+    return `<div class="seed-history-item"><button class="seed-collection-main" type="button" data-seed-${kind}-use="${index}" title="加载 ${escapeHtml(value)} · ${escapeHtml(version)}"><strong>${escapeHtml(value)}</strong><small>${escapeHtml(version)}</small></button><button class="seed-collection-remove" type="button" data-seed-${kind}-remove="${index}" aria-label="移除 ${escapeHtml(value)}">×</button></div>`;
+  }).join('');
+  const history = state.seedHistory || [];
+  const favorites = state.seedFavorites || [];
+  $('#seedHistoryList').innerHTML = history.length ? renderItems(history, 'history') : '<span class="seed-collection-empty">还没有探索记录</span>';
+  $('#seedFavoriteList').innerHTML = favorites.length ? renderItems(favorites, 'favorite') : '<span class="seed-collection-empty">收藏后会固定在这里</span>';
+  $('#seedFavoriteCount').textContent = String(favorites.length);
+  $('#seedHistoryClear').disabled = !history.length;
+  const favorite = $('#seedMapFavorite');
+  if (favorite) {
+    const active = currentSeedFavoriteIndex() >= 0;
+    favorite.classList.toggle('active', active);
+    if (favorite.querySelector('span')) favorite.querySelector('span').textContent = active ? '已收藏' : '收藏';
+  }
+}
+
+function rememberSeed(info, platform) {
+  const entry = {
+    seed: info.seedText || info.normalizedSeed,
+    normalizedSeed: info.normalizedSeed,
+    platform,
+    updatedAt: Date.now()
+  };
+  state.seedHistory = [entry, ...state.seedHistory.filter((item) => !(item.normalizedSeed === entry.normalizedSeed && item.platform === platform))].slice(0, SEED_HISTORY_LIMIT);
+  saveSeedCollections();
+  renderSeedCollections();
+}
+
+function toggleCurrentSeedFavorite() {
+  if (!state.seedQueryData) {
+    showToast('还没有种子地图', '先加载一个种子后再收藏', 'error');
+    return;
+  }
+  const platform = state.seedMapPlatform || $('#toolSeedVersion').value;
+  const existing = currentSeedFavoriteIndex();
+  if (existing >= 0) {
+    state.seedFavorites.splice(existing, 1);
+    showToast('已取消收藏', state.seedQueryData.normalizedSeed);
+  } else {
+    state.seedFavorites.unshift({
+      seed: state.seedQueryData.seedText || state.seedQueryData.normalizedSeed,
+      normalizedSeed: state.seedQueryData.normalizedSeed,
+      platform,
+      updatedAt: Date.now()
+    });
+    state.seedFavorites = state.seedFavorites.slice(0, SEED_FAVORITES_LIMIT);
+    showToast('已收藏种子', state.seedQueryData.normalizedSeed);
+  }
+  saveSeedCollections();
+  renderSeedCollections();
+}
+
+function loadSeedCollectionEntry(kind, index) {
+  const list = kind === 'favorite' ? state.seedFavorites : state.seedHistory;
+  const entry = list[Number(index)];
+  if (!entry) return;
+  const select = $('#toolSeedVersion');
+  if (select && entry.platform && ![...select.options].some((option) => option.value === entry.platform)) {
+    select.insertAdjacentHTML('beforeend', '<option value="' + escapeHtml(entry.platform) + '">' + escapeHtml(seedVersionLabel(entry.platform)) + '</option>');
+  }
+  if (select && entry.platform) select.value = entry.platform;
+  $('#toolSeedInput').value = entry.seed || entry.normalizedSeed;
+  queryEmbeddedSeedMap($('#toolSeedInput').value);
+}
+
+function removeSeedCollectionEntry(kind, index) {
+  const list = kind === 'favorite' ? state.seedFavorites : state.seedHistory;
+  const position = Number(index);
+  if (!Number.isInteger(position) || position < 0 || position >= list.length) return;
+  list.splice(position, 1);
+  saveSeedCollections();
+  renderSeedCollections();
 }
 
 function populateToolInstanceSelect() {
@@ -2840,15 +3072,27 @@ function setSeedMapLoading(message = '正在拼合世界', detail = '同步地�
   $('#seedMapRetry').classList.toggle('hidden', !error);
 }
 
+function beginSeedMapLoadTimer() {
+  clearSeedMapLoadTimer();
+  state.seedMapLoadTimer = setTimeout(() => {
+    state.seedMapLoadTimer = null;
+    if (!state.seedQueryData || $('#seedMapLoading')?.classList.contains('hidden')) return;
+    setSeedMapLoading('仍在加载种子地图', 'Chunkbase 响应较慢，可继续等待或使用右上角“浏览器”打开');
+  }, 9000);
+}
+
 function setSeedMapReady() {
+  clearSeedMapLoadTimer();
   $('#seedMapLoading').classList.add('hidden');
   $('#seedMapLoading').classList.remove('error');
   if (state.seedQueryData) {
     $('#seedMapStatus').textContent = '地图已就绪 · ' + state.seedQueryData.normalizedSeed + ' · ' + ($('#toolSeedVersion').selectedOptions?.[0]?.textContent || '');
+    renderSeedCollections();
   }
 }
 
 function setSeedMapError(message) {
+  clearSeedMapLoadTimer();
   setSeedMapLoading('地图未能加载', message || '请检查网络后重试', true);
   $('#seedMapStatus').textContent = '地图加载失败 · ' + (message || '网络错误');
 }
@@ -2860,6 +3104,8 @@ function randomSeedValue() {
 }
 
 async function queryEmbeddedSeedMap(value) {
+  if (!$('#page-tools')?.classList.contains('active')) navigate('tools');
+  switchToolsView('seed');
   populateSeedMapVersions();
   const input = String(value ?? $('#toolSeedInput').value).trim();
   if (!input) {
@@ -2870,17 +3116,18 @@ async function queryEmbeddedSeedMap(value) {
   button.disabled = true;
   try {
     const info = await window.aether.instances.seedInfo(input);
+    const platform = $('#toolSeedVersion').value || 'java_26_3';
     state.seedQueryData = info;
     $('#toolSeedInput').value = input;
     $('#seedMapEmpty').classList.add('hidden');
-    $('#seedMapCurrentSeed').textContent = info.normalizedSeed;
-    $('#seedMapCurrentVersion').textContent = $('#toolSeedVersion').selectedOptions?.[0]?.textContent || 'Minecraft Java';
+    setSeedMapSummary(info.normalizedSeed, platform);
     $('#seedMapCopy').disabled = false;
     $('#seedMapStatus').textContent = '正在加载种子地图 · ' + info.normalizedSeed;
-    const platform = $('#toolSeedVersion').value || 'java_26_3';
     state.seedMapPlatform = platform;
     state.seedEmbeddedUrl = info.chunkbaseUrl + '&platform=' + encodeURIComponent(platform) + '&dimension=overworld';
     setSeedMapLoading('正在拼合世界', '载入种子 ' + info.normalizedSeed + ' 的地形与结构图层');
+    beginSeedMapLoadTimer();
+    rememberSeed(info, platform);
     $('#seedMapFrame').src = state.seedEmbeddedUrl;
     setTimeout(() => window.aether.system.isolateSeedMap().catch(() => {}), 1200);
   } catch (error) {
@@ -2941,6 +3188,7 @@ async function searchSeedMapFeatures() {
 }
 
 async function openEmbeddedSeedMap(seed, mcVersion = null) {
+  closeModal('worldsModal');
   navigate('tools');
   if (mcVersion) {
     const value = 'java_' + String(mcVersion).replace(/\./g, '_');
@@ -4962,36 +5210,36 @@ function switchDiscoverTab(tab) {
   const discoverHeaders = {
     versions: {
       icon: 'download',
-      headline: '选择并安装游戏版本',
+      headline: '游戏版本',
       subtitle: '浏览完整 Minecraft 版本目录，校验运行环境后从外部镜像创建实例。'
     },
     modpacks: {
       icon: 'cube',
-      headline: '一次装好整套冒险',
+      headline: '整合包市场',
       subtitle: '按游戏版本、加载器与玩法筛选整合包，选择具体版本后准备完整实例。',
       target: ['整合包市场', '按所选条件筛选兼容项目']
     },
     mods: {
       icon: 'box',
-      headline: '从一个想法，找到整套兼容模组',
+      headline: '模组中心',
       subtitle: '按目标实例筛选真实可安装版本，查看前置依赖后再下载；来源与下载量直接来自 Modrinth。',
       target: ['选择目标实例', '版本与加载器将自动匹配']
     },
     resourcepacks: {
       icon: 'grid',
-      headline: '换一套方块外观',
+      headline: '资源包',
       subtitle: '按目标实例版本筛选兼容资源包，查看版本详情后直接安装到正确目录。',
       target: ['选择目标实例', '资源包兼容筛选']
     },
     shaders: {
       icon: 'bolt',
-      headline: '换一种世界光线',
+      headline: '光影',
       subtitle: '搜索兼容光影，检查具体文件版本与体积，再安装到目标实例。',
       target: ['选择目标实例', '光影兼容筛选']
     },
     datapacks: {
       icon: 'cube',
-      headline: '给世界添加规则与玩法',
+      headline: '数据包',
       subtitle: '按目标实例版本筛选数据包，并选择要应用到的本地世界。',
       target: ['选择目标实例', '数据包兼容筛选']
     }
@@ -5060,7 +5308,13 @@ function bindThumbnailWheel(strip) {
 
 function bindEvents() {
   $$('.mod-preview-thumbs').forEach(bindThumbnailWheel);
-  $$('.nav-item').forEach((item) => item.addEventListener('click', () => navigate(item.dataset.page)));
+  $$('.nav-item').forEach((item) => item.addEventListener('click', () => {
+    if (item.dataset.page === 'tools' && $('#page-tools')?.classList.contains('active')) {
+      switchToolsView('overview');
+      return;
+    }
+    navigate(item.dataset.page);
+  }));
   $('#calendarPrev').addEventListener('click', () => {
     state.calendarCursor = new Date(state.calendarCursor.getFullYear(), state.calendarCursor.getMonth() - 1, 1);
     state.selectedCalendarKey = null;
@@ -7024,8 +7278,10 @@ function bindAppEvents() {
   });
   $('#detailWorlds').addEventListener('click', openWorldTools);
   $('#importLocalMods').addEventListener('click', importLocalModsFromDialog);
+  $('#toolboxBack').addEventListener('click', () => switchToolsView('overview'));
   $('#toolboxJava').addEventListener('click', openJavaTool);
   $('#toolboxMemoryOptimize').addEventListener('click', openMemoryOptimizeTool);
+  $('#toolboxSeedExplorer').addEventListener('click', openSeedExplorer);
   $('#runMemoryOptimize').addEventListener('click', runMemoryOptimization);
   $('#javaToolList').addEventListener('click', async (event) => {
     const button = event.target.closest('[data-prepare-java]');
@@ -7153,8 +7409,45 @@ function bindAppEvents() {
       showToast('复制种子失败', '请手动选择文本', 'error');
     }
   });
+  $('#seedClearInput').addEventListener('click', () => {
+    $('#toolSeedInput').value = '';
+    $('#toolSeedInput').focus();
+  });
+  $('#seedHistoryClear').addEventListener('click', () => {
+    state.seedHistory = [];
+    saveSeedCollections();
+    renderSeedCollections();
+  });
+  $('#seedHistoryList').addEventListener('click', (event) => {
+    const use = event.target.closest('[data-seed-history-use]');
+    if (use) { loadSeedCollectionEntry('history', use.dataset.seedHistoryUse); return; }
+    const remove = event.target.closest('[data-seed-history-remove]');
+    if (remove) removeSeedCollectionEntry('history', remove.dataset.seedHistoryRemove);
+  });
+  $('#seedFavoriteList').addEventListener('click', (event) => {
+    const use = event.target.closest('[data-seed-favorite-use]');
+    if (use) { loadSeedCollectionEntry('favorite', use.dataset.seedFavoriteUse); return; }
+    const remove = event.target.closest('[data-seed-favorite-remove]');
+    if (remove) removeSeedCollectionEntry('favorite', remove.dataset.seedFavoriteRemove);
+  });
+  $('#seedMapFavorite').addEventListener('click', toggleCurrentSeedFavorite);
+  $('#seedMapShare').addEventListener('click', async () => {
+    try {
+      const info = state.seedQueryData || await window.aether.instances.seedInfo($('#toolSeedInput').value);
+      const shareUrl = state.seedEmbeddedUrl || info.chunkbaseUrl;
+      await navigator.clipboard.writeText(shareUrl);
+      showToast('地图链接已复制', shareUrl);
+    } catch (error) {
+      showToast('复制地图链接失败', error.message || '请先加载一个种子', 'error');
+    }
+  });
   $('#toolSeedVersion').addEventListener('change', () => {
-    if (state.seedQueryData) $('#seedMapStatus').textContent = '版本已更改，重新生成地图后生效';
+    const platform = $('#toolSeedVersion').value;
+    $('#seedToolbarVersion').textContent = seedVersionLabel(platform);
+    if (state.seedQueryData) {
+      $('#seedMapStatus').textContent = '正在切换地图版本 · ' + seedVersionLabel(platform);
+      queryEmbeddedSeedMap(state.seedQueryData.seedText || state.seedQueryData.normalizedSeed);
+    }
   });
   $('#seedBiomeToggle').addEventListener('click', () => {
     const panel = $('#seedBiomePanel');
@@ -7173,6 +7466,14 @@ function bindAppEvents() {
     searchSeedMapFeatures();
   }));
   $('#seedFeatureSearchButton').addEventListener('click', searchSeedMapFeatures);
+  $('#seedFeatureSuggestions').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-seed-feature-query]');
+    if (!button) return;
+    $('#seedFeatureSearch').value = button.dataset.seedFeatureQuery;
+    $('#seedBiomePanel').classList.add('hidden');
+    $('#seedBiomeToggle').setAttribute('aria-expanded', 'false');
+    searchSeedMapFeatures();
+  });
   $('#seedFeatureSearch').addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {
       event.preventDefault();
@@ -7332,6 +7633,12 @@ function bindAppEvents() {
       return;
     }
     const typing = /^(?:INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
+    const onToolPage = Boolean($('#page-tools')?.classList.contains('active') && state.toolsView !== 'overview');
+    if (onToolPage && !typing && event.altKey && event.key === 'ArrowLeft' && !$('.modal-backdrop.open')) {
+      event.preventDefault();
+      switchToolsView('overview');
+      return;
+    }
     if (event.key === '/' && !typing && !$('.modal-backdrop.open')) {
       event.preventDefault();
       openCommandPalette();
@@ -7345,12 +7652,18 @@ function bindAppEvents() {
       const open = $('.modal-backdrop.open');
       if (open) closeModal(open);
       $$('.instance-menu').forEach((menu) => menu.classList.remove('open'));
+      if (!open && onToolPage) {
+        event.preventDefault();
+        switchToolsView('overview');
+        return;
+      }
     }
   });
 }
 async function initialize() {
   ensureContentCenterShells();
   bindEvents();
+  loadSeedCollections();
   bindSettingsEvents();
   bindMultiplayerEvents();
   bindAppEvents();

@@ -12,7 +12,7 @@ async function main() {
     fs.readFile(path.join(root, 'src', 'main', 'main.js'), 'utf8')
   ]);
   const pkg = JSON.parse(pkgText);
-  if (pkg.version !== '2.1.3') throw new Error('UI 发布版本必须为 2.1.3');
+  if (pkg.version !== '2.1.4') throw new Error('UI 发布版本必须为 2.1.4');
   const htmlChecks = [
     ['class="ui-v2"', '缺少 2.0 界面作用域'],
     ['class="app-body"', '缺少应用主体布局'],
@@ -31,8 +31,20 @@ async function main() {
     ['id="toolboxServerBuilder"', '缺少服务器页一键开服入口'],
     ['id="toolboxServerManager"', '缺少服务器页服务器管家入口'],
     ['id="toolboxServerPing"', '缺少服务器页服务器状态入口'],
+    ['id="toolboxBack"', '缺少工作台返回一级菜单按钮'],
+    ['id="toolsOverviewView"', '缺少工具箱总览视图'],
+    ['id="toolsJavaView"', '缺少 Java 运行环境独立页面'],
+    ['id="toolsLogsView"', '缺少日志诊断独立页面'],
+    ['id="toolsSafeView"', '缺少安全模式独立页面'],
+    ['id="toolsMemoryView"', '缺少内存优化独立页面'],
+    ['id="toolsVaultView"', '缺少存档时光机独立页面'],
+    ['id="toolsSeedView"', '缺少种子探索工作台视图'],
+    ['id="seedHistoryList"', '缺少种子最近使用列表'],
+    ['id="seedFavoriteList"', '缺少种子收藏列表'],
+    ['id="seedMapFavorite"', '缺少种子收藏按钮'],
+    ['id="seedMapShare"', '缺少种子地图分享按钮'],
     ['id="toolboxMemoryOptimize"', '缺少工具箱内存优化入口'],
-    ['id="memoryOptimizeModal"', '缺少内存优化弹窗'],
+    ['id="toolboxSeedExplorer"', '缺少工具总览种子预览入口'],
     ['id="runMemoryOptimize"', '缺少内存优化执行按钮'],
     ['id="optimizeMemoryBeforeLaunch"', '缺少启动前自动内存优化开关'],
     ['class="multiplayer-server-tool-grid"', '缺少服务器工具套件布局'],
@@ -58,6 +70,12 @@ async function main() {
   }
   if (html.includes('id="toolboxHealth"')) {
     throw new Error('实例体检仍残留在工具箱中');
+  }
+  if (html.includes('id="toolboxSubnav"')) {
+    throw new Error('工具箱顶部不应保留与组件重复的选项卡');
+  }
+  for (const modalId of ['javaToolModal', 'logToolModal', 'safeModeModal', 'worldVaultModal', 'memoryOptimizeModal', 'diagnosticModal']) {
+    if (html.includes(`id="${modalId}"`)) throw new Error(`工作台功能仍在使用弹窗：${modalId}`);
   }
   if (html.includes('VERSION INSTALLER') || html.includes('NEW WORKSPACE')) {
     throw new Error('创建实例界面重新出现了工程化英文标签');
@@ -94,7 +112,14 @@ async function main() {
     ['function updateDownloadHubTarget(', '缺少下载中心头部动态状态逻辑'],
     ['function openMemoryOptimizeTool()', '缺少内存优化入口逻辑'],
     ['async function runMemoryOptimization()', '缺少内存优化执行逻辑'],
-    ['window.aether.tools.optimizeMemory()', '缺少内存优化 IPC 调用']
+    ['window.aether.tools.optimizeMemory()', '缺少内存优化 IPC 调用'],
+    ['function switchToolsView(', '缺少工作台页面切换逻辑'],
+    ['function activateToolView(', '缺少工作台独立页面激活逻辑'],
+    ['function openToolPage(', '缺少工作台页面导航逻辑'],
+    ['#toolboxBack', '缺少工作台返回一级菜单交互'],
+    ['function renderSeedCollections()', '缺少种子历史与收藏渲染逻辑'],
+    ['function toggleCurrentSeedFavorite()', '缺少种子收藏交互逻辑'],
+    ['function beginSeedMapLoadTimer()', '缺少种子地图慢加载提示逻辑']
   ];
   for (const [needle, message] of rendererChecks) {
     if (!renderer.includes(needle)) throw new Error(message);
@@ -141,11 +166,16 @@ async function main() {
     if (!css.includes(needle)) throw new Error(message);
   }
   const memoryCssChecks = [
-    ['.memory-optimize-modal {', '缺少内存优化弹窗样式'],
+    ['.memory-optimize-panel {', '缺少内存优化页面样式'],
     ['.memory-optimize-progress {', '缺少内存优化进度条样式'],
     ['.memory-optimize-stats {', '缺少内存优化统计卡样式'],
-    ['.memory-optimize-modal.running .memory-optimize-orbit svg', '缺少内存优化运行动效'],
-    ['#updateModal .update-modal { zoom: 0.7; }', '缺少新版本弹窗 70% 缩放']
+    ['.memory-optimize-panel.running .memory-optimize-orbit svg', '缺少内存优化运行动效'],
+    ['#updateModal .update-modal { zoom: 0.7; }', '缺少新版本弹窗 70% 缩放'],
+    ['.toolbox-back svg {', '缺少工作台返回按钮样式'],
+    ['.tool-page-head {', '缺少工作台独立页面头部样式'],
+    ['.logs-workbench-grid {', '缺少日志诊断工作台样式'],
+    ['.seed-map-toolbar {', '缺少种子工作台工具栏样式'],
+    ['.seed-history-list, .seed-favorite-list {', '缺少种子历史与收藏样式']
   ];
   for (const [needle, message] of memoryCssChecks) {
     if (!readability.includes(needle)) throw new Error(message);

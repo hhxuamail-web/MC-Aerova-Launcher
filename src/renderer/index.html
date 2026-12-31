@@ -231,20 +231,19 @@
               <div class="download-hub-copy">
                 <div class="download-hub-title-row">
                   <h1>下载中心</h1>
-                  <span class="download-hub-scene"><i></i><strong id="discoverHeadline">选择并安装游戏版本</strong></span>
+                  <span class="download-hub-scene"><i></i><strong id="discoverHeadline">游戏版本</strong></span>
                 </div>
                 <p id="discoverSubtitle">浏览完整 Minecraft 版本目录，校验运行环境后从外部镜像创建实例。</p>
-              </div>
-            </div>
-            <div class="download-hub-side">
-              <div class="download-head-actions">
                 <div class="download-catalog-stats">
                   <span><b id="catalogReleaseCount">0</b> 正式版</span>
                   <span><b id="catalogSnapshotCount">0</b> 快照</span>
                   <span><b id="catalogLegacyCount">0</b> 远古版</span>
                 </div>
+              </div>
+            </div>
+            <div class="download-hub-side">
+              <div class="download-head-actions">
                 <button class="btn ghost" id="openDownloadManager"><svg><use href="#i-download"/></svg>下载列表<span class="download-entry-count" id="downloadEntryCount">0</span></button>
-                <div class="source-badge" id="discoverSource"><span></span>智能测速选源</div>
               </div>
               <div class="download-hub-target hidden" id="downloadHubTarget">
                 <span>MODRINTH</span>
@@ -465,7 +464,8 @@
         </section>
 
         <section class="page" id="page-tools">
-          <div class="page-head"><div><span class="eyebrow">AEROVA TOOLBOX</span><h1>工具箱</h1><p>运行环境、内存、诊断、备份与种子探索，都在一个地方完成。</p></div><span class="source-badge" id="toolsBadge"><span></span>6 TOOLS</span></div>
+          <div class="page-head"><div><span class="eyebrow">AEROVA TOOLBOX</span><h1>工具箱</h1><p>运行环境、内存、诊断、备份与种子探索，都在一个地方完成。</p></div><div class="page-head-actions"><span class="source-badge" id="toolsBadge"><span></span>6 TOOLS</span><button class="btn ghost toolbox-back hidden" id="toolboxBack" type="button" title="返回工具总览 (Esc)"><svg><use href="#i-arrow"/></svg>返回工具箱</button></div></div>
+          <div class="tools-view-panel active" id="toolsOverviewView">
           <section class="toolbox-suite">
             <button class="toolbox-card" id="toolboxJava">
               <span class="toolbox-card-icon lime"><svg><use href="#i-bolt"/></svg></span>
@@ -492,76 +492,178 @@
               <span class="toolbox-card-copy"><small>WORLD TIME MACHINE</small><strong>存档时光机</strong><em>一键备份全部世界，并回滚到任意快照</em></span>
               <span class="toolbox-card-arrow"><svg><use href="#i-arrow"/></svg></span>
             </button>
+            <button class="toolbox-card toolbox-seed-card" id="toolboxSeedExplorer">
+              <span class="toolbox-card-icon seed"><svg><use href="#i-globe"/></svg></span>
+              <span class="toolbox-card-copy"><small>SEED WORKBENCH</small><strong>种子探索器</strong><em>输入种子，预览地形、群系、结构与收藏</em></span>
+              <span class="toolbox-card-arrow"><svg><use href="#i-arrow"/></svg></span>
+            </button>
           </section>
-          <div class="tools-layout">
+          </div>
+          <div class="tools-view-panel tool-page" id="toolsJavaView">
+            <div class="tool-page-head">
+              <div class="tool-page-title"><span class="tool-page-icon lime"><svg><use href="#i-bolt"/></svg></span><div><span class="eyebrow">JAVA RUNTIME</span><h2>Java 运行环境</h2><p id="javaToolSummary">正在扫描本机 Java 运行时。</p></div></div>
+              <button class="btn ghost" id="refreshToolJava" type="button"><svg><use href="#i-refresh"/></svg>重新检测</button>
+            </div>
+            <section class="tool-page-card">
+              <div class="tool-page-card-head"><div><h3>运行时与实例匹配</h3><p>检测本机 Java，并为实例准备缺失的版本。</p></div></div>
+              <div class="java-tool-list" id="javaToolList"><div class="backup-empty">正在检测...</div></div>
+              <div class="tool-page-note"><svg><use href="#i-info"/></svg><span>游戏会按版本要求自动选择 Java；启动设置中可为单个实例指定运行时。</span></div>
+            </section>
+          </div>
+          <div class="tools-view-panel tool-page" id="toolsLogsView">
+            <div class="tool-page-head">
+              <div class="tool-page-title"><span class="tool-page-icon amber"><svg><use href="#i-info"/></svg></span><div><span class="eyebrow">LOG ANALYZER</span><h2>启动日志诊断</h2><p>选择实例，分析最近一次游戏日志并定位崩溃原因。</p></div></div>
+            </div>
+            <div class="tool-page-grid logs-workbench-grid">
+              <section class="tool-page-card">
+                <div class="tool-page-card-head"><div><h3>诊断目标</h3><p>读取最近一次启动日志</p></div></div>
+                <label class="field-label" for="toolLogInstance">目标实例</label>
+                <select class="select" id="toolLogInstance"><option value="">请选择实例</option></select>
+                <div class="diagnostic-checks"><span>内存与 Java</span><span>JVM 参数</span><span>模组冲突</span><span>图形与依赖</span></div>
+                <button class="btn primary wide" id="runToolLog" type="button"><svg><use href="#i-search"/></svg>分析最近日志</button>
+                <div class="tool-page-note"><svg><use href="#i-info"/></svg><span>诊断只读取日志与实例配置，不会修改游戏文件。</span></div>
+              </section>
+              <section class="tool-page-card diagnostic-result-card">
+                <div class="diagnostic-result-head"><div><span class="eyebrow">DIAGNOSIS</span><h3 id="diagnosticTitle">等待分析</h3><p id="diagnosticSummary">选择实例后开始分析最近一次游戏日志。</p></div></div>
+                <div class="diagnostic-findings" id="diagnosticFindings"><div class="backup-empty">尚未运行诊断</div></div>
+                <div class="diagnostic-suggestions"><strong>建议操作</strong><ul id="diagnosticSuggestions"><li>选择实例并点击“分析最近日志”。</li></ul></div>
+                <pre class="diagnostic-log" id="diagnosticLog">暂无日志片段</pre>
+                <div class="detail-actions"><button class="btn ghost" id="diagnosticOpenLog" type="button"><svg><use href="#i-info"/></svg>打开完整日志</button></div>
+              </section>
+            </div>
+          </div>
+          <div class="tools-view-panel tool-page" id="toolsSafeView">
+            <div class="tool-page-head">
+              <div class="tool-page-title"><span class="tool-page-icon safe"><svg><use href="#i-shield"/></svg></span><div><span class="eyebrow">SAFE MODE LAUNCH</span><h2>安全模式启动</h2><p>临时移走全部模组后启动游戏，退出后自动恢复。</p></div></div>
+            </div>
+            <section class="tool-page-card">
+              <div class="tool-page-card-head"><div><h3>模组隔离与恢复</h3><p>安全模式不会删除模组，只会暂时移出加载范围。</p></div></div>
+              <label class="field-label" for="safeModeInstance">目标实例</label>
+              <select class="select" id="safeModeInstance"><option value="">请选择实例</option></select>
+              <div class="tool-feature-status" id="safeModeStatus"><span><svg><use href="#i-shield"/></svg></span><div><strong>等待选择实例</strong><p>选择实例后检查可用模组与安全模式状态。</p></div></div>
+              <div class="tool-feature-actions"><button class="btn ghost" id="safeModeRestore" disabled type="button"><svg><use href="#i-refresh"/></svg>恢复全部模组</button><button class="btn primary" id="safeModeLaunch" disabled type="button"><svg><use href="#i-play"/></svg>安全模式启动</button></div>
+              <div class="tool-page-note"><svg><use href="#i-info"/></svg><span>如果启动器在游戏运行期间异常退出，可重新打开本页面并点击“恢复全部模组”。</span></div>
+            </section>
+          </div>
+          <div class="tools-view-panel tool-page" id="toolsMemoryView">
+            <div class="tool-page-head">
+              <div class="tool-page-title"><span class="tool-page-icon memory"><svg><use href="#i-cpu"/></svg></span><div><span class="eyebrow">MEMORY CARE</span><h2>内存优化</h2><p>整理当前用户可访问后台进程的闲置工作集，不结束进程，也不修改任何游戏文件。</p></div></div>
+            </div>
+            <section class="tool-page-card memory-optimize-panel">
+              <div class="memory-optimize-stage" id="memoryOptimizeStage"><span class="memory-optimize-orbit"><svg><use href="#i-cpu"/></svg></span><div><strong id="memoryOptimizeTitle">准备优化内存</strong><p id="memoryOptimizeDetail">将回收后台程序暂时不用的物理内存页。</p></div></div>
+              <div class="memory-optimize-progress"><i id="memoryOptimizeProgressBar"></i></div>
+              <div class="memory-optimize-stats"><div><small>优化前可用</small><strong id="memoryBeforeFree">—</strong></div><div><small>优化后可用</small><strong id="memoryAfterFree">—</strong></div><div><small>已整理工作集</small><strong id="memoryTrimmedBytes">—</strong></div><div><small>整理进程</small><strong id="memoryTrimmedCount">—</strong></div></div>
+              <div class="tool-feature-actions"><button class="btn primary" id="runMemoryOptimize" type="button"><svg><use href="#i-refresh"/></svg>开始优化</button></div>
+              <div class="tool-page-note"><svg><use href="#i-info"/></svg><span>与 PCL 的内存优化思路一致：只回收闲置工作集，不结束程序，也不改动任何文件。</span></div>
+            </section>
+          </div>
+          <div class="tools-view-panel tool-page" id="toolsVaultView">
+            <div class="tool-page-head">
+              <div class="tool-page-title"><span class="tool-page-icon vault"><svg><use href="#i-box"/></svg></span><div><span class="eyebrow">WORLD TIME MACHINE</span><h2>存档时光机</h2><p>一键备份某个实例的全部世界，并可从历史快照单独回滚。</p></div></div>
+            </div>
+            <section class="tool-page-card">
+              <div class="tool-page-card-head"><div><h3>世界备份与回滚</h3><p>恢复前会自动为当前世界再创建一份保险快照。</p></div></div>
+              <div class="vault-toolbar"><select class="select" id="worldVaultInstance"><option value="">请选择实例</option></select><button class="btn primary" id="worldVaultBackupAll" type="button"><svg><use href="#i-box"/></svg>备份全部世界</button></div>
+              <div class="vault-summary" id="worldVaultSummary"><strong>等待选择实例</strong><small>选择实例后读取存档与历史快照。</small></div>
+              <div class="vault-list" id="worldVaultList"><div class="backup-empty">暂无快照</div></div>
+              <div class="tool-page-note"><svg><use href="#i-info"/></svg><span>历史备份不会覆盖其他世界；回滚前会自动保留当前状态。</span></div>
+            </section>
+          </div>
+          <div class="tools-view-panel" id="toolsSeedView">
             <section class="panel seed-map-panel">
-              <div class="seed-map-masthead">
-                <div class="seed-map-title">
-                  <span class="seed-map-kicker"><i></i>SEED EXPLORER</span>
-                  <h2>种子的世界，<em>先看一眼。</em></h2>
-                  <p>输入任意数字或文本种子，在同一张地图中查看地形、结构与生物群系。</p>
+              <div class="seed-map-head">
+                <div class="seed-map-head-copy">
+                  <span class="seed-map-kicker"><i></i>SEED WORKBENCH</span>
+                  <h2>种子探索器</h2>
+                  <p>选择版本、输入种子或读取世界存档的种子，在同一张地图中查看地形、群系与结构。</p>
                 </div>
-                <div class="seed-map-provider">
-                  <span class="provider-orbit"><i></i></span>
-                  <div><small>POWERED BY</small><strong>Chunkbase</strong></div>
-                  <em>JAVA</em>
+                <div class="seed-map-head-side">
+                  <span class="seed-provider-chip"><i></i>Chunkbase</span>
+                  <span class="seed-engine-chip">JAVA EDITION</span>
                 </div>
               </div>
               <div class="seed-map-workspace">
                 <aside class="seed-map-controls">
-                  <div class="seed-control-heading"><span>探索设置</span><small>SEED &amp; VERSION</small></div>
-                  <label class="field-label" for="toolSeedInput">世界种子</label>
-                  <div class="seed-input-wrap">
-                    <input class="text-input" id="toolSeedInput" placeholder="数字或文本种子">
-                    <button class="seed-search-inline" id="seedMapSearchInline" title="搜索当前种子" aria-label="搜索当前种子"><svg><use href="#i-search"/></svg></button>
-                  </div>
-                  <button class="seed-random-action" id="seedRandom"><span class="seed-random-icon"><svg><use href="#i-refresh"/></svg></span><span><strong>随机生成种子</strong><small>从一个未知世界开始探索</small></span><svg class="seed-random-arrow"><use href="#i-arrow"/></svg></button>
-                  <p class="seed-field-help">直接输入任意种子，按 Enter 或点击搜索。文本种子会自动转换为稳定的数值种子。</p>
-                  <label class="field-label" for="toolSeedVersion">Minecraft Java</label>
-                  <select class="select" id="toolSeedVersion"><option value="java_26_3">Java 26.3</option></select>
-                  <label class="field-label" for="seedFeatureSearch">群系查询系统</label>
-                  <div class="seed-feature-search">
-                    <input class="text-input" id="seedFeatureSearch" placeholder="搜索群系名称，或从列表选择">
-                    <button id="seedFeatureSearchButton" title="在地图中查询群系" aria-label="在地图中查询群系"><svg><use href="#i-search"/></svg></button>
-                  </div>
-                  <div class="seed-biome-picker">
-                    <button class="seed-biome-toggle" id="seedBiomeToggle" aria-expanded="false"><span>不知道群系名称？</span><strong>从列表选择群系</strong><svg><use href="#i-arrow"/></svg></button>
-                    <div class="seed-biome-panel hidden" id="seedBiomePanel">
-                      <div class="seed-biome-panel-head"><div><strong>选择群系</strong><small>点击后直接搜索</small></div><button id="seedBiomeClose" aria-label="关闭群系选项">×</button></div>
-                      <div class="seed-biome-grid">
-                        <button data-biome-query="Plains"><i style="--biome:#82c65b"></i><span>平原<small>Plains</small></span></button>
-                        <button data-biome-query="Forest"><i style="--biome:#4f9b3d"></i><span>森林<small>Forest</small></span></button>
-                        <button data-biome-query="Birch Forest"><i style="--biome:#9bc26b"></i><span>桦木森林<small>Birch Forest</small></span></button>
-                        <button data-biome-query="Dark Forest"><i style="--biome:#28572f"></i><span>黑森林<small>Dark Forest</small></span></button>
-                        <button data-biome-query="Cherry Grove"><i style="--biome:#e9a7bf"></i><span>樱花树林<small>Cherry Grove</small></span></button>
-                        <button data-biome-query="Desert"><i style="--biome:#dacb7b"></i><span>沙漠<small>Desert</small></span></button>
-                        <button data-biome-query="Savanna"><i style="--biome:#b6ad52"></i><span>热带草原<small>Savanna</small></span></button>
-                        <button data-biome-query="Jungle"><i style="--biome:#2d873b"></i><span>丛林<small>Jungle</small></span></button>
-                        <button data-biome-query="Swamp"><i style="--biome:#536b35"></i><span>沼泽<small>Swamp</small></span></button>
-                        <button data-biome-query="Snowy Plains"><i style="--biome:#dce9e8"></i><span>雪原<small>Snowy Plains</small></span></button>
-                        <button data-biome-query="Windswept Hills"><i style="--biome:#778d73"></i><span>山地<small>Windswept Hills</small></span></button>
-                        <button data-biome-query="Badlands"><i style="--biome:#b87542"></i><span>恶地<small>Badlands</small></span></button>
-                        <button data-biome-query="Mushroom Fields"><i style="--biome:#b587a7"></i><span>蘑菇岛<small>Mushroom Fields</small></span></button>
-                        <button data-biome-query="Pale Garden"><i style="--biome:#9aa79b"></i><span>苍白之园<small>Pale Garden</small></span></button>
-                        <button data-biome-query="Ocean"><i style="--biome:#2f6fc0"></i><span>海洋<small>Ocean</small></span></button>
-                        <button data-biome-query="Warm Ocean"><i style="--biome:#29a89a"></i><span>暖水海洋<small>Warm Ocean</small></span></button>
-                      </div>
+                  <div class="seed-control-block">
+                    <div class="seed-control-label"><label for="toolSeedInput">世界种子</label><button class="seed-inline-link" id="seedClearInput" type="button">清空</button></div>
+                    <div class="seed-input-wrap">
+                      <input class="text-input" id="toolSeedInput" placeholder="输入数字或文本种子" autocomplete="off">
+                      <button class="seed-random-inline" id="seedRandom" title="随机生成种子" aria-label="随机生成种子" type="button"><svg><use href="#i-refresh"/></svg></button>
+                      <button class="seed-search-inline" id="seedMapSearchInline" title="搜索当前种子" aria-label="搜索当前种子" type="button"><svg><use href="#i-search"/></svg></button>
                     </div>
+                    <p class="seed-field-help">支持数字与文本种子，文本会自动转换为稳定的数值种子。</p>
                   </div>
-                  <button class="btn primary wide seed-load-button" id="toolSeedQuery"><svg><use href="#i-search"/></svg>生成世界地图</button>
+                  <div class="seed-control-block">
+                    <div class="seed-control-label"><label for="toolSeedVersion">地图版本</label><span id="seedVersionMeta">Java 正式版</span></div>
+                    <select class="select" id="toolSeedVersion"><option value="java_26_3">Java 26.3</option></select>
+                  </div>
+                  <button class="btn primary wide seed-load-button" id="toolSeedQuery" type="button"><svg><use href="#i-search"/></svg>生成世界地图</button>
                   <div class="seed-current-card">
-                    <div><span>当前地图</span><button id="seedMapCopy" disabled title="复制当前种子"><svg><use href="#i-copy"/></svg>复制</button></div>
+                    <div><span>当前地图</span><button id="seedMapCopy" disabled title="复制当前种子" type="button"><svg><use href="#i-copy"/></svg>复制</button></div>
                     <strong id="seedMapCurrentSeed">尚未加载</strong>
                     <small id="seedMapCurrentVersion">选择版本后开始探索</small>
                   </div>
-                  <div class="seed-map-view-tools">
-                    <div class="seed-view-copy"><span>地图视图</span><small>缩放与窗口</small></div>
-                    <div class="seed-zoom-controls"><button class="btn ghost" id="seedZoomOut" title="缩小地图">−</button><button class="btn ghost" id="seedZoomIn" title="放大地图">+</button></div>
-                    <button class="seed-icon-action" id="seedMapFullscreen" title="全屏地图"><svg><use href="#i-grid"/></svg><span>全屏</span></button>
-                    <button class="seed-icon-action" id="seedMapExternal" title="在浏览器打开"><svg><use href="#i-arrow"/></svg><span>浏览器</span></button>
+                  <div class="seed-control-block seed-collection-block">
+                    <div class="seed-control-label"><span class="seed-label-with-icon"><svg><use href="#i-refresh"/></svg>最近使用</span><button class="seed-inline-link" id="seedHistoryClear" type="button">清空</button></div>
+                    <div class="seed-history-list" id="seedHistoryList"><span class="seed-collection-empty">还没有探索记录</span></div>
+                    <div class="seed-control-label seed-favorite-head"><span class="seed-label-with-icon"><svg><use href="#i-pin"/></svg>收藏种子</span><span id="seedFavoriteCount">0</span></div>
+                    <div class="seed-favorite-list" id="seedFavoriteList"><span class="seed-collection-empty">收藏后会固定在这里</span></div>
+                  </div>
+                  <div class="seed-control-block seed-search-block">
+                    <div class="seed-control-label"><label for="seedFeatureSearch">群系与结构搜索</label><span>地图内定位</span></div>
+                    <div class="seed-feature-search">
+                      <input class="text-input" id="seedFeatureSearch" placeholder="搜索群系或结构名称">
+                      <button id="seedFeatureSearchButton" title="在地图中查询" aria-label="在地图中查询" type="button"><svg><use href="#i-search"/></svg></button>
+                    </div>
+                    <div class="seed-feature-suggestions" id="seedFeatureSuggestions">
+                      <button data-seed-feature-query="Village" type="button">村庄</button>
+                      <button data-seed-feature-query="Stronghold" type="button">要塞</button>
+                      <button data-seed-feature-query="Ancient City" type="button">远古城市</button>
+                      <button data-seed-feature-query="Trial Chambers" type="button">试炼密室</button>
+                    </div>
+                    <div class="seed-biome-picker">
+                      <button class="seed-biome-toggle" id="seedBiomeToggle" aria-expanded="false" type="button"><span>从群系列表选择</span><svg><use href="#i-arrow"/></svg></button>
+                      <div class="seed-biome-panel hidden" id="seedBiomePanel">
+                        <div class="seed-biome-panel-head"><div><strong>选择群系</strong><small>点击后直接搜索</small></div><button id="seedBiomeClose" aria-label="关闭群系选项" type="button">×</button></div>
+                        <div class="seed-biome-grid">
+                          <button data-biome-query="Plains"><i style="--biome:#82c65b"></i><span>平原<small>Plains</small></span></button>
+                          <button data-biome-query="Forest"><i style="--biome:#4f9b3d"></i><span>森林<small>Forest</small></span></button>
+                          <button data-biome-query="Birch Forest"><i style="--biome:#9bc26b"></i><span>桦木森林<small>Birch Forest</small></span></button>
+                          <button data-biome-query="Dark Forest"><i style="--biome:#28572f"></i><span>黑森林<small>Dark Forest</small></span></button>
+                          <button data-biome-query="Cherry Grove"><i style="--biome:#e9a7bf"></i><span>樱花树林<small>Cherry Grove</small></span></button>
+                          <button data-biome-query="Desert"><i style="--biome:#dacb7b"></i><span>沙漠<small>Desert</small></span></button>
+                          <button data-biome-query="Savanna"><i style="--biome:#b6ad52"></i><span>热带草原<small>Savanna</small></span></button>
+                          <button data-biome-query="Jungle"><i style="--biome:#2d873b"></i><span>丛林<small>Jungle</small></span></button>
+                          <button data-biome-query="Swamp"><i style="--biome:#536b35"></i><span>沼泽<small>Swamp</small></span></button>
+                          <button data-biome-query="Snowy Plains"><i style="--biome:#dce9e8"></i><span>雪原<small>Snowy Plains</small></span></button>
+                          <button data-biome-query="Windswept Hills"><i style="--biome:#778d73"></i><span>山地<small>Windswept Hills</small></span></button>
+                          <button data-biome-query="Badlands"><i style="--biome:#b87542"></i><span>恶地<small>Badlands</small></span></button>
+                          <button data-biome-query="Mushroom Fields"><i style="--biome:#b587a7"></i><span>蘑菇岛<small>Mushroom Fields</small></span></button>
+                          <button data-biome-query="Pale Garden"><i style="--biome:#9aa79b"></i><span>苍白之园<small>Pale Garden</small></span></button>
+                          <button data-biome-query="Ocean"><i style="--biome:#2f6fc0"></i><span>海洋<small>Ocean</small></span></button>
+                          <button data-biome-query="Warm Ocean"><i style="--biome:#29a89a"></i><span>暖水海洋<small>Warm Ocean</small></span></button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </aside>
                 <div class="seed-map-viewport">
+                  <div class="seed-map-toolbar">
+                    <div class="seed-map-active-seed">
+                      <span class="seed-map-live-dot"></span>
+                      <div><small>当前种子</small><strong id="seedToolbarSeed">尚未加载</strong></div>
+                      <span class="seed-toolbar-version" id="seedToolbarVersion">选择版本</span>
+                    </div>
+                    <div class="seed-map-toolbar-actions">
+                      <button class="seed-toolbar-btn" id="seedMapFavorite" type="button" title="收藏当前种子"><svg><use href="#i-pin"/></svg><span>收藏</span></button>
+                      <button class="seed-toolbar-btn" id="seedMapShare" type="button" title="复制地图分享链接"><svg><use href="#i-link"/></svg><span>分享</span></button>
+                      <span class="seed-toolbar-divider"></span>
+                      <button class="seed-toolbar-icon" id="seedZoomOut" type="button" title="缩小地图" aria-label="缩小地图">−</button>
+                      <button class="seed-toolbar-icon" id="seedZoomIn" type="button" title="放大地图" aria-label="放大地图">+</button>
+                      <button class="seed-toolbar-btn" id="seedMapFullscreen" type="button" title="全屏地图"><svg><use href="#i-grid"/></svg><span>全屏</span></button>
+                      <button class="seed-toolbar-btn" id="seedMapExternal" type="button" title="在浏览器打开"><svg><use href="#i-arrow"/></svg><span>浏览器</span></button>
+                    </div>
+                  </div>
                   <div class="seed-map-stage">
                     <webview id="seedMapFrame" src="about:blank" partition="persist:aether-seed-map" webpreferences="contextIsolation=yes,nodeIntegration=no,sandbox=yes"></webview>
                     <div class="seed-map-loading hidden" id="seedMapLoading">
@@ -572,9 +674,9 @@
                     </div>
                     <div class="seed-map-empty" id="seedMapEmpty">
                       <span class="seed-map-empty-art"><i></i><i></i><i></i></span>
-                      <span class="seed-map-empty-kicker">READY TO EXPLORE</span>
-                      <strong>从一个种子开始</strong>
-                      <p>输入种子，或选择左侧示例，让未知世界在地图上展开。</p>
+                      <span class="seed-map-empty-kicker">SEED WORKBENCH</span>
+                      <strong>准备好探索一个世界了吗？</strong>
+                      <p>输入种子或选择左侧版本，地图会在这里展开。</p>
                       <div class="seed-map-empty-tags"><span>地形</span><span>群系</span><span>结构</span></div>
                     </div>
                   </div>
@@ -649,7 +751,7 @@
               <div class="settings-title"><span class="setting-icon lime"><svg><use href="#i-refresh"/></svg></span><div><h2>启动器更新</h2><p>从 GitHub Releases 获取新版本信息，下载会转交系统浏览器打开。</p></div><button class="btn ghost small" id="checkLauncherUpdate"><svg><use href="#i-refresh"/></svg>检查更新</button></div>
               <div class="launcher-update-status">
                 <span class="launcher-update-mark"><svg><use href="#i-download"/></svg></span>
-                <div><strong id="launcherUpdateCurrent">当前版本 v2.1.3</strong><small id="launcherUpdateLatest">尚未检查更新</small></div>
+                <div><strong id="launcherUpdateCurrent">当前版本 v2.1.4</strong><small id="launcherUpdateLatest">尚未检查更新</small></div>
                 <button class="btn primary small hidden" id="settingsUpdateAction"><svg><use href="#i-arrow"/></svg>查看新版本</button>
               </div>
             </section>
@@ -944,19 +1046,6 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="diagnosticModal">
-    <div class="modal diagnostic-modal">
-      <button class="modal-close" data-close-modal><svg><use href="#i-close"/></svg></button>
-      <span class="eyebrow">CRASH ANALYSIS</span>
-      <h2 id="diagnosticTitle">崩溃诊断</h2>
-      <p class="modal-subtitle" id="diagnosticSummary">正在分析最近的启动日志。</p>
-      <div class="diagnostic-findings" id="diagnosticFindings"></div>
-      <div class="diagnostic-suggestions"><strong>建议操作</strong><ul id="diagnosticSuggestions"></ul></div>
-      <pre class="diagnostic-log" id="diagnosticLog">暂无日志片段</pre>
-      <div class="detail-actions"><button class="btn ghost" id="diagnosticOpenLog"><svg><use href="#i-info"/></svg>打开完整日志</button><button class="btn primary" data-close-modal>关闭</button></div>
-    </div>
-  </div>
-
   <div class="modal-backdrop" id="worldsModal">
     <div class="modal worlds-modal">
       <button class="modal-close" data-close-modal><svg><use href="#i-close"/></svg></button>
@@ -1071,18 +1160,6 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="javaToolModal">
-    <div class="modal toolbox-modal">
-      <button class="modal-close" data-close-modal><svg><use href="#i-close"/></svg></button>
-      <span class="eyebrow">JAVA RUNTIME SCAN</span>
-      <h2>Java 运行环境</h2>
-      <p class="modal-subtitle" id="javaToolSummary">正在扫描本机 Java 运行时。</p>
-      <div class="java-tool-list" id="javaToolList"><div class="backup-empty">正在检测...</div></div>
-      <div class="modal-note"><svg><use href="#i-info"/></svg><span>游戏会按版本要求自动选择 Java；启动设置中可为单个实例指定运行时。</span></div>
-      <button class="btn ghost wide" id="refreshToolJava"><svg><use href="#i-refresh"/></svg>重新检测</button>
-    </div>
-  </div>
-
   <div class="modal-backdrop" id="serverPingModal">
     <div class="modal toolbox-modal">
       <button class="modal-close" data-close-modal><svg><use href="#i-close"/></svg></button>
@@ -1098,19 +1175,6 @@
         <strong>等待检测</strong>
         <p>输入服务器地址后，将读取 MOTD、版本、在线人数和响应延迟。</p>
       </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="logToolModal">
-    <div class="modal toolbox-modal">
-      <button class="modal-close" data-close-modal><svg><use href="#i-close"/></svg></button>
-      <span class="eyebrow">LOG ANALYZER</span>
-      <h2>启动日志诊断</h2>
-      <p class="modal-subtitle">选择实例并分析最近一次游戏日志。</p>
-      <label class="field-label">目标实例</label>
-      <select class="select" id="toolLogInstance"><option value="">请选择实例</option></select>
-      <div class="diagnostic-checks"><span>内存与 Java</span><span>JVM 参数</span><span>模组冲突</span><span>图形与依赖</span></div>
-      <button class="btn primary wide" id="runToolLog"><svg><use href="#i-search"/></svg>分析最近日志</button>
     </div>
   </div>
 
@@ -1131,66 +1195,6 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="safeModeModal">
-    <div class="modal toolbox-modal">
-      <button class="modal-close" data-close-modal><svg><use href="#i-close"/></svg></button>
-      <span class="eyebrow">SAFE MODE LAUNCH</span>
-      <h2>安全模式启动</h2>
-      <p class="modal-subtitle">临时移走全部模组后启动游戏，适合排查模组冲突；游戏退出后自动恢复。</p>
-      <label class="field-label">目标实例</label>
-      <select class="select" id="safeModeInstance"><option value="">请选择实例</option></select>
-      <div class="tool-feature-status" id="safeModeStatus">
-        <span><svg><use href="#i-shield"/></svg></span>
-        <div><strong>等待选择实例</strong><p>安全模式不会删除模组，只会暂时移出加载范围。</p></div>
-      </div>
-      <div class="tool-feature-actions">
-        <button class="btn ghost" id="safeModeRestore" disabled><svg><use href="#i-refresh"/></svg>恢复全部模组</button>
-        <button class="btn primary" id="safeModeLaunch" disabled><svg><use href="#i-play"/></svg>安全模式启动</button>
-      </div>
-      <div class="modal-note"><svg><use href="#i-info"/></svg><span>如果启动器在游戏运行期间异常退出，可重新打开本工具并点击“恢复全部模组”。</span></div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="worldVaultModal">
-    <div class="modal toolbox-modal world-vault-modal">
-      <button class="modal-close" data-close-modal><svg><use href="#i-close"/></svg></button>
-      <span class="eyebrow">WORLD TIME MACHINE</span>
-      <h2>存档时光机</h2>
-      <p class="modal-subtitle">一键备份某个实例的全部世界，并可从历史快照单独回滚。</p>
-      <div class="vault-toolbar">
-        <select class="select" id="worldVaultInstance"><option value="">请选择实例</option></select>
-        <button class="btn primary" id="worldVaultBackupAll"><svg><use href="#i-box"/></svg>备份全部世界</button>
-      </div>
-      <div class="vault-summary" id="worldVaultSummary"><strong>等待选择实例</strong><small>选择实例后读取存档与历史快照。</small></div>
-      <div class="vault-list" id="worldVaultList"><div class="backup-empty">暂无快照</div></div>
-      <div class="modal-note"><svg><use href="#i-info"/></svg><span>恢复前会自动为当前世界再创建一份保险快照，历史备份不会覆盖其他世界。</span></div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="memoryOptimizeModal">
-    <div class="modal toolbox-modal memory-optimize-modal">
-      <button class="modal-close" data-close-modal><svg><use href="#i-close"/></svg></button>
-      <span class="eyebrow">MEMORY CARE</span>
-      <h2>内存优化</h2>
-      <p class="modal-subtitle">整理当前用户可访问后台进程的闲置工作集，不结束进程，也不修改任何游戏文件。</p>
-      <div class="memory-optimize-stage" id="memoryOptimizeStage">
-        <span class="memory-optimize-orbit"><svg><use href="#i-cpu"/></svg></span>
-        <div><strong id="memoryOptimizeTitle">准备优化内存</strong><p id="memoryOptimizeDetail">将回收后台程序暂时不用的物理内存页。</p></div>
-      </div>
-      <div class="memory-optimize-progress"><i id="memoryOptimizeProgressBar"></i></div>
-      <div class="memory-optimize-stats">
-        <div><small>优化前可用</small><strong id="memoryBeforeFree">—</strong></div>
-        <div><small>优化后可用</small><strong id="memoryAfterFree">—</strong></div>
-        <div><small>已整理工作集</small><strong id="memoryTrimmedBytes">—</strong></div>
-        <div><small>整理进程</small><strong id="memoryTrimmedCount">—</strong></div>
-      </div>
-      <div class="tool-feature-actions">
-        <button class="btn ghost" data-close-modal><svg><use href="#i-close"/></svg>关闭</button>
-        <button class="btn primary" id="runMemoryOptimize"><svg><use href="#i-refresh"/></svg>开始优化</button>
-      </div>
-      <div class="modal-note"><svg><use href="#i-info"/></svg><span>与 PCL 的内存优化思路一致：只回收闲置工作集，不结束程序，也不改动任何文件。</span></div>
-    </div>
-  </div>
   <div class="modal-backdrop" id="serverBuilderModal">
     <div class="modal toolbox-modal server-builder-modal">
       <button class="modal-close" data-close-modal><svg><use href="#i-close"/></svg></button>
@@ -1309,7 +1313,7 @@
         <div><span class="eyebrow">LAUNCHER UPDATE</span><h2 id="updateModalTitle">启动器更新</h2><p id="updateModalSubtitle">检查 GitHub Releases 中是否有新的正式版本。</p></div>
       </div>
       <div class="update-version-route">
-        <div><small>当前版本</small><strong id="updateCurrentVersion">v2.1.3</strong></div>
+        <div><small>当前版本</small><strong id="updateCurrentVersion">v2.1.4</strong></div>
         <span class="update-route-arrow"><svg><use href="#i-arrow"/></svg></span>
         <div><small>最新版本</small><strong id="updateLatestVersion">—</strong></div>
         <span class="update-route-state" id="updateRouteState"><i></i><span id="updateRouteLabel">尚未检查</span></span>
