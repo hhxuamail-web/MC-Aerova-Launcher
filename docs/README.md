@@ -1,12 +1,12 @@
-# Fengman Aerova Launcher 2.1.4-fixed
+# Fengman Aerova Launcher 2.1.5
 
 **A more complete, dependable, and practical Minecraft Java launcher**
 
 Fengman Aerova is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
 
-Version 2.1.4-fixed continues the Fengman / Aerova identity and rebuilds the Toolbox as standalone component pages without a duplicate top tab bar. Seed Explorer gains history, favorites, and quick searches; the Download Center now uses a “Download Center / current section title” hierarchy with rebalanced stats and download actions; major page headings are reduced globally. This fixed release also bundles **HarmonyOS Sans** offline for the interface and embedded map, fixes the clipped biome list and broken biome selection, and aligns the minimize, maximize, and close buttons to the top of the title bar.
+Version 2.1.5 fixes the in-app update installer handoff so the launcher closes cleanly before installation, and applies consistent spacing between filter panels and result modules across every Download Center section. It retains the standalone component Toolbox pages, Seed Explorer biome fixes, offline **HarmonyOS Sans**, aligned window controls, and English filenames.
 
-> Version note: 2.1.4-fixed is the current maintenance release of Fengman Aerova, focused on Seed Explorer biome fixes, titlebar control alignment, and the HarmonyOS Sans typography switch.
+> Version note: 2.1.5 is the current maintenance release of Fengman Aerova, focused on reliable in-app update installs and consistent Download Center spacing.
 
 ## Highlights
 
@@ -86,7 +86,7 @@ Version 2.1.4-fixed continues the Fengman / Aerova identity and rebuilds the Too
 - Larger, higher-contrast controls and clearer card hierarchy for practical daily use.
 - Redesigned instance library, download center, content centers, dialogs, backup flows, and task list.
 - Fully collapsible task window while background work continues in Download List.
-- The title bar clearly identifies **风满启动器 / AEROVA** with the Hui Feng mark; the current version appears in **Settings → Launcher Updates** as `v2.1.4-fixed`.
+- The title bar clearly identifies **风满启动器 / AEROVA** with the Hui Feng mark; the current version appears in **Settings → Launcher Updates** as `v2.1.5`.
 - Brand colors are deep indigo `#2D2A57`, teal `#3E8E82`, paper `#F7F3EA`, and deep ink `#27234C`, with reverse and light-teal variants for dark surfaces.
 - The application background is pure black `#000000`; cards, panels, buttons, dialogs, and navigation use flat surfaces with no glow, colored shadow, or radial light pools.
 - Four solid surface levels separate page, panel, nested card, and input controls, with stronger secondary text, headings, borders, and selected states.
@@ -100,7 +100,7 @@ Requirements:
 - Internet access
 - At least 4 GB RAM; 8 GB or more is recommended for large modpacks
 
-1. Run `Fengman-Aerova-2.1.4-fixed-setup.exe`.
+1. Run `Fengman-Aerova-2.1.5-setup.exe`.
 2. Choose the installation directory.
 3. Optionally clear old test-build user data; this is disabled by default.
 4. Finish installation and launch Fengman Aerova.
@@ -157,14 +157,14 @@ The legacy folder name is retained internally for compatibility. The visible pro
 ## Official release folder
 
 ```text
-release/Fengman-Aerova-2.1.4-fixed
+release/Fengman-Aerova-2.1.5
 ```
 
 It contains:
 
-- `Fengman-Aerova-2.1.4-fixed-setup.exe`
+- `Fengman-Aerova-2.1.5-setup.exe`
 - English and Chinese README files
-- English and Chinese 2.1.4-fixed release notes
+- English and Chinese 2.1.5 release notes
 - `SHA256.txt`
 
 ## Verification
@@ -193,7 +193,7 @@ npm run dist
 - [Advanced Toolbox](ADVANCED-TOOLS.md)
 - [Launcher Updates and Publishing](LAUNCHER-UPDATES.md)
 - [Uninstaller](UNINSTALL.md)
-- [2.1.4-fixed release notes](RELEASE-NOTES-2.1.4-fixed.md)
+- [2.1.5 release notes](RELEASE-NOTES-2.1.5.md)
 
 ## License
 

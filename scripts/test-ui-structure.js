@@ -12,7 +12,7 @@ async function main() {
     fs.readFile(path.join(root, 'src', 'main', 'main.js'), 'utf8')
   ]);
   const pkg = JSON.parse(pkgText);
-  if (pkg.version !== '2.1.4-fixed') throw new Error('UI 发布版本必须为 2.1.4-fixed');
+  if (pkg.version !== '2.1.5') throw new Error('UI 发布版本必须为 2.1.5');
   const htmlChecks = [
     ['class="ui-v2"', '缺少 2.0 界面作用域'],
     ['class="app-body"', '缺少应用主体布局'],
@@ -178,7 +178,8 @@ async function main() {
     ['.tool-page-head {', '缺少工作台独立页面头部样式'],
     ['.logs-workbench-grid {', '缺少日志诊断工作台样式'],
     ['.seed-map-toolbar {', '缺少种子工作台工具栏样式'],
-    ['.seed-history-list, .seed-favorite-list {', '缺少种子历史与收藏样式']
+    ['.seed-history-list, .seed-favorite-list {', '缺少种子历史与收藏样式'],
+    ['#modpackCenterBrowse,\n#modCenterBrowse,', '缺少下载中心分页模块间距']
   ];
   for (const [needle, message] of memoryCssChecks) {
     if (!readability.includes(needle)) throw new Error(message);
