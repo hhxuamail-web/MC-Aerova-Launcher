@@ -286,7 +286,7 @@ async function launchDownloadedInstaller() {
     fileName: verified.name,
     progress: 100
   });
-  const script = "$ErrorActionPreference='Stop'; Start-Process -FilePath $env:AETHER_UPDATE_INSTALLER -ArgumentList '/SILENT','/CLOSEAPPLICATIONS','/NORESTART'";
+  const script = "$ErrorActionPreference='Stop'; Start-Process -FilePath $env:AETHER_UPDATE_INSTALLER -ArgumentList '/SILENT','/NORESTART'";
   const exitCode = await new Promise((resolve, reject) => {
     const launcher = spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-WindowStyle', 'Hidden', '-Command', script], {
       env: { ...process.env, AETHER_UPDATE_INSTALLER: verified.path },
@@ -297,6 +297,10 @@ async function launchDownloadedInstaller() {
     launcher.once('exit', (code) => resolve(Number(code) || 0));
   });
   if (exitCode !== 0) throw new Error(`安装器启动失败 (${exitCode})`);
+  setTimeout(() => {
+    try { mainWindow?.hide(); } catch {}
+    app.quit();
+  }, 900);
   return {
     ok: true,
     version: verified.version,

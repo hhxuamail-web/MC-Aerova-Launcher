@@ -57,7 +57,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 PrivilegesRequired={#MyPrivilegesRequired}
-CloseApplications=yes
+CloseApplications=no
 CloseApplicationsFilter=*.exe,*.dll,*.pak,*.bin
 RestartApplications=no
 SetupLogging=yes
@@ -214,7 +214,9 @@ begin
     Sleep(1500);
   end;
   Exec('taskkill.exe', '/IM "Fengman-Aerova.exe" /F /T', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('taskkill.exe', '/IM "风满启动器.exe" /F /T', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Exec('taskkill.exe', '/IM "Aether Launcher.exe" /F /T', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Sleep(400);
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
