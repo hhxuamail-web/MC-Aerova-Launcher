@@ -12,10 +12,11 @@ async function main() {
     fs.readFile(path.join(root, 'src', 'main', 'main.js'), 'utf8')
   ]);
   const pkg = JSON.parse(pkgText);
-  if (pkg.version !== '2.1.4') throw new Error('UI 发布版本必须为 2.1.4');
+  if (pkg.version !== '2.1.4-fixed') throw new Error('UI 发布版本必须为 2.1.4-fixed');
   const htmlChecks = [
     ['class="ui-v2"', '缺少 2.0 界面作用域'],
     ['class="app-body"', '缺少应用主体布局'],
+    ['./assets/harmonyos-sans.css', '缺少 HarmonyOS Sans 离线字体样式'],
     ['class="sidebar"', '缺少左侧导航布局'],
     ['class="sidebar-nav"', '缺少侧栏主导航'],
     ['class="dashboard-grid"', '缺少首页仪表盘布局'],
@@ -159,6 +160,7 @@ async function main() {
     ['--brand-accent-bright: #79cfc1;', '缺少回风品牌辅助色变量'],
     ['.titlebar-brand .titlebar-mark {', '缺少标题栏品牌图标样式'],
     ['--bg: #000;', '缺少纯黑应用背景'],
+    ['"HarmonyOS Sans", "Segoe UI"', '缺少 HarmonyOS Sans 字体栈'],
     ['/* Pure black, flat and glow-free normalization. */', '缺少无光晕扁平规范'],
     ['box-shadow: none !important; text-shadow: none !important;', '缺少全局光晕禁用规则']
   ];
@@ -171,6 +173,7 @@ async function main() {
     ['.memory-optimize-stats {', '缺少内存优化统计卡样式'],
     ['.memory-optimize-panel.running .memory-optimize-orbit svg', '缺少内存优化运行动效'],
     ['#updateModal .update-modal { zoom: 0.7; }', '缺少新版本弹窗 70% 缩放'],
+    ['.seed-biome-panel { position: static;', '缺少群系列表完整展开样式'],
     ['.toolbox-back svg {', '缺少工作台返回按钮样式'],
     ['.tool-page-head {', '缺少工作台独立页面头部样式'],
     ['.logs-workbench-grid {', '缺少日志诊断工作台样式'],

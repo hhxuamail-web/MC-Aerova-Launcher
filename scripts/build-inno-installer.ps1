@@ -13,8 +13,8 @@ if (-not $compiler) {
 }
 $iss = Join-Path $root 'build\installer.iss'
 $payload = Join-Path $root 'dist\win-unpacked'
-if (-not (Test-Path -LiteralPath (Join-Path $payload '风满启动器.exe'))) {
-  throw "Packaged application not found: $payload\风满启动器.exe"
+if (-not (Test-Path -LiteralPath (Join-Path $payload 'Fengman-Aerova.exe'))) {
+  throw "Packaged application not found: $payload\Fengman-Aerova.exe"
 }
 if (-not (Test-Path -LiteralPath (Join-Path $root 'build\aether-wizard.bmp'))) {
   throw 'Inno Setup wizard assets are missing'

@@ -1,7 +1,7 @@
 #define MyAppName "风满启动器"
-#define MyAppVersion "2.1.4"
+#define MyAppVersion "2.1.4-fixed"
 #define MyAppPublisher "风满 Aerova"
-#define MyAppExeName "风满启动器.exe"
+#define MyAppExeName "Fengman-Aerova.exe"
 #define MyAppId "{{A83D6876-73B7-49E3-9F62-4ACB69D4EF13}"
 
 #ifndef ProjectRoot
@@ -84,6 +84,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#ProjectRoot}\dist\win-unpacked\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [InstallDelete]
+Type: files; Name: "{app}\风满启动器.exe"
 Type: files; Name: "{app}\resources\Aether-Launcher-Full-Uninstall.exe"
 Type: files; Name: "{group}\Aether Launcher 完整卸载工具.lnk"
 Type: files; Name: "{group}\Aether Launcher Full Uninstaller.lnk"
@@ -212,7 +213,7 @@ begin
     Exec(LegacyUninstaller, '/S', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
     Sleep(1500);
   end;
-  Exec('taskkill.exe', '/IM "风满启动器.exe" /F /T', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('taskkill.exe', '/IM "Fengman-Aerova.exe" /F /T', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Exec('taskkill.exe', '/IM "Aether Launcher.exe" /F /T', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 

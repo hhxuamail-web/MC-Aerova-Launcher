@@ -1,10 +1,10 @@
-# Fengman Aerova Launcher 2.1.4
+# Fengman Aerova Launcher 2.1.4-fixed
 
 **Component workbench release**
 
 Fengman Aerova is a Windows Minecraft Java Edition launcher built around reliable external downloads, practical instance maintenance, unified Modrinth content discovery, and integrated server tools.
 
-Version **2.1.4** rebuilds the Toolbox as six component cards with standalone feature pages, reworks Seed Explorer with history, favorites, and quick searches, and rebalances the Download Center header into an overall title plus current section title. Major page headings are reduced globally. The installer stays lean: clients, libraries, assets, Java runtimes, mods, and server files are downloaded from external sources when requested.
+Version **2.1.4-fixed** rebuilds the Toolbox as six component cards with standalone feature pages, reworks Seed Explorer with history, favorites, and quick searches, and rebalances the Download Center header into an overall title plus current section title. It bundles HarmonyOS Sans offline, fixes the clipped biome list and broken biome search, and aligns the window controls to the top of the title bar. Major page headings are reduced globally. The installer stays lean: clients, libraries, assets, Java runtimes, mods, and server files are downloaded from external sources when requested.
 
 ## Main features
 
@@ -27,20 +27,20 @@ Version **2.1.4** rebuilds the Toolbox as six component cards with standalone fe
 ## Official release
 
 ```text
-release/Fengman-Aerova-2.1.4/
+release/Fengman-Aerova-2.1.4-fixed/
 ```
 
-- `Fengman-Aerova-2.1.4-setup.exe`
+- `Fengman-Aerova-2.1.4-fixed-setup.exe`
 - English and Chinese README files
-- English and Chinese 2.1.4 release notes
+- English and Chinese 2.1.4-fixed release notes
 - `SHA256.txt`
 
 ## Documentation
 
 - [English README](docs/README.md)
 - [中文 README](docs/README.zh-CN.md)
-- [English 2.1.4 release notes](docs/RELEASE-NOTES-2.1.4.md)
-- [中文 2.1.4 更新说明](docs/RELEASE-NOTES-2.1.4.zh-CN.md)
+- [English 2.1.4-fixed release notes](docs/RELEASE-NOTES-2.1.4-fixed.md)
+- [中文 2.1.4-fixed 更新说明](docs/RELEASE-NOTES-2.1.4-fixed.zh-CN.md)
 - [Download Center](docs/DOWNLOAD-CENTER.md) / [下载中心](docs/DOWNLOAD-CENTER.zh-CN.md)
 - [Mod Center](docs/MOD-CENTER.md) / [模组中心](docs/MOD-CENTER.zh-CN.md)
 - [Advanced Toolbox](docs/ADVANCED-TOOLS.md) / [高级工具箱](docs/ADVANCED-TOOLS.zh-CN.md)
