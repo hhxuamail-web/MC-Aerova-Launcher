@@ -114,6 +114,12 @@
 .modpack-grid,
 .mod-center-grid,
 .content-center-grid { gap: 18px; }
+#modpackCenterBrowse,
+#modCenterBrowse,
+#resourcepackCenterBrowse,
+#shaderCenterBrowse,
+#datapackCenterBrowse { margin-top: 16px; }
+.mod-center-result-head { margin-top: 0; }
 .modpack-heading h3,
 .mod-center-card-title > strong { font-size: 14.5px; }
 .tag,
