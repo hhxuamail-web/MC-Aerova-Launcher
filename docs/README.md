@@ -1,12 +1,12 @@
-# Fengman Aerova Launcher 2.1.4
+# Fengman Aerova Launcher 2.1.4-fixed
 
 **A more complete, dependable, and practical Minecraft Java launcher**
 
 Fengman Aerova is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
 
-Version 2.1.4 continues the Fengman / Aerova identity and rebuilds the Toolbox as standalone component pages without a duplicate top tab bar. Seed Explorer gains history, favorites, and quick searches; the Download Center now uses a “Download Center / current section title” hierarchy with rebalanced stats and download actions; major page headings are reduced globally.
+Version 2.1.4-fixed continues the Fengman / Aerova identity and rebuilds the Toolbox as standalone component pages without a duplicate top tab bar. Seed Explorer gains history, favorites, and quick searches; the Download Center now uses a “Download Center / current section title” hierarchy with rebalanced stats and download actions; major page headings are reduced globally. This fixed release also bundles **HarmonyOS Sans** offline for the interface and embedded map, fixes the clipped biome list and broken biome selection, and aligns the minimize, maximize, and close buttons to the top of the title bar.
 
-> Version note: 2.1.4 is the current feature release of Fengman Aerova, focused on the component Toolbox, Seed Explorer redesign, and Download Center header re-layout.
+> Version note: 2.1.4-fixed is the current maintenance release of Fengman Aerova, focused on Seed Explorer biome fixes, titlebar control alignment, and the HarmonyOS Sans typography switch.
 
 ## Highlights
 
@@ -69,7 +69,7 @@ Version 2.1.4 continues the Fengman / Aerova identity and rebuilds the Toolbox a
 ### Interface
 
 - 16 themes with theme-aware cards and controls.
-- Microsoft YaHei for UI text and Times New Roman for decorative English labels.
+- The interface and embedded map UI use bundled offline **HarmonyOS Sans** for consistent Chinese, English, and numeric typography.
 - Unified Graphite Studio visual system across Home, Instance Library, Download Center, Multiplayer, Toolbox, and Settings.
 - Major page headings, tool page titles, and dialog titles are reduced globally for a tighter reading rhythm.
 - Fixed left navigation rail, global command palette with `Ctrl + K`, and a quick launch dashboard on the home page.
@@ -86,7 +86,7 @@ Version 2.1.4 continues the Fengman / Aerova identity and rebuilds the Toolbox a
 - Larger, higher-contrast controls and clearer card hierarchy for practical daily use.
 - Redesigned instance library, download center, content centers, dialogs, backup flows, and task list.
 - Fully collapsible task window while background work continues in Download List.
-- The title bar clearly identifies **风满启动器 / AEROVA** with the Hui Feng mark; the current version appears in **Settings → Launcher Updates** as `v2.1.4`.
+- The title bar clearly identifies **风满启动器 / AEROVA** with the Hui Feng mark; the current version appears in **Settings → Launcher Updates** as `v2.1.4-fixed`.
 - Brand colors are deep indigo `#2D2A57`, teal `#3E8E82`, paper `#F7F3EA`, and deep ink `#27234C`, with reverse and light-teal variants for dark surfaces.
 - The application background is pure black `#000000`; cards, panels, buttons, dialogs, and navigation use flat surfaces with no glow, colored shadow, or radial light pools.
 - Four solid surface levels separate page, panel, nested card, and input controls, with stronger secondary text, headings, borders, and selected states.
@@ -100,7 +100,7 @@ Requirements:
 - Internet access
 - At least 4 GB RAM; 8 GB or more is recommended for large modpacks
 
-1. Run `Fengman-Aerova-2.1.4-setup.exe`.
+1. Run `Fengman-Aerova-2.1.4-fixed-setup.exe`.
 2. Choose the installation directory.
 3. Optionally clear old test-build user data; this is disabled by default.
 4. Finish installation and launch Fengman Aerova.
@@ -157,14 +157,14 @@ The legacy folder name is retained internally for compatibility. The visible pro
 ## Official release folder
 
 ```text
-release/Fengman-Aerova-2.1.4
+release/Fengman-Aerova-2.1.4-fixed
 ```
 
 It contains:
 
-- `Fengman-Aerova-2.1.4-setup.exe`
+- `Fengman-Aerova-2.1.4-fixed-setup.exe`
 - English and Chinese README files
-- English and Chinese 2.1.4 release notes
+- English and Chinese 2.1.4-fixed release notes
 - `SHA256.txt`
 
 ## Verification
@@ -193,7 +193,7 @@ npm run dist
 - [Advanced Toolbox](ADVANCED-TOOLS.md)
 - [Launcher Updates and Publishing](LAUNCHER-UPDATES.md)
 - [Uninstaller](UNINSTALL.md)
-- [2.1.4 release notes](RELEASE-NOTES-2.1.4.md)
+- [2.1.4-fixed release notes](RELEASE-NOTES-2.1.4-fixed.md)
 
 ## License
 

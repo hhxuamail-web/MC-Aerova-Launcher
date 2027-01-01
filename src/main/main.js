@@ -349,23 +349,85 @@ async function searchSeedMapFeatures(query) {
   const value = String(query || '').trim().slice(0, 80);
   if (!value) return { ok: false, error: '请输入功能或群系名称' };
   try {
+    let center = null;
+    try {
+      center = await seedMapGuest.executeJavaScript(`(() => {
+        const viewport = document.querySelector('.ol-viewport');
+        if (!viewport) return null;
+        const rect = viewport.getBoundingClientRect();
+        return { x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2) };
+      })()`);
+    } catch {}
+    if (center) {
+      seedMapGuest.focus();
+      seedMapGuest.sendInputEvent({ type: 'mouseMove', x: center.x, y: center.y });
+      seedMapGuest.sendInputEvent({ type: 'mouseDown', x: center.x, y: center.y, button: 'left', clickCount: 1 });
+      seedMapGuest.sendInputEvent({ type: 'mouseUp', x: center.x, y: center.y, button: 'left', clickCount: 1 });
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    }
     return await seedMapGuest.executeJavaScript(`(async () => {
+      const value = ${JSON.stringify(value)};
       const viewport = document.querySelector('.ol-viewport');
       if (!viewport) return { ok: false, error: '地图尚未就绪' };
-      let input = [...document.querySelectorAll('input')].find((item) => /Search features/i.test(item.placeholder || ''));
+      const findInput = () => [...document.querySelectorAll('input, textarea')].find((item) => {
+        if (!item || item.disabled || item.readOnly) return false;
+        const type = String(item.getAttribute('type') || 'text').toLowerCase();
+        if (['checkbox', 'radio', 'file', 'hidden'].includes(type)) return false;
+        const testId = String(item.getAttribute('data-testid') || '');
+        if (testId.startsWith('map-goto') || /seed of your world/i.test(item.getAttribute('placeholder') || '')) return false;
+        const identity = [item.getAttribute('placeholder'), item.getAttribute('aria-label'), item.getAttribute('role'), item.getAttribute('name'), item.id].filter(Boolean).join(' ');
+        return /search|feature|biome|structure|find|filter/i.test(identity);
+      });
+      const clickSearchButton = () => {
+        const buttons = [...document.querySelectorAll('button, [role="button"]')];
+        const button = buttons.find((item) => {
+          const identity = [item.getAttribute('aria-label'), item.getAttribute('title'), item.getAttribute('data-testid'), item.textContent].filter(Boolean).join(' ');
+          return /search/i.test(identity) && !/search result|advanced search|hide/i.test(identity);
+        });
+        if (!button) return false;
+        button.click();
+        return true;
+      };
+      const pressSlash = (target) => {
+        for (const type of ['keydown', 'keyup']) {
+          const event = new KeyboardEvent(type, { key: '/', code: 'Slash', bubbles: true, cancelable: true });
+          try {
+            Object.defineProperty(event, 'keyCode', { get: () => 191 });
+            Object.defineProperty(event, 'which', { get: () => 191 });
+          } catch {}
+          target.dispatchEvent(event);
+        }
+      };
+      let input = findInput();
       if (!input) {
-        const target = viewport.closest('.boxcontent') || viewport;
-        target.dispatchEvent(new KeyboardEvent('keydown', { key: '/', code: 'Slash', bubbles: true, cancelable: true }));
-        await new Promise((resolve) => setTimeout(resolve, 180));
-        input = [...document.querySelectorAll('input')].find((item) => /Search features/i.test(item.placeholder || ''));
+        if (!clickSearchButton()) {
+          pressSlash(viewport.closest('.boxcontent') || viewport);
+          await new Promise((resolve) => setTimeout(resolve, 180));
+          input = findInput();
+        }
+        if (!input) {
+          for (const target of [document.body, document, window]) {
+            if (!target || input) break;
+            pressSlash(target);
+            await new Promise((resolve) => setTimeout(resolve, 140));
+            input = findInput();
+          }
+        }
+        if (!input) clickSearchButton();
+        for (let attempt = 0; !input && attempt < 12; attempt += 1) {
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          input = findInput();
+        }
       }
-      if (!input) return { ok: false, error: '功能搜索面板尚未就绪' };
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
-      setter?.call(input, ${JSON.stringify(value)});
-      input.dispatchEvent(new Event('input', { bubbles: true }));
+      if (!input) return { ok: false, error: '地图搜索面板尚未就绪，请先点击地图后重试' };
+      input.focus?.();
+      const prototype = input.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+      const setter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set;
+      if (setter) setter.call(input, value); else input.value = value;
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: value }));
       input.dispatchEvent(new Event('change', { bubbles: true }));
-      input.focus();
-      return { ok: true };
+      await new Promise((resolve) => setTimeout(resolve, 450));
+      return { ok: true, value: input.value || value, placeholder: input.getAttribute('placeholder') || '' };
     })()`);
   } catch (error) {
     return { ok: false, error: error.message };
@@ -524,6 +586,10 @@ function createWindow() {
                           ? "(async()=>{navigate('tools'); await queryEmbeddedSeedMap('Aether'); await new Promise(r=>setTimeout(r,10000));})();"
 : screenshotPage === 'tools-seed-empty'
                           ? "(async()=>{navigate('tools'); switchToolsView('seed'); await new Promise(r=>setTimeout(r,500));})();"
+: screenshotPage === 'tools-seed-biome-open'
+                          ? "(async()=>{navigate('tools'); switchToolsView('seed'); $('#seedBiomeToggle').click(); await new Promise(r=>setTimeout(r,200)); $('#seedBiomePanel').scrollIntoView({block:'center'}); await new Promise(r=>setTimeout(r,350));})();"
+: screenshotPage === 'window-controls-audit'
+                          ? "(async()=>{await document.fonts.ready; const t=$('.titlebar').getBoundingClientRect(); const c=$('.window-controls').getBoundingClientRect(); const b=[...document.querySelectorAll('.window-btn')].map(x=>x.getBoundingClientRect().toJSON()); console.log('WINDOW_CONTROLS_AUDIT '+JSON.stringify({titlebar:t.toJSON(),controls:c.toJSON(),buttons:b,fontFamily:getComputedStyle(document.body).fontFamily,fontReady:document.fonts.check('16px \"HarmonyOS Sans\"')})); await new Promise(r=>setTimeout(r,200));})();"
 : screenshotPage === 'tools-navigation-audit'
                           ? "(async()=>{navigate('tools'); const cards=[['#toolboxJava','toolsJavaView'],['#toolboxLogs','toolsLogsView'],['#toolboxSafeMode','toolsSafeView'],['#toolboxMemoryOptimize','toolsMemoryView'],['#toolboxWorldVault','toolsVaultView'],['#toolboxSeedExplorer','toolsSeedView']]; const audit=[]; for(const [selector] of cards){ document.querySelector(selector)?.click(); await new Promise(r=>setTimeout(r,240)); audit.push({card:selector,active:$('.tools-view-panel.active')?.id||'',backVisible:!$('#toolboxBack')?.classList.contains('hidden'),badgeHidden:$('#toolsBadge')?.classList.contains('hidden')}); document.querySelector('#toolboxBack')?.click(); await new Promise(r=>setTimeout(r,180)); audit.push({afterBack:$('.tools-view-panel.active')?.id||'',backHidden:$('#toolboxBack')?.classList.contains('hidden')}); } console.log('TOOLS_NAV_AUDIT '+JSON.stringify(audit)); await new Promise(r=>setTimeout(r,200));})();"
 : screenshotPage === 'tools-seed-state-audit'
