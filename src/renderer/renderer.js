@@ -126,7 +126,7 @@ const state = {
     savedServers: { instanceId: null, items: [], loading: false, error: '', loaded: false }
   },
   account: { type: 'offline' },
-  launcherVersion: '2.1.5',
+  launcherVersion: '2.2.0',
   updates: {
     data: null,
     checking: false,
@@ -245,14 +245,11 @@ function ensureContentCenterShells() {
     if (host && !host.innerHTML.trim()) host.innerHTML = contentCenterShell(config.type);
   }
 }
-const themeNames = new Set(['lime', 'ocean', 'violet', 'rose', 'aqua', 'amber', 'crimson', 'mono', 'forest', 'ice', 'ember', 'lemon', 'cloud', 'grape', 'coral', 'steel']);
-const themeLabels = {
-  lime: '极光绿', ocean: '深海蓝', violet: '星云紫', rose: '樱花粉', aqua: '薄荷青', amber: '落日橙', crimson: '绯红', mono: '月白',
-  forest: '松林绿', ice: '冰川蓝', ember: '熔岩橙', lemon: '柠檬黄', cloud: '云雾白', grape: '葡萄紫', coral: '珊瑚红', steel: '钢铁蓝'
-};
+const themeNames = new Set(['dark', 'light']);
+const themeLabels = { dark: '深色', light: '浅色（白）' };
 
 function applyTheme(theme) {
-  document.documentElement.dataset.theme = themeNames.has(theme) ? theme : 'lime';
+  document.documentElement.dataset.theme = themeNames.has(theme) ? theme : 'dark';
 }
 
 function formatDate(value) {
@@ -1038,8 +1035,9 @@ function applySettingsToUI() {
     ? state.account.name
     : (settings.playerName || 'Steve');
   renderAccount();
-  applyTheme(settings.themeColor);
-  $$('#themeOptions button').forEach((button) => button.classList.toggle('active', button.dataset.theme === (settings.themeColor || 'lime')));
+  const activeTheme = themeNames.has(settings.themeColor) ? settings.themeColor : 'dark';
+  applyTheme(activeTheme);
+  $$('#themeOptions button').forEach((button) => button.classList.toggle('active', button.dataset.theme === activeTheme));
   $('#settingPlayerName').value = settings.playerName || '';
   $('#settingJavaPath').value = settings.javaPath || '';
   $('#settingGameDir').value = settings.gameDirectory || '';
@@ -5718,7 +5716,7 @@ function bindSettingsEvents() {
     if (!button) return;
     applyTheme(button.dataset.theme);
     await saveSettings({ themeColor: button.dataset.theme });
-    showToast('主题色已切换', button.querySelector('strong')?.textContent || button.dataset.theme);
+    showToast('主题已切换', button.querySelector('strong')?.textContent || button.dataset.theme);
   });
   $('#sourceOptions').addEventListener('click', async (event) => {
     const button = event.target.closest('[data-source]');

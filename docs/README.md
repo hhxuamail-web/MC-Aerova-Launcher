@@ -1,12 +1,12 @@
-# Fengman Aerova Launcher 2.1.5
+# Fengman Aerova Launcher 2.2.0
 
 **A more complete, dependable, and practical Minecraft Java launcher**
 
 Fengman Aerova is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
 
-Version 2.1.5 fixes the in-app update installer handoff so the launcher closes cleanly before installation, and applies consistent spacing between filter panels and result modules across every Download Center section. It retains the standalone component Toolbox pages, Seed Explorer biome fixes, offline **HarmonyOS Sans**, aligned window controls, and English filenames.
+Version 2.2.0 is a desktop UI release inspired by Codex: narrower sidebar, tighter buttons, inputs, cards, and spacing; only Dark (black) and Light (white) neutral themes; blue primary actions and selected states with gray secondary buttons; a light-gray light-theme canvas with pure white cards and a dark logo; restrained tool and status colors; offline **HarmonyOS Sans**; and reliable in-app updates.
 
-> Version note: 2.1.5 is the current maintenance release of Fengman Aerova, focused on reliable in-app update installs and consistent Download Center spacing.
+> Version note: 2.2.0 is the desktop UI release of Fengman Aerova, focused on Codex-inspired desktop density and the Dark / Light theme rebuild.
 
 ## Highlights
 
@@ -68,25 +68,25 @@ Version 2.1.5 fixes the in-app update installer handoff so the launcher closes c
 
 ### Interface
 
-- 16 themes with theme-aware cards and controls.
+- Two neutral themes only: Dark (black) and Light (white), with blue primary actions, gray secondary actions, and restrained semantic colors.
 - The interface and embedded map UI use bundled offline **HarmonyOS Sans** for consistent Chinese, English, and numeric typography.
 - Unified Graphite Studio visual system across Home, Instance Library, Download Center, Multiplayer, Toolbox, and Settings.
 - Major page headings, tool page titles, and dialog titles are reduced globally for a tighter reading rhythm.
 - Fixed left navigation rail, global command palette with `Ctrl + K`, and a quick launch dashboard on the home page.
 - The home page now uses time-aware greetings, an immersive launch surface, icon-led metric cards, and stronger continue-playing and discovery paths.
-- Instance cards derive their accent line and ambient color from each instance palette, while the Download Center uses its own hero header.
+- The desktop layout is tighter and Codex-inspired: narrower sidebar, compact buttons and inputs, denser cards, while keeping instance artwork and status colors.
 - The complete interface is scaled to 85% to show more content while keeping primary text clear.
 - The Update Available dialog is scaled to 70% while staying centered; download progress, release notes, and action buttons keep their original layout and behavior.
 - The Multiplayer section uses a balanced two-column room workspace, structured onboarding, and unified saved-server forms; the Servers tab no longer shows the Terracotta provider card.
 - Every Download Center search field, select, filter label, and action bar now uses a compact height; all five data-pack filters stay on one row so results reach the first screen sooner.
 - Content cards use equal-height flex layouts with Details and Install actions pinned to the bottom, while titles, authors, and download counts occupy separate lines.
 - The Download Center header uses **Download Center** as the overall title and shows the current section title beside it — Game Versions, Modpacks, Mod Center, Resource Packs, Shaders, or Data Packs. Catalog stats sit under the description, while the Download List button and target-instance chip stay on the right.
-- The active pagination page uses a brighter theme gradient, full-opacity text, a luminous border, and a theme-aware glow.
+- The active pagination page uses a neutral blue selected state with high-contrast text and a clear border.
 - A dedicated two-column setup studio for creating instances and right-side workspace panels for dialogs.
 - Larger, higher-contrast controls and clearer card hierarchy for practical daily use.
 - Redesigned instance library, download center, content centers, dialogs, backup flows, and task list.
 - Fully collapsible task window while background work continues in Download List.
-- The title bar clearly identifies **风满启动器 / AEROVA** with the Hui Feng mark; the current version appears in **Settings → Launcher Updates** as `v2.1.5`.
+- The title bar clearly identifies **风满启动器 / AEROVA** with the Hui Feng mark; the current version appears in **Settings → Launcher Updates** as `v2.2.0`.
 - Brand colors are deep indigo `#2D2A57`, teal `#3E8E82`, paper `#F7F3EA`, and deep ink `#27234C`, with reverse and light-teal variants for dark surfaces.
 - The application background is pure black `#000000`; cards, panels, buttons, dialogs, and navigation use flat surfaces with no glow, colored shadow, or radial light pools.
 - Four solid surface levels separate page, panel, nested card, and input controls, with stronger secondary text, headings, borders, and selected states.
@@ -100,7 +100,7 @@ Requirements:
 - Internet access
 - At least 4 GB RAM; 8 GB or more is recommended for large modpacks
 
-1. Run `Fengman-Aerova-2.1.5-setup.exe`.
+1. Run `Fengman-Aerova-2.2.0-setup.exe`.
 2. Choose the installation directory.
 3. Optionally clear old test-build user data; this is disabled by default.
 4. Finish installation and launch Fengman Aerova.
@@ -157,14 +157,14 @@ The legacy folder name is retained internally for compatibility. The visible pro
 ## Official release folder
 
 ```text
-release/Fengman-Aerova-2.1.5
+release/Fengman-Aerova-2.2.0
 ```
 
 It contains:
 
-- `Fengman-Aerova-2.1.5-setup.exe`
+- `Fengman-Aerova-2.2.0-setup.exe`
 - English and Chinese README files
-- English and Chinese 2.1.5 release notes
+- English and Chinese 2.2.0 release notes
 - `SHA256.txt`
 
 ## Verification
@@ -193,7 +193,7 @@ npm run dist
 - [Advanced Toolbox](ADVANCED-TOOLS.md)
 - [Launcher Updates and Publishing](LAUNCHER-UPDATES.md)
 - [Uninstaller](UNINSTALL.md)
-- [2.1.5 release notes](RELEASE-NOTES-2.1.5.md)
+- [2.2.0 release notes](RELEASE-NOTES-2.2.0.md)
 
 ## License
 
