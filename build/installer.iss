@@ -1,5 +1,5 @@
 #define MyAppName "风满启动器"
-#define MyAppVersion "2.2.1"
+#define MyAppVersion "2.2.1-fixed"
 #define MyAppPublisher "风满 Aerova"
 #define MyAppExeName "Fengman-Aerova.exe"
 #define MyAppId "{{A83D6876-73B7-49E3-9F62-4ACB69D4EF13}"

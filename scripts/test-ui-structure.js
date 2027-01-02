@@ -3,22 +3,24 @@ const path = require('path');
 
 async function main() {
   const root = process.cwd();
-  const [pkgText, html, css, readability, desktopCss, renderer, main] = await Promise.all([
+  const [pkgText, html, css, readability, desktopCss, updateDialogCss, renderer, main] = await Promise.all([
     fs.readFile(path.join(root, 'package.json'), 'utf8'),
     fs.readFile(path.join(root, 'src', 'renderer', 'index.html'), 'utf8'),
     fs.readFile(path.join(root, 'src', 'renderer', 'styles.css'), 'utf8'),
     fs.readFile(path.join(root, 'src', 'renderer', 'readability.css'), 'utf8'),
     fs.readFile(path.join(root, 'src', 'renderer', 'desktop-ui.css'), 'utf8'),
+    fs.readFile(path.join(root, 'src', 'renderer', 'update-dialog.css'), 'utf8'),
     fs.readFile(path.join(root, 'src', 'renderer', 'renderer.js'), 'utf8'),
     fs.readFile(path.join(root, 'src', 'main', 'main.js'), 'utf8')
   ]);
   const pkg = JSON.parse(pkgText);
-  if (pkg.version !== '2.2.1') throw new Error('UI 发布版本必须为 2.2.1');
+  if (pkg.version !== '2.2.1-fixed') throw new Error('UI 发布版本必须为 2.2.1-fixed');
   const htmlChecks = [
     ['class="ui-v2"', '缺少 2.0 界面作用域'],
     ['class="app-body"', '缺少应用主体布局'],
     ['./assets/harmonyos-sans.css', '缺少 HarmonyOS Sans 离线字体样式'],
     ['href="desktop-ui.css"', '缺少 Codex 风格桌面端样式'],
+    ['href="update-dialog.css"', '缺少独立更新弹窗样式'],
     ['data-theme="dark"', '缺少深色主题选项'],
     ['data-theme="light"', '缺少浅色主题选项'],
     ['class="sidebar"', '缺少左侧导航布局'],
@@ -57,6 +59,11 @@ async function main() {
     ['id="downloadHubTarget"', '缺少融合后的下载中心目标状态'],
     ['id="discoverHeadline"', '缺少下载中心分页动态标题'],
     ['id="updateModal"', '缺少启动器更新面板'],
+    ['class="modal update-modal" role="dialog" aria-modal="true"', '更新弹窗缺少独立对话框语义'],
+    ['class="update-modal-body"', '更新弹窗缺少独立滚动正文区'],
+    ['class="update-modal-grid"', '更新弹窗缺少发布说明与安装信息双栏布局'],
+    ['class="update-version-card latest"', '更新弹窗缺少最新版本强调卡片'],
+    ['class="update-modal-action-group"', '更新弹窗缺少底部操作分组'],
     ['id="updateDownload"', '缺少新版本下载安装按钮'],
     ['id="updateDownloadProgress"', '缺少更新下载进度区域'],
     ['id="updateCancelDownload"', '缺少更新下载取消按钮'],
@@ -111,6 +118,7 @@ async function main() {
     ['repairHealthReport', '缺少实例修复入口'],
     ['function updateCreateWorldPreview()', '缺少创建实例实时预览逻辑'],
     ['function refreshLauncherUpdates(', '缺少启动器更新检查逻辑'],
+    ['function renderUpdateNotes(', '缺少更新说明结构化渲染逻辑'],
     ["window.aether.updates?.onState", '缺少启动器更新状态订阅'],
     ['async function startDownloadAndInstallUpdate()', '缺少软件内下载并安装逻辑'],
     ["window.aether.updates?.onDownloadProgress", '缺少更新下载进度订阅'],
@@ -179,7 +187,7 @@ async function main() {
     ['.memory-optimize-progress {', '缺少内存优化进度条样式'],
     ['.memory-optimize-stats {', '缺少内存优化统计卡样式'],
     ['.memory-optimize-panel.running .memory-optimize-orbit svg', '缺少内存优化运行动效'],
-    ['#updateModal .update-modal { zoom: 0.7; }', '缺少新版本弹窗 70% 缩放'],
+    ['/* Launcher update dialog is rebuilt in update-dialog.css without CSS zoom. */', '更新弹窗旧缩放规则未清理'],
     ['.seed-biome-panel { position: static;', '缺少群系列表完整展开样式'],
     ['.toolbox-back svg {', '缺少工作台返回按钮样式'],
     ['.tool-page-head {', '缺少工作台独立页面头部样式'],
@@ -201,6 +209,24 @@ async function main() {
   for (const [needle, message] of desktopCssChecks) {
     if (!desktopCss.includes(needle)) throw new Error(message);
   }
+  const updateDialogCssChecks = [
+    ['#updateModal.update-backdrop {', '缺少更新弹窗独立作用域'],
+    ['align-items: center !important;', '更新弹窗未强制垂直居中'],
+    ['justify-content: center !important;', '更新弹窗未强制水平居中'],
+    ['width: min(1000px, calc(100vw - 64px));', '更新弹窗宽度不足'],
+    ['font-size: 30px;', '更新弹窗标题字号不足'],
+    ['font-size: 15px !important;', '更新弹窗副标题字号不足'],
+    ['font-size: 16px;', '更新弹窗正文可读字号不足'],
+    ['grid-template-columns: minmax(0, 1.5fr) minmax(290px, .86fr);', '更新弹窗双栏内容布局缺失'],
+    [':root[data-theme="light"] #updateModal.update-backdrop {', '缺少更新弹窗浅色主题'],
+    ['background: var(--update-accent) !important;', '更新主按钮未使用统一强调色']
+  ];
+  for (const [needle, message] of updateDialogCssChecks) {
+    if (!updateDialogCss.includes(needle)) throw new Error(message);
+  }
+  if (/(?:^|[;{\s])zoom\s*:\s*0\./m.test(readability) || /(?:^|[;{\s])zoom\s*:\s*0\./m.test(updateDialogCss)) {
+    throw new Error('更新弹窗不得再使用 CSS 缩放，以免文字发糊');
+  }
   if (!main.includes("ipcMain.handle('tools:optimize-memory'")) {
     throw new Error('缺少内存优化主进程 IPC');
   }
@@ -219,7 +245,8 @@ async function main() {
     checks: {
       structure: htmlChecks.length,
       interactions: rendererChecks.length,
-      visualSystem: cssChecks.length
+      visualSystem: cssChecks.length,
+      updateDialog: updateDialogCssChecks.length
     }
   }, null, 2));
 }

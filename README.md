@@ -1,10 +1,10 @@
-# Fengman Aerova Launcher 2.2.1
+# Fengman Aerova Launcher 2.2.1-fixed
 
 **Codex-inspired desktop UI release**
 
 Fengman Aerova is a Windows Minecraft Java Edition launcher built around reliable external downloads, practical instance maintenance, unified Modrinth content discovery, and integrated server tools.
 
-Version **2.2.1** fixes light-theme visibility across the title bar, switches, Instance Library, Terracotta multiplayer cards, Download Center stats, and select controls. It restores crisp select arrows and refines layering and contrast in both Dark and Light themes, while retaining the Codex-inspired desktop layout, offline HarmonyOS Sans, component Toolbox, reliable updates, and English filenames.
+Version **2.2.1-fixed** rebuilds the launcher update dialog as a larger, truly centered release panel. It removes the extra 70% CSS zoom, restores crisp typography, enlarges titles, release notes, progress and actions, and provides dedicated Dark and Light layouts while retaining all 2.2.1 fixes.
 
 ## Main features
 
@@ -16,7 +16,7 @@ Version **2.2.1** fixes light-theme visibility across the title bar, switches, I
 - Mod Center, modpack market, resource packs, shaders, and data packs.
 - Java management, backup/restore, crash diagnosis, instance health analysis, and automatic health repair.
 - Safe memory optimization that trims idle process working sets, reports reclaimed memory, and never terminates programs or modifies game files.
-- Compact 70% Update Available dialog with the full in-app update workflow preserved.
+- Rebuilt centered Update Available panel with a wider two-column layout, crisp enlarged typography, structured release notes, and full Dark / Light support.
 - Component-based Toolbox pages with a Back to Toolbox button and keyboard return shortcuts.
 - Reworked Seed Explorer with recent seeds, favorites, map toolbar, quick structure and biome searches.
 - Redesigned Download Center header with overall and per-section titles, compact stats, and download actions.
@@ -28,20 +28,20 @@ Version **2.2.1** fixes light-theme visibility across the title bar, switches, I
 ## Official release
 
 ```text
-release/Fengman-Aerova-2.2.1/
+release/Fengman-Aerova-2.2.1-fixed/
 ```
 
-- `Fengman-Aerova-2.2.1-setup.exe`
+- `Fengman-Aerova-2.2.1-fixed-setup.exe`
 - English and Chinese README files
-- English and Chinese 2.2.1 release notes
+- English and Chinese 2.2.1-fixed release notes
 - `SHA256.txt`
 
 ## Documentation
 
 - [English README](docs/README.md)
 - [中文 README](docs/README.zh-CN.md)
-- [English 2.2.1 release notes](docs/RELEASE-NOTES-2.2.1.md)
-- [中文 2.2.1 更新说明](docs/RELEASE-NOTES-2.2.1.zh-CN.md)
+- [English 2.2.1-fixed release notes](docs/RELEASE-NOTES-2.2.1-fixed.md)
+- [中文 2.2.1-fixed 更新说明](docs/RELEASE-NOTES-2.2.1-fixed.zh-CN.md)
 - [Download Center](docs/DOWNLOAD-CENTER.md) / [下载中心](docs/DOWNLOAD-CENTER.zh-CN.md)
 - [Mod Center](docs/MOD-CENTER.md) / [模组中心](docs/MOD-CENTER.zh-CN.md)
 - [Advanced Toolbox](docs/ADVANCED-TOOLS.md) / [高级工具箱](docs/ADVANCED-TOOLS.zh-CN.md)
