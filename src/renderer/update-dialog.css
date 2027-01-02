@@ -29,26 +29,26 @@
 }
 
 :root[data-theme="light"] #updateModal.update-backdrop {
-  --update-bg: #ffffff;
-  --update-panel: #f6f7f8;
-  --update-raised: #ffffff;
-  --update-control: #f4f5f6;
-  --update-control-hover: #e9ecef;
-  --update-border: #d4d7db;
-  --update-border-strong: #b5bbc3;
-  --update-text: #17191c;
-  --update-soft: #363c43;
-  --update-muted: #66707a;
+  --update-bg: #edf0f2;
+  --update-panel: #e4e8eb;
+  --update-raised: #e9ecef;
+  --update-control: #e0e4e8;
+  --update-control-hover: #d4d9de;
+  --update-border: #c1c6cb;
+  --update-border-strong: #a6acb3;
+  --update-text: #181b1f;
+  --update-soft: #343b42;
+  --update-muted: #5f6973;
   --update-accent: #2563eb;
   --update-accent-hover: #1d4ed8;
-  --update-accent-soft: #edf4ff;
-  --update-accent-border: #b8d0fb;
+  --update-accent-soft: #e0ebff;
+  --update-accent-border: #9ebceb;
   --update-on-accent: #ffffff;
-  --update-track: #e1e4e8;
+  --update-track: #cbd0d5;
   --update-danger: #b42323;
-  --update-danger-soft: #fff0f0;
+  --update-danger-soft: #f9e5e5;
   --update-amber: #9a5a08;
-  --update-amber-soft: #fff7e8;
+  --update-amber-soft: #f5ecd9;
   background: rgba(25, 32, 43, .38) !important;
 }
 

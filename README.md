@@ -1,10 +1,10 @@
-# Fengman Aerova Launcher 2.2.1-fixed
+# Fengman Aerova Launcher 2.2.2
 
 **Codex-inspired desktop UI release**
 
 Fengman Aerova is a Windows Minecraft Java Edition launcher built around reliable external downloads, practical instance maintenance, unified Modrinth content discovery, and integrated server tools.
 
-Version **2.2.1-fixed** rebuilds the launcher update dialog as a larger, truly centered release panel. It removes the extra 70% CSS zoom, restores crisp typography, enlarges titles, release notes, progress and actions, and provides dedicated Dark and Light layouts while retaining all 2.2.1 fixes.
+Version **2.2.2** completes the Light theme pass: version-type chips in Download Center, the create-instance version selector, mod filters, and download-list filters now use proper light surfaces; pure-white panels, cards, inputs, and buttons are replaced by a softer gray hierarchy; the long Settings brand description is removed. The rebuilt centered update dialog from 2.2.1-fixed is retained.
 
 ## Main features
 
@@ -21,27 +21,27 @@ Version **2.2.1-fixed** rebuilds the launcher update dialog as a larger, truly c
 - Reworked Seed Explorer with recent seeds, favorites, map toolbar, quick structure and biome searches.
 - Redesigned Download Center header with overall and per-section titles, compact stats, and download actions.
 - Safe Mode Launch, World Time Machine, One-Click Server Forge, and Server Control Room.
-- Dark (black) and Light (white) neutral themes with blue primary buttons, gray secondary controls, and restrained semantic accent colors.
+- Dark (black) and Light (soft gray) neutral themes with blue primary buttons, gray secondary controls, and restrained semantic accent colors.
 - Codex-inspired desktop density with a narrower sidebar, compact controls, tighter cards, and no mobile-style layout.
 - Inno Setup installer and paired uninstaller with optional user-data cleanup.
 
 ## Official release
 
 ```text
-release/Fengman-Aerova-2.2.1-fixed/
+release/Fengman-Aerova-2.2.2/
 ```
 
-- `Fengman-Aerova-2.2.1-fixed-setup.exe`
+- `Fengman-Aerova-2.2.2-setup.exe`
 - English and Chinese README files
-- English and Chinese 2.2.1-fixed release notes
+- English and Chinese 2.2.2 release notes
 - `SHA256.txt`
 
 ## Documentation
 
 - [English README](docs/README.md)
 - [中文 README](docs/README.zh-CN.md)
-- [English 2.2.1-fixed release notes](docs/RELEASE-NOTES-2.2.1-fixed.md)
-- [中文 2.2.1-fixed 更新说明](docs/RELEASE-NOTES-2.2.1-fixed.zh-CN.md)
+- [English 2.2.2 release notes](docs/RELEASE-NOTES-2.2.2.md)
+- [中文 2.2.2 更新说明](docs/RELEASE-NOTES-2.2.2.zh-CN.md)
 - [Download Center](docs/DOWNLOAD-CENTER.md) / [下载中心](docs/DOWNLOAD-CENTER.zh-CN.md)
 - [Mod Center](docs/MOD-CENTER.md) / [模组中心](docs/MOD-CENTER.zh-CN.md)
 - [Advanced Toolbox](docs/ADVANCED-TOOLS.md) / [高级工具箱](docs/ADVANCED-TOOLS.zh-CN.md)
