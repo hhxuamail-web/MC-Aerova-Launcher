@@ -1,12 +1,12 @@
-# Fengman Aerova Launcher 2.2.1-fixed
+# Fengman Aerova Launcher 2.2.2
 
 **A more complete, dependable, and practical Minecraft Java launcher**
 
 Fengman Aerova is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
 
-Version 2.2.1-fixed rebuilds the launcher update dialog as a larger, truly centered release panel. It removes the extra 70% CSS zoom, restores crisp typography, enlarges titles, release notes, download progress and actions, and adds dedicated Dark and Light hierarchy while retaining all 2.2.1 fixes and the Codex-inspired desktop layout.
+Version 2.2.2 completes the Light theme repair. Version-type chips in Download Center, the create-instance version selector, mod filters, and download-list filters now render with light surfaces and a blue selected state. Pure-white panels, cards, inputs, and buttons are replaced by a softer gray hierarchy; the redundant long Settings brand description is removed. The rebuilt centered update dialog from 2.2.1-fixed is retained.
 
-> Version note: 2.2.1-fixed is the updater readability release of Fengman Aerova, focused on a rebuilt centered update panel and crisp enlarged typography.
+> Version note: 2.2.2 is the Light theme completion release of Fengman Aerova, focused on light-surface coverage, softer gray brightness, and interface cleanup.
 
 ## Highlights
 
@@ -77,6 +77,7 @@ Version 2.2.1-fixed rebuilds the launcher update dialog as a larger, truly cente
 - The desktop layout is tighter and Codex-inspired: narrower sidebar, compact buttons and inputs, denser cards, while keeping instance artwork and status colors.
 - The complete interface is scaled to 85% to show more content while keeping primary text clear.
 - The Update Available dialog is rebuilt as a 1000px-class centered release panel with a two-column layout, large 30px title, 16px release notes, readably sized progress and action controls, and complete Dark / Light styling. No extra CSS zoom is applied.
+- Light theme uses a soft gray hierarchy: `#e3e5e8` canvas, `#eef0f2` panels, `#f3f4f6` nested cards, and `#e4e7eb` inputs. Version-type chips, create-instance version toggles, mod filters, and download queue filters are fully theme-aware; the extra long brand paragraph in Settings is removed.
 - The Multiplayer section uses a balanced two-column room workspace, structured onboarding, and unified saved-server forms; the Servers tab no longer shows the Terracotta provider card.
 - Every Download Center search field, select, filter label, and action bar now uses a compact height; all five data-pack filters stay on one row so results reach the first screen sooner.
 - Content cards use equal-height flex layouts with Details and Install actions pinned to the bottom, while titles, authors, and download counts occupy separate lines.
@@ -86,7 +87,7 @@ Version 2.2.1-fixed rebuilds the launcher update dialog as a larger, truly cente
 - Larger, higher-contrast controls and clearer card hierarchy for practical daily use.
 - Redesigned instance library, download center, content centers, dialogs, backup flows, and task list.
 - Fully collapsible task window while background work continues in Download List.
-- The title bar clearly identifies **风满启动器 / AEROVA** with the Hui Feng mark; the current version appears in **Settings → Launcher Updates** as `v2.2.1-fixed`.
+- The title bar clearly identifies **风满启动器 / AEROVA** with the Hui Feng mark; the current version appears in **Settings → Launcher Updates** as `v2.2.2`.
 - Brand colors are deep indigo `#2D2A57`, teal `#3E8E82`, paper `#F7F3EA`, and deep ink `#27234C`, with reverse and light-teal variants for dark surfaces.
 - The application background is pure black `#000000`; cards, panels, buttons, dialogs, and navigation use flat surfaces with no glow, colored shadow, or radial light pools.
 - Four solid surface levels separate page, panel, nested card, and input controls, with stronger secondary text, headings, borders, and selected states.
@@ -100,7 +101,7 @@ Requirements:
 - Internet access
 - At least 4 GB RAM; 8 GB or more is recommended for large modpacks
 
-1. Run `Fengman-Aerova-2.2.1-fixed-setup.exe`.
+1. Run `Fengman-Aerova-2.2.2-setup.exe`.
 2. Choose the installation directory.
 3. Optionally clear old test-build user data; this is disabled by default.
 4. Finish installation and launch Fengman Aerova.
@@ -157,14 +158,14 @@ The legacy folder name is retained internally for compatibility. The visible pro
 ## Official release folder
 
 ```text
-release/Fengman-Aerova-2.2.1-fixed
+release/Fengman-Aerova-2.2.2
 ```
 
 It contains:
 
-- `Fengman-Aerova-2.2.1-fixed-setup.exe`
+- `Fengman-Aerova-2.2.2-setup.exe`
 - English and Chinese README files
-- English and Chinese 2.2.1-fixed release notes
+- English and Chinese 2.2.2 release notes
 - `SHA256.txt`
 
 ## Verification
@@ -193,7 +194,7 @@ npm run dist
 - [Advanced Toolbox](ADVANCED-TOOLS.md)
 - [Launcher Updates and Publishing](LAUNCHER-UPDATES.md)
 - [Uninstaller](UNINSTALL.md)
-- [2.2.1-fixed release notes](RELEASE-NOTES-2.2.1-fixed.md)
+- [2.2.2 release notes](RELEASE-NOTES-2.2.2.md)
 
 ## License
 

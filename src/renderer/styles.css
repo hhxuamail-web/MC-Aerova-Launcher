@@ -1164,8 +1164,7 @@ kbd {
 .brand-about-copy img { width: 27px; height: 27px; object-fit: contain; margin-right: 3px; }
 .brand-about-copy .eyebrow { color: var(--brand-accent-bright); }
 .brand-about-copy strong { font-size: 17px; letter-spacing: .12em; }
-.brand-about-card p { margin: 0; color: var(--text-soft); font-size: 13px; font-weight: 650; letter-spacing: .11em; white-space: nowrap; }
-.brand-about-card > small { margin-left: auto; max-width: 430px; color: var(--muted); font-size: 11.5px; line-height: 1.6; text-align: right; }
+.brand-about-card p { margin: 0 0 0 auto; color: var(--text-soft); font-size: 13px; font-weight: 650; letter-spacing: .11em; white-space: nowrap; }
 .danger-zone { margin-top: 16px; padding: 15px 17px; border: 1px solid rgba(255, 123, 123, .16); border-radius: 14px; background: rgba(255, 123, 123, .025); display: flex; align-items: center; justify-content: space-between; gap: 15px; }
 .danger-zone strong { display: block; font-size: 13px; }
 .danger-zone small { color: var(--muted); font-size: 11px; }
@@ -1922,7 +1921,6 @@ kbd {
   .view-head, .page-head, .library-v3-head { align-items: flex-start; flex-direction: column; }
   .download-head-actions, .library-v3-top-actions { justify-content: flex-start; width: 100%; }
   .brand-about-card { align-items: flex-start; flex-wrap: wrap; }
-  .brand-about-card > small { margin-left: 0; text-align: left; }
   .download-hub-side { width: 100%; align-items: flex-start; }
   .download-hub-head .download-head-actions { flex-wrap: wrap; }
   .download-hub-scene { white-space: normal; }

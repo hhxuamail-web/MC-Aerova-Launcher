@@ -14,7 +14,7 @@ async function main() {
     fs.readFile(path.join(root, 'src', 'main', 'main.js'), 'utf8')
   ]);
   const pkg = JSON.parse(pkgText);
-  if (pkg.version !== '2.2.1-fixed') throw new Error('UI 发布版本必须为 2.2.1-fixed');
+  if (pkg.version !== '2.2.2') throw new Error('UI 发布版本必须为 2.2.2');
   const htmlChecks = [
     ['class="ui-v2"', '缺少 2.0 界面作用域'],
     ['class="app-body"', '缺少应用主体布局'],
@@ -106,6 +106,9 @@ async function main() {
   }
   if (html.includes('Aether Launcher') || html.includes('>AETHER<')) {
     throw new Error('可见界面仍残留旧品牌名称');
+  }
+  if (html.includes('满而未满，恰到好处')) {
+    throw new Error('设置页品牌卡不应保留多余的长段说明文字');
   }
   if (html.includes('data-theme="ocean"') || html.includes('data-theme="lime"')) {
     throw new Error('主题选项应只保留深色与浅色');
@@ -202,6 +205,11 @@ async function main() {
   const desktopCssChecks = [
     ['@media (min-width: 1050px)', '缺少仅桌面端生效的布局规则'],
     [':root[data-theme="light"]', '缺少浅色主题样式'],
+    ['--bg: #e3e5e8;', '缺少柔和浅灰页面画布'],
+    ['--surface: #eef0f2;', '缺少降亮后的浅灰面板表面'],
+    [':root[data-theme="light"] .chip-group { background: #dfe3e7 !important; border-color: #bfc4c9 !important; }', '浅色主题版本筛选条仍缺少适配'],
+    [':root[data-theme="light"] .chip-group button.active { background: #e8f0fd !important; color: #1d4ed8 !important; box-shadow: inset 0 -2px #2563eb !important; }', '浅色主题筛选选中态样式不正确'],
+    [':root[data-theme="light"] .create-version-toggle { background: #dfe3e7 !important; border-color: #bfc4c9 !important; }', '浅色主题创建实例版本筛选条缺少适配'],
     ['.btn.primary { background: var(--lime) !important;', '缺少蓝色主按钮桌面样式'],
     ['.app-body { grid-template-columns: 228px minmax(0, 1fr); }', '缺少 Codex 风格桌面侧栏布局'],
     ['.theme-options { grid-template-columns: repeat(2, minmax(0, 240px)) !important; }', '缺少双主题选择布局']
@@ -219,6 +227,7 @@ async function main() {
     ['font-size: 16px;', '更新弹窗正文可读字号不足'],
     ['grid-template-columns: minmax(0, 1.5fr) minmax(290px, .86fr);', '更新弹窗双栏内容布局缺失'],
     [':root[data-theme="light"] #updateModal.update-backdrop {', '缺少更新弹窗浅色主题'],
+    ['--update-bg: #edf0f2;', '更新弹窗浅色表面仍然过亮'],
     ['background: var(--update-accent) !important;', '更新主按钮未使用统一强调色']
   ];
   for (const [needle, message] of updateDialogCssChecks) {
