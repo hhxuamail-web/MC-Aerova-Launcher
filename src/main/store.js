@@ -13,7 +13,7 @@ const DEFAULT_SETTINGS = {
   closeOnLaunch: false,
   optimizeMemoryBeforeLaunch: false,
   concurrency: 16,
-  themeColor: 'lime',
+  themeColor: 'dark',
   multiplayerServerAddress: ''
 };
 

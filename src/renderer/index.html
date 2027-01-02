@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./assets/harmonyos-sans.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="readability.css">
+  <link rel="stylesheet" href="desktop-ui.css">
 </head>
 <body class="ui-v2">
   <svg class="svg-sprite" aria-hidden="true">
@@ -695,24 +696,10 @@
           <div class="page-head"><div><span class="eyebrow">PREFERENCES</span><h1>设置</h1><p>调整启动器与游戏运行环境。</p></div><span class="settings-saved" id="settingsSaved"><svg><use href="#i-check"/></svg>已自动保存</span></div>
           <div class="settings-grid">
             <section class="panel settings-section span-two appearance-section">
-              <div class="settings-title"><span class="setting-icon violet"><svg><use href="#i-bolt"/></svg></span><div><h2>外观与主题</h2><p>16 套高对比主题，选择后立即应用到导航、卡片与所有交互状态。</p></div></div>
+              <div class="settings-title"><span class="setting-icon"><svg><use href="#i-bolt"/></svg></span><div><h2>外观与主题</h2><p>深色与浅色（白）两套中性主题，选择后立即应用到全部桌面界面。</p></div></div>
               <div class="theme-options" id="themeOptions">
-                <button data-theme="lime" style="--swatch:#b7f35b"><span class="theme-swatch"></span><div><strong>极光绿</strong><small>Aurora</small></div><i></i></button>
-                <button data-theme="ocean" style="--swatch:#5cc8ff"><span class="theme-swatch"></span><div><strong>深海蓝</strong><small>Ocean</small></div><i></i></button>
-                <button data-theme="violet" style="--swatch:#a88cff"><span class="theme-swatch"></span><div><strong>星云紫</strong><small>Nebula</small></div><i></i></button>
-                <button data-theme="rose" style="--swatch:#ff8fbc"><span class="theme-swatch"></span><div><strong>樱花粉</strong><small>Sakura</small></div><i></i></button>
-                <button data-theme="aqua" style="--swatch:#5be0c1"><span class="theme-swatch"></span><div><strong>薄荷青</strong><small>Mint</small></div><i></i></button>
-                <button data-theme="amber" style="--swatch:#ffb45e"><span class="theme-swatch"></span><div><strong>落日橙</strong><small>Sunset</small></div><i></i></button>
-                <button data-theme="crimson" style="--swatch:#ff7182"><span class="theme-swatch"></span><div><strong>绯红</strong><small>Crimson</small></div><i></i></button>
-                <button data-theme="mono" style="--swatch:#e8f0ed"><span class="theme-swatch"></span><div><strong>月白</strong><small>Mono</small></div><i></i></button>
-                <button data-theme="forest" style="--swatch:#62d98b"><span class="theme-swatch"></span><div><strong>松林绿</strong><small>Forest</small></div><i></i></button>
-                <button data-theme="ice" style="--swatch:#a7dcff"><span class="theme-swatch"></span><div><strong>冰川蓝</strong><small>Ice</small></div><i></i></button>
-                <button data-theme="ember" style="--swatch:#ff7a4d"><span class="theme-swatch"></span><div><strong>熔岩橙</strong><small>Ember</small></div><i></i></button>
-                <button data-theme="lemon" style="--swatch:#f2df5c"><span class="theme-swatch"></span><div><strong>柠檬黄</strong><small>Lemon</small></div><i></i></button>
-                <button data-theme="cloud" style="--swatch:#d7e3ef"><span class="theme-swatch"></span><div><strong>云雾白</strong><small>Cloud</small></div><i></i></button>
-                <button data-theme="grape" style="--swatch:#ca7dff"><span class="theme-swatch"></span><div><strong>葡萄紫</strong><small>Grape</small></div><i></i></button>
-                <button data-theme="coral" style="--swatch:#ff8b77"><span class="theme-swatch"></span><div><strong>珊瑚红</strong><small>Coral</small></div><i></i></button>
-                <button data-theme="steel" style="--swatch:#91b4d0"><span class="theme-swatch"></span><div><strong>钢铁蓝</strong><small>Steel</small></div><i></i></button>
+                <button data-theme="dark" style="--swatch:#050505"><span class="theme-swatch"></span><div><strong>深色</strong><small>Dark</small></div><i></i></button>
+                <button data-theme="light" style="--swatch:#ffffff"><span class="theme-swatch"></span><div><strong>浅色（白）</strong><small>Light</small></div><i></i></button>
               </div>
             </section>
             <section class="panel settings-section span-two">
@@ -752,7 +739,7 @@
               <div class="settings-title"><span class="setting-icon lime"><svg><use href="#i-refresh"/></svg></span><div><h2>启动器更新</h2><p>从 GitHub Releases 获取新版本信息，下载会转交系统浏览器打开。</p></div><button class="btn ghost small" id="checkLauncherUpdate"><svg><use href="#i-refresh"/></svg>检查更新</button></div>
               <div class="launcher-update-status">
                 <span class="launcher-update-mark"><svg><use href="#i-download"/></svg></span>
-                <div><strong id="launcherUpdateCurrent">当前版本 v2.1.5</strong><small id="launcherUpdateLatest">尚未检查更新</small></div>
+                <div><strong id="launcherUpdateCurrent">当前版本 v2.2.0</strong><small id="launcherUpdateLatest">尚未检查更新</small></div>
                 <button class="btn primary small hidden" id="settingsUpdateAction"><svg><use href="#i-arrow"/></svg>查看新版本</button>
               </div>
             </section>
@@ -1314,7 +1301,7 @@
         <div><span class="eyebrow">LAUNCHER UPDATE</span><h2 id="updateModalTitle">启动器更新</h2><p id="updateModalSubtitle">检查 GitHub Releases 中是否有新的正式版本。</p></div>
       </div>
       <div class="update-version-route">
-        <div><small>当前版本</small><strong id="updateCurrentVersion">v2.1.5</strong></div>
+        <div><small>当前版本</small><strong id="updateCurrentVersion">v2.2.0</strong></div>
         <span class="update-route-arrow"><svg><use href="#i-arrow"/></svg></span>
         <div><small>最新版本</small><strong id="updateLatestVersion">—</strong></div>
         <span class="update-route-state" id="updateRouteState"><i></i><span id="updateRouteLabel">尚未检查</span></span>
