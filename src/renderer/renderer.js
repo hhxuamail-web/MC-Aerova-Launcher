@@ -126,7 +126,7 @@ const state = {
     savedServers: { instanceId: null, items: [], loading: false, error: '', loaded: false }
   },
   account: { type: 'offline' },
-  launcherVersion: '2.2.1',
+  launcherVersion: '2.2.1-fixed',
   updates: {
     data: null,
     checking: false,
@@ -6570,6 +6570,36 @@ function cleanReleaseNotes(value) {
     .slice(0, 6000);
 }
 
+function renderUpdateNotes(container, value) {
+  if (!container) return;
+  const normalized = String(value || '');
+  if (container.dataset.updateNotes === normalized) return;
+  container.dataset.updateNotes = normalized;
+  container.replaceChildren();
+  let list = null;
+  for (const rawLine of normalized.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) {
+      list = null;
+      continue;
+    }
+    if (line.startsWith('• ')) {
+      if (!list) {
+        list = document.createElement('ul');
+        container.append(list);
+      }
+      const item = document.createElement('li');
+      item.textContent = line.slice(2);
+      list.append(item);
+      continue;
+    }
+    list = null;
+    const paragraph = document.createElement('p');
+    paragraph.textContent = line;
+    container.append(paragraph);
+  }
+}
+
 function launcherUpdateSummary(data) {
   const status = state.updates.checking ? 'checking' : data?.status || 'idle';
   const checked = formatUpdateDate(data?.release?.publishedAt || data?.checkedAt);
@@ -6638,7 +6668,7 @@ function renderUpdateModal() {
   else if (status === 'up-to-date') notes = '你正在使用最新的正式版本，不需要下载或覆盖任何文件。';
   else if (available) notes = cleanReleaseNotes(data?.release?.notes) || '新版本已经发布，可在启动器内下载、校验并启动安装器。';
   else notes = '点击“检查更新”可从 GitHub Releases 获取最新版本信息。';
-  setTextIfChanged($('#updateNotes'), notes);
+  renderUpdateNotes($('#updateNotes'), notes);
   const progressPanel = $('#updateDownloadProgress');
   const showProgress = ['connecting', 'connected', 'downloading', 'verifying', 'ready', 'installing', 'error', 'cancelled', 'cancelling'].includes(downloadStatus);
   progressPanel?.classList.toggle('hidden', !showProgress);

@@ -1,7 +1,7 @@
 {
   "name": "fengman-aerova",
-  "version": "2.2.1",
-  "description": "风满启动器 Aerova 2.2.1 - a refined Windows Minecraft launcher with Codex-inspired desktop density, dark and light neutral themes, gray and blue actions, HarmonyOS Sans typography, reliable updates, and component-based Toolbox pages.",
+  "version": "2.2.1-fixed",
+  "description": "风满启动器 Aerova 2.2.1-fixed - a refined Windows Minecraft launcher with a rebuilt centered updater, readable dark and light themes, HarmonyOS Sans typography, reliable downloads, and component-based Toolbox pages.",
   "main": "src/main/main.js",
   "author": "风满 Aerova",
   "license": "MIT",

@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="readability.css">
   <link rel="stylesheet" href="desktop-ui.css">
+  <link rel="stylesheet" href="update-dialog.css">
 </head>
 <body class="ui-v2">
   <svg class="svg-sprite" aria-hidden="true">
@@ -739,7 +740,7 @@
               <div class="settings-title"><span class="setting-icon lime"><svg><use href="#i-refresh"/></svg></span><div><h2>启动器更新</h2><p>从 GitHub Releases 获取新版本信息，下载会转交系统浏览器打开。</p></div><button class="btn ghost small" id="checkLauncherUpdate"><svg><use href="#i-refresh"/></svg>检查更新</button></div>
               <div class="launcher-update-status">
                 <span class="launcher-update-mark"><svg><use href="#i-download"/></svg></span>
-                <div><strong id="launcherUpdateCurrent">当前版本 v2.2.1</strong><small id="launcherUpdateLatest">尚未检查更新</small></div>
+                <div><strong id="launcherUpdateCurrent">当前版本 v2.2.1-fixed</strong><small id="launcherUpdateLatest">尚未检查更新</small></div>
                 <button class="btn primary small hidden" id="settingsUpdateAction"><svg><use href="#i-arrow"/></svg>查看新版本</button>
               </div>
             </section>
@@ -1293,41 +1294,54 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="updateModal">
-    <div class="modal update-modal">
-      <button class="modal-close" data-close-modal><svg><use href="#i-close"/></svg></button>
-      <div class="update-modal-hero">
+  <div class="modal-backdrop update-backdrop" id="updateModal">
+    <div class="modal update-modal" role="dialog" aria-modal="true" aria-labelledby="updateModalTitle" aria-describedby="updateModalSubtitle">
+      <button class="modal-close update-modal-close" data-close-modal aria-label="关闭更新窗口"><svg><use href="#i-close"/></svg></button>
+      <header class="update-modal-hero">
         <span class="update-modal-icon"><svg><use href="#i-download"/></svg></span>
-        <div><span class="eyebrow">LAUNCHER UPDATE</span><h2 id="updateModalTitle">启动器更新</h2><p id="updateModalSubtitle">检查 GitHub Releases 中是否有新的正式版本。</p></div>
+        <div class="update-modal-heading">
+          <span class="update-modal-kicker">LAUNCHER UPDATE</span>
+          <h2 id="updateModalTitle">启动器更新</h2>
+          <p id="updateModalSubtitle">检查 GitHub Releases 中是否有新的正式版本。</p>
+        </div>
+      </header>
+      <div class="update-modal-body">
+        <section class="update-version-route" aria-label="版本信息">
+          <div class="update-version-card"><small>当前版本</small><strong id="updateCurrentVersion">v2.2.1-fixed</strong></div>
+          <span class="update-route-arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
+          <div class="update-version-card latest"><small>最新版本</small><strong id="updateLatestVersion">—</strong></div>
+          <span class="update-route-state" id="updateRouteState"><i></i><span id="updateRouteLabel">尚未检查</span></span>
+        </section>
+        <div class="update-modal-grid">
+          <section class="update-notes-panel" aria-labelledby="updateNotesTitle">
+            <div class="update-section-head">
+              <div class="update-section-copy"><span>发布说明</span><strong id="updateNotesTitle">更新内容</strong></div>
+              <span id="updatePublishedAt"></span>
+            </div>
+            <div class="update-notes" id="updateNotes" aria-live="polite">正在读取版本信息...</div>
+          </section>
+          <aside class="update-side-panel" aria-label="安装与下载">
+            <div class="update-asset-card" id="updateAssetCard">
+              <span class="update-asset-icon"><svg><use href="#i-box"/></svg></span>
+              <div class="update-asset-copy"><small>Windows 安装程序</small><strong id="updateAssetName">等待获取发布文件</strong><span class="update-asset-meta" id="updateAssetMeta">下载完成后将校验并启动安装器</span></div>
+            </div>
+            <div class="update-download-progress hidden" id="updateDownloadProgress">
+              <div class="update-download-head"><span id="updateDownloadStage">准备下载更新</span><strong id="updateDownloadPercent">0%</strong></div>
+              <div class="update-download-track"><i id="updateDownloadBar"></i></div>
+              <small id="updateDownloadMeta">正在准备...</small>
+            </div>
+            <div class="update-install-note"><svg><use href="#i-info"/></svg><span>安装包会在启动器内下载并校验 SHA-256，随后启动 Inno Setup 安装器。Windows 可能要求管理员确认，安装时会自动关闭启动器。</span></div>
+          </aside>
+        </div>
       </div>
-      <div class="update-version-route">
-        <div><small>当前版本</small><strong id="updateCurrentVersion">v2.2.1</strong></div>
-        <span class="update-route-arrow"><svg><use href="#i-arrow"/></svg></span>
-        <div><small>最新版本</small><strong id="updateLatestVersion">—</strong></div>
-        <span class="update-route-state" id="updateRouteState"><i></i><span id="updateRouteLabel">尚未检查</span></span>
-      </div>
-      <div class="update-asset-card" id="updateAssetCard">
-        <span><svg><use href="#i-box"/></svg></span>
-        <div><small>Windows 安装程序</small><strong id="updateAssetName">等待获取发布文件</strong><span id="updateAssetMeta">下载完成后将校验并启动安装器</span></div>
-      </div>
-      <div class="update-download-progress hidden" id="updateDownloadProgress">
-        <div><span id="updateDownloadStage">准备下载更新</span><strong id="updateDownloadPercent">0%</strong></div>
-        <div class="update-download-track"><i id="updateDownloadBar"></i></div>
-        <small id="updateDownloadMeta">正在准备...</small>
-      </div>
-      <section class="update-notes-panel">
-        <div class="update-section-head"><strong>更新内容</strong><span id="updatePublishedAt"></span></div>
-        <div class="update-notes" id="updateNotes">正在读取版本信息...</div>
-      </section>
-      <div class="modal-note"><svg><use href="#i-info"/></svg><span>安装包会在启动器内下载并校验 SHA-256，随后启动 Inno Setup 安装器。Windows 可能要求管理员确认，安装时会自动关闭启动器。</span></div>
-      <div class="update-modal-actions">
-        <button class="btn ghost" id="updateReleasePage"><svg><use href="#i-link"/></svg>查看发布页</button>
-        <span>
+      <footer class="update-modal-actions">
+        <button class="btn ghost update-release-page" id="updateReleasePage"><svg><use href="#i-link"/></svg>查看发布页</button>
+        <span class="update-modal-action-group">
           <button class="btn ghost hidden" id="updateCancelDownload">取消下载</button>
           <button class="btn ghost" id="updateDismiss">稍后提醒</button>
           <button class="btn primary" id="updateDownload"><svg><use href="#i-download"/></svg><span id="updateDownloadLabel">下载并安装</span></button>
         </span>
-      </div>
+      </footer>
     </div>
   </div>
 
