@@ -1,12 +1,12 @@
-# Fengman Aerova Launcher 2.2.0
+# Fengman Aerova Launcher 2.2.1
 
 **A more complete, dependable, and practical Minecraft Java launcher**
 
 Fengman Aerova is a Windows launcher for Minecraft Java Edition that brings verified downloads, instance management, content discovery, runtime maintenance, and server tools into one clear, modern desktop workspace. It focuses on the work that surrounds playing the game: unstable downloads, difficult mod troubleshooting, scattered content sources, unprotected worlds, and fragmented server setup.
 
-Version 2.2.0 is a desktop UI release inspired by Codex: narrower sidebar, tighter buttons, inputs, cards, and spacing; only Dark (black) and Light (white) neutral themes; blue primary actions and selected states with gray secondary buttons; a light-gray light-theme canvas with pure white cards and a dark logo; restrained tool and status colors; offline **HarmonyOS Sans**; and reliable in-app updates.
+Version 2.2.1 fixes light-theme display issues in the title bar, switches, Instance Library filters and rail, Terracotta multiplayer cards, Download Center stats, and select controls. It normalizes select arrow rendering and strengthens blue selected states, input layering, and white-card contrast against the light-gray canvas in both themes while retaining the Codex-inspired desktop layout, offline **HarmonyOS Sans**, and reliable updates.
 
-> Version note: 2.2.0 is the desktop UI release of Fengman Aerova, focused on Codex-inspired desktop density and the Dark / Light theme rebuild.
+> Version note: 2.2.1 is the UI maintenance release of Fengman Aerova, focused on light-theme fixes and Dark / Light hierarchy refinements.
 
 ## Highlights
 
@@ -86,7 +86,7 @@ Version 2.2.0 is a desktop UI release inspired by Codex: narrower sidebar, tight
 - Larger, higher-contrast controls and clearer card hierarchy for practical daily use.
 - Redesigned instance library, download center, content centers, dialogs, backup flows, and task list.
 - Fully collapsible task window while background work continues in Download List.
-- The title bar clearly identifies **风满启动器 / AEROVA** with the Hui Feng mark; the current version appears in **Settings → Launcher Updates** as `v2.2.0`.
+- The title bar clearly identifies **风满启动器 / AEROVA** with the Hui Feng mark; the current version appears in **Settings → Launcher Updates** as `v2.2.1`.
 - Brand colors are deep indigo `#2D2A57`, teal `#3E8E82`, paper `#F7F3EA`, and deep ink `#27234C`, with reverse and light-teal variants for dark surfaces.
 - The application background is pure black `#000000`; cards, panels, buttons, dialogs, and navigation use flat surfaces with no glow, colored shadow, or radial light pools.
 - Four solid surface levels separate page, panel, nested card, and input controls, with stronger secondary text, headings, borders, and selected states.
@@ -100,7 +100,7 @@ Requirements:
 - Internet access
 - At least 4 GB RAM; 8 GB or more is recommended for large modpacks
 
-1. Run `Fengman-Aerova-2.2.0-setup.exe`.
+1. Run `Fengman-Aerova-2.2.1-setup.exe`.
 2. Choose the installation directory.
 3. Optionally clear old test-build user data; this is disabled by default.
 4. Finish installation and launch Fengman Aerova.
@@ -157,14 +157,14 @@ The legacy folder name is retained internally for compatibility. The visible pro
 ## Official release folder
 
 ```text
-release/Fengman-Aerova-2.2.0
+release/Fengman-Aerova-2.2.1
 ```
 
 It contains:
 
-- `Fengman-Aerova-2.2.0-setup.exe`
+- `Fengman-Aerova-2.2.1-setup.exe`
 - English and Chinese README files
-- English and Chinese 2.2.0 release notes
+- English and Chinese 2.2.1 release notes
 - `SHA256.txt`
 
 ## Verification
@@ -193,7 +193,7 @@ npm run dist
 - [Advanced Toolbox](ADVANCED-TOOLS.md)
 - [Launcher Updates and Publishing](LAUNCHER-UPDATES.md)
 - [Uninstaller](UNINSTALL.md)
-- [2.2.0 release notes](RELEASE-NOTES-2.2.0.md)
+- [2.2.1 release notes](RELEASE-NOTES-2.2.1.md)
 
 ## License
 

@@ -1,10 +1,10 @@
-# Fengman Aerova Launcher 2.2.0
+# Fengman Aerova Launcher 2.2.1
 
 **Codex-inspired desktop UI release**
 
 Fengman Aerova is a Windows Minecraft Java Edition launcher built around reliable external downloads, practical instance maintenance, unified Modrinth content discovery, and integrated server tools.
 
-Version **2.2.0** is a desktop UI release inspired by Codex: tighter PC-only layout density, a narrower sidebar, compact controls, and only Dark (black) and Light (white) neutral themes. Primary actions and selected states use blue, secondary controls use gray, light theme cards sit on a light-gray canvas, and tool/status icons keep restrained color. It also retains the six-card component Toolbox, reworked Seed Explorer, offline HarmonyOS Sans, reliable in-app updates, and English filenames.
+Version **2.2.1** fixes light-theme visibility across the title bar, switches, Instance Library, Terracotta multiplayer cards, Download Center stats, and select controls. It restores crisp select arrows and refines layering and contrast in both Dark and Light themes, while retaining the Codex-inspired desktop layout, offline HarmonyOS Sans, component Toolbox, reliable updates, and English filenames.
 
 ## Main features
 
@@ -28,20 +28,20 @@ Version **2.2.0** is a desktop UI release inspired by Codex: tighter PC-only lay
 ## Official release
 
 ```text
-release/Fengman-Aerova-2.2.0/
+release/Fengman-Aerova-2.2.1/
 ```
 
-- `Fengman-Aerova-2.2.0-setup.exe`
+- `Fengman-Aerova-2.2.1-setup.exe`
 - English and Chinese README files
-- English and Chinese 2.2.0 release notes
+- English and Chinese 2.2.1 release notes
 - `SHA256.txt`
 
 ## Documentation
 
 - [English README](docs/README.md)
 - [中文 README](docs/README.zh-CN.md)
-- [English 2.2.0 release notes](docs/RELEASE-NOTES-2.2.0.md)
-- [中文 2.2.0 更新说明](docs/RELEASE-NOTES-2.2.0.zh-CN.md)
+- [English 2.2.1 release notes](docs/RELEASE-NOTES-2.2.1.md)
+- [中文 2.2.1 更新说明](docs/RELEASE-NOTES-2.2.1.zh-CN.md)
 - [Download Center](docs/DOWNLOAD-CENTER.md) / [下载中心](docs/DOWNLOAD-CENTER.zh-CN.md)
 - [Mod Center](docs/MOD-CENTER.md) / [模组中心](docs/MOD-CENTER.zh-CN.md)
 - [Advanced Toolbox](docs/ADVANCED-TOOLS.md) / [高级工具箱](docs/ADVANCED-TOOLS.zh-CN.md)
