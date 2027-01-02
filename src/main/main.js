@@ -12,6 +12,114 @@ function startupLog(...parts) {
     fsSync.appendFileSync(startupLogPath, `[${new Date().toISOString()}] ${parts.map((part) => typeof part === 'string' ? part : JSON.stringify(part)).join(' ')}\n`);
   } catch {}
 }
+function runLightAudit() {
+  const parseColor = (value) => {
+    const match = String(value || '').match(/rgba?\(([^)]+)\)/);
+    if (!match) return null;
+    const parts = match[1].split(/[,\s/]+/).filter(Boolean).map(Number);
+    if (parts.length < 3 || parts.some((part) => Number.isNaN(part))) return null;
+    return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1 };
+  };
+  const composite = (foreground, background) => ({
+    r: foreground.r * foreground.a + background.r * (1 - foreground.a),
+    g: foreground.g * foreground.a + background.g * (1 - foreground.a),
+    b: foreground.b * foreground.a + background.b * (1 - foreground.a),
+    a: 1
+  });
+  const luminance = (color) => {
+    const channels = [color.r, color.g, color.b].map((value) => {
+      const normalized = value / 255;
+      return normalized <= 0.03928 ? normalized / 12.92 : Math.pow((normalized + 0.055) / 1.055, 2.4);
+    });
+    return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  };
+  const contrast = (left, right) => {
+    const a = luminance(left);
+    const b = luminance(right);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  };
+  const hex = (color) => '#' + [color.r, color.g, color.b].map((value) => Math.round(value).toString(16).padStart(2, '0')).join('');
+  const describe = (element) => {
+    let label = element.tagName.toLowerCase();
+    if (element.id) label += '#' + element.id;
+    const classes = [...element.classList].slice(0, 3);
+    if (classes.length) label += '.' + classes.join('.');
+    return label;
+  };
+  const visible = (element, style) => {
+    if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  };
+  const darkSurfaces = [];
+  const lowContrast = [];
+  const seenDark = new Set();
+  const seenContrast = new Set();
+  for (const element of document.querySelectorAll('body *')) {
+    const style = getComputedStyle(element);
+    if (!visible(element, style)) continue;
+    const background = parseColor(style.backgroundColor);
+    const surfaceRect = element.getBoundingClientRect();
+    const decorativeSurface = surfaceRect.width * surfaceRect.height < 200 || element.classList.contains('theme-swatch') || element.matches('.switch span, .seed-map-toolbar-divider');
+    if (background && background.a > 0.08 && !decorativeSurface && !element.classList.contains('modal-backdrop') && !element.classList.contains('command-palette-backdrop')) {
+      const overWhite = composite(background, { r: 255, g: 255, b: 255, a: 1 });
+      if (background.a >= 0.15 && Math.max(overWhite.r, overWhite.g, overWhite.b) < 150) {
+        const key = describe(element) + '|' + hex(overWhite);
+        if (!seenDark.has(key)) {
+          seenDark.add(key);
+          darkSurfaces.push({
+            element: describe(element),
+            background: hex(overWhite),
+            alpha: Number(background.a.toFixed(2)),
+            text: String(element.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 48)
+          });
+        }
+      }
+    }
+    const directText = [...element.childNodes].filter((node) => node.nodeType === 3).map((node) => node.textContent).join(' ').trim().replace(/\s+/g, ' ');
+    if (!directText || element.closest('button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disabled="true"]')) continue;
+    const foreground = parseColor(style.color);
+    if (!foreground || foreground.a < 0.2) continue;
+    const chain = [];
+    for (let node = element; node; node = node.parentElement) chain.push(node);
+    let backdrop = { r: 255, g: 255, b: 255, a: 1 };
+    let hasPhoto = false;
+    for (let index = chain.length - 1; index >= 0; index--) {
+      const nodeStyle = getComputedStyle(chain[index]);
+      if (nodeStyle.backgroundImage && nodeStyle.backgroundImage !== 'none' && nodeStyle.backgroundImage.startsWith('url(')) hasPhoto = true;
+      const layer = parseColor(nodeStyle.backgroundColor);
+      if (layer && layer.a > 0) backdrop = composite(layer, backdrop);
+    }
+    if (hasPhoto) continue;
+    const opaqueForeground = foreground.a < 1 ? composite(foreground, backdrop) : foreground;
+    const ratio = contrast(opaqueForeground, backdrop);
+    const fontSize = parseFloat(style.fontSize) || 14;
+    const weight = parseInt(style.fontWeight, 10) || 400;
+    const largeText = fontSize >= 18.67 || (fontSize >= 14 && weight >= 700);
+    const threshold = largeText ? 3 : 4.5;
+    if (ratio < threshold - 0.25) {
+      const key = describe(element) + '|' + hex(opaqueForeground) + '|' + hex(backdrop);
+      if (!seenContrast.has(key)) {
+        seenContrast.add(key);
+        lowContrast.push({
+          element: describe(element),
+          text: directText.slice(0, 48),
+          foreground: hex(opaqueForeground),
+          background: hex(backdrop),
+          contrast: Number(ratio.toFixed(2)),
+          fontSize
+        });
+      }
+    }
+  }
+  return {
+    theme: document.documentElement.dataset.theme || 'dark',
+    darkSurfaceCount: darkSurfaces.length,
+    lowContrastCount: lowContrast.length,
+    darkSurfaces: darkSurfaces.slice(0, 80),
+    lowContrast: lowContrast.sort((left, right) => left.contrast - right.contrast).slice(0, 100)
+  };
+}
 process.on('uncaughtException', (error) => startupLog('uncaughtException', error.stack || error.message));
 process.on('unhandledRejection', (error) => startupLog('unhandledRejection', error?.stack || String(error)));
 startupLog('bootstrap', process.argv);
@@ -39,6 +147,8 @@ const screenshotPath = screenshotArg >= 0 && process.argv[screenshotArg + 1] ? p
 const onscreenScreenshot = process.argv.includes('--onscreen-screenshot');
 const pageArg = process.argv.indexOf('--page');
 const screenshotPage = pageArg >= 0 ? process.argv[pageArg + 1] : null;
+const screenshotThemeArg = process.argv.indexOf('--theme');
+const screenshotTheme = screenshotThemeArg >= 0 ? process.argv[screenshotThemeArg + 1] : null;
 if (process.platform === 'win32') app.setAppUserModelId('com.aether.launcher');
 
 let mainWindow = null;
@@ -522,6 +632,10 @@ function createWindow() {
       setTimeout(async () => {
         try {
           if (screenshotPage) {
+            if (screenshotTheme === 'light' || screenshotTheme === 'dark') {
+              await mainWindow.webContents.executeJavaScript('applyTheme(' + JSON.stringify(screenshotTheme) + ');');
+              await new Promise((resolve) => setTimeout(resolve, 120));
+            }
             const pageScript = screenshotPage === 'download-live-complete'
               ? "(async()=>{navigate('discover'); const name='LiveCompleteTest-'+Date.now().toString(36); const instance=await window.aether.instances.create({name,mcVersion:'a1.2.6',loader:'vanilla',memory:2048}); window.__liveDownloadComplete={instance, task:await window.aether.tasks.get(instance.taskId), listed:(await window.aether.instances.list()).some(item=>item.id===instance.id)}; await refreshInstances(); openModal('downloadManagerModal'); renderDownloadQueue(); await new Promise(r=>setTimeout(r,500));})();"
               : screenshotPage === 'download-live'
@@ -661,7 +775,7 @@ function createWindow() {
 : screenshotPage === 'command-palette'
                           ? "(async()=>{navigate('home'); await new Promise(r=>setTimeout(r,600)); openCommandPalette(); await new Promise(r=>setTimeout(r,500));})();"
 : (screenshotPage === 'update-redesign-dark' || screenshotPage === 'update-redesign-light')
-                          ? `(async()=>{const theme=${JSON.stringify(screenshotPage === 'update-redesign-light' ? 'light' : 'dark')};applyTheme(theme);const now='2027-01-02T17:30:00.000Z';const version='2.2.2';const releaseUrl='https://github.com/hhxuamail-web/MC-Aerova-Launcher/releases/tag/v'+version;const asset={name:'Fengman-Aerova-'+version+'-setup.exe',url:releaseUrl,size:121024512,sha256:'6237f6e83b2eac686c49bb72b527792732f9936bb1ed15752dc179e0396e1929'};applyUpdateState({ok:true,status:'available',currentVersion:'2.2.1-fixed',latestVersion:version,updateAvailable:true,dismissed:false,fromCache:false,checkedAt:Date.now(),error:'',release:{version,tagName:'v'+version,title:'风满启动器 '+version,notes:'## 更新内容\\n- 修复浅色主题下版本筛选条仍为深色的问题\\n- 浅色主题面板、卡片与输入框改为更柔和的灰色层级\\n- 删除设置页品牌卡底部的长段说明文字\\n- 保留居中更新弹窗与清晰的大字号排版',htmlUrl:releaseUrl,publishedAt:now,prerelease:false,installer:asset},asset,releasePageUrl:releaseUrl});navigate('settings');await new Promise(r=>setTimeout(r,220));openModal('updateModal');applyUpdateDownloadProgress({status:'downloading',version,fileName:asset.name,bytes:82330624,totalBytes:asset.size,progress:68,speed:5242880});await new Promise(r=>setTimeout(r,450));const modal=document.querySelector('#updateModal .update-modal');const rect=modal.getBoundingClientRect();const style=getComputedStyle(modal);const notes=document.querySelector('#updateNotes');console.log('UPDATE_MODAL_AUDIT '+JSON.stringify({theme,rect:{left:Math.round(rect.left),top:Math.round(rect.top),width:Math.round(rect.width),height:Math.round(rect.height)},centerDelta:{x:Math.round(rect.left+rect.width/2-innerWidth/2),y:Math.round(rect.top+rect.height/2-innerHeight/2)},zoom:style.zoom,titleSize:getComputedStyle(document.querySelector('#updateModalTitle')).fontSize,notesSize:getComputedStyle(notes).fontSize,notesItems:notes.querySelectorAll('li').length}));})();`
+                          ? `(async()=>{const theme=${JSON.stringify(screenshotPage === 'update-redesign-light' ? 'light' : 'dark')};applyTheme(theme);const now='2027-01-02T17:30:00.000Z';const version='2.2.2-fixed';const releaseUrl='https://github.com/hhxuamail-web/MC-Aerova-Launcher/releases/tag/v'+version;const asset={name:'Fengman-Aerova-'+version+'-setup.exe',url:releaseUrl,size:121024512,sha256:'6237f6e83b2eac686c49bb72b527792732f9936bb1ed15752dc179e0396e1929'};applyUpdateState({ok:true,status:'available',currentVersion:'2.2.2',latestVersion:version,updateAvailable:true,dismissed:false,fromCache:false,checkedAt:Date.now(),error:'',release:{version,tagName:'v'+version,title:'风满启动器 '+version,notes:'## 更新内容\\n- 修复浅色主题下版本筛选条仍为深色的问题\\n- 浅色主题面板、卡片与输入框改为更柔和的灰色层级\\n- 删除设置页品牌卡底部的长段说明文字\\n- 保留居中更新弹窗与清晰的大字号排版',htmlUrl:releaseUrl,publishedAt:now,prerelease:false,installer:asset},asset,releasePageUrl:releaseUrl});navigate('settings');await new Promise(r=>setTimeout(r,220));openModal('updateModal');applyUpdateDownloadProgress({status:'downloading',version,fileName:asset.name,bytes:82330624,totalBytes:asset.size,progress:68,speed:5242880});await new Promise(r=>setTimeout(r,450));const modal=document.querySelector('#updateModal .update-modal');const rect=modal.getBoundingClientRect();const style=getComputedStyle(modal);const notes=document.querySelector('#updateNotes');console.log('UPDATE_MODAL_AUDIT '+JSON.stringify({theme,rect:{left:Math.round(rect.left),top:Math.round(rect.top),width:Math.round(rect.width),height:Math.round(rect.height)},centerDelta:{x:Math.round(rect.left+rect.width/2-innerWidth/2),y:Math.round(rect.top+rect.height/2-innerHeight/2)},zoom:style.zoom,titleSize:getComputedStyle(document.querySelector('#updateModalTitle')).fontSize,notesSize:getComputedStyle(notes).fontSize,notesItems:notes.querySelectorAll('li').length}));})();`
 : screenshotPage === 'update-available'
                           ? "(async()=>{const now=new Date().toISOString();const releaseUrl='https://github.com/hhxuamail-web/MC-Aerova-Launcher/releases/tag/v2.1.0';const assetUrl='https://github.com/hhxuamail-web/MC-Aerova-Launcher/releases/download/v2.1.0/Fengman-Aerova-2.1.0-setup.exe';const asset={name:'Fengman-Aerova-2.1.0-setup.exe',url:assetUrl,size:112454478,sha256:'139a6d81caaf3c27eb5385915626020917bca1c8300202155a41baf85864bd7b',downloadCount:128};applyUpdateState({ok:true,status:'available',currentVersion:'2.0.1',latestVersion:'2.1.0',updateAvailable:true,dismissed:false,fromCache:false,checkedAt:Date.now(),error:'',release:{version:'2.1.0',tagName:'v2.1.0',title:'风满启动器 2.1.0',notes:'## 更新内容\\n- 下载前检测 GitHub 连接\\n- 支持应用内下载、断点续传与 SHA-256 校验\\n- 校验通过后启动 Inno Setup 安装器',htmlUrl:releaseUrl,publishedAt:now,prerelease:false,installer:asset},asset,releasePageUrl:releaseUrl},{announce:true});navigate('settings');await new Promise(r=>setTimeout(r,350));})();"
 : screenshotPage === 'update-settings'
@@ -717,6 +831,10 @@ function createWindow() {
           if (screenshotPage) {
             const debug = await mainWindow.webContents.executeJavaScript(`JSON.stringify({ pages: [...document.querySelectorAll('.page')].map(p => ({ id: p.id, cls: p.className, display: getComputedStyle(p).display, height: p.offsetHeight, rect: p.getBoundingClientRect().toJSON() })), pagination: [...document.querySelectorAll('.pagination-v2')].map(p => ({ id: p.id, text: p.innerText, buttons: [...p.querySelectorAll('.pagination-page')].map(b => ({ page: b.dataset.pageTarget, active: b.classList.contains('active'), disabled: b.disabled })) })), content: { scrollTop: document.querySelector('.content').scrollTop, height: document.querySelector('.content').offsetHeight }, seedMap: (() => { const frame = document.querySelector('#seedMapFrame'); const loading = document.querySelector('#seedMapLoading'); const empty = document.querySelector('#seedMapEmpty'); return { frame: frame?.getBoundingClientRect().toJSON() || null, frameDisplay: frame ? getComputedStyle(frame).display : null, loading: loading ? getComputedStyle(loading).display : null, empty: empty ? getComputedStyle(empty).display : null, seedInput: document.querySelector('#toolSeedInput')?.value || '', featureInput: document.querySelector('#seedFeatureSearch')?.value || '', currentSeed: document.querySelector('#seedMapCurrentSeed')?.textContent || '', status: document.querySelector('#seedMapStatus')?.textContent || '' }; })(), terracottaThemeAudit: window.__terracottaThemeAudit || null, healthScanElapsed: window.__healthScanElapsed || null, migrationLivePlan: window.__migrationLivePlan || null, toolDebug: window.__toolDebug || null, launcherUpdate: state.updates.data ? { status: state.updates.data.status, currentVersion: state.updates.data.currentVersion, latestVersion: state.updates.data.latestVersion, updateAvailable: state.updates.data.updateAvailable, dismissed: state.updates.data.dismissed } : null, confirmZ: (()=>{const el=document.querySelector('#confirmModal');return el?{open:el.classList.contains('open'),z:getComputedStyle(el).zIndex}:null;})(), zoomState: window.__zoomState || null, staleTaskStatus: window.__staleTaskStatus || null, performanceAudit: window.__performanceAudit || null, liveDownload: [...state.tasks.values()].map(task=>({id:task.id,title:task.title,stage:task.stage,detail:task.detail,progress:task.progress,bytes:task.bytes,totalBytes:task.totalBytes,networkBytes:task.networkBytes,speed:task.speed,status:task.status,currentFile:task.currentFile,revision:task.revision})), liveDownloadComplete: window.__liveDownloadComplete || null, liveDownloadError: window.__liveDownloadError || null, error: window.__lastError || null })`);
             console.log('SCREENSHOT_DEBUG', debug);
+            if (screenshotTheme === 'light') {
+              const lightAudit = await mainWindow.webContents.executeJavaScript('(' + runLightAudit.toString() + ')()');
+              console.log('LIGHT_SURFACE_AUDIT', JSON.stringify(lightAudit));
+            }
           }
           const image = await mainWindow.webContents.capturePage();
           await fs.mkdir(path.dirname(screenshotPath), { recursive: true });

@@ -126,7 +126,7 @@ const state = {
     savedServers: { instanceId: null, items: [], loading: false, error: '', loaded: false }
   },
   account: { type: 'offline' },
-  launcherVersion: '2.2.2',
+  launcherVersion: '2.2.2-fixed',
   updates: {
     data: null,
     checking: false,

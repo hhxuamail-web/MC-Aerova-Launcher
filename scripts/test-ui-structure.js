@@ -14,7 +14,7 @@ async function main() {
     fs.readFile(path.join(root, 'src', 'main', 'main.js'), 'utf8')
   ]);
   const pkg = JSON.parse(pkgText);
-  if (pkg.version !== '2.2.2') throw new Error('UI 发布版本必须为 2.2.2');
+  if (pkg.version !== '2.2.2-fixed') throw new Error('UI 发布版本必须为 2.2.2-fixed');
   const htmlChecks = [
     ['class="ui-v2"', '缺少 2.0 界面作用域'],
     ['class="app-body"', '缺少应用主体布局'],
@@ -210,6 +210,12 @@ async function main() {
     [':root[data-theme="light"] .chip-group { background: #dfe3e7 !important; border-color: #bfc4c9 !important; }', '浅色主题版本筛选条仍缺少适配'],
     [':root[data-theme="light"] .chip-group button.active { background: #e8f0fd !important; color: #1d4ed8 !important; box-shadow: inset 0 -2px #2563eb !important; }', '浅色主题筛选选中态样式不正确'],
     [':root[data-theme="light"] .create-version-toggle { background: #dfe3e7 !important; border-color: #bfc4c9 !important; }', '浅色主题创建实例版本筛选条缺少适配'],
+    [':root[data-theme="light"] .command-search-row { background: #e4e8eb !important; border-bottom-color: #bfc4c9 !important; }', '浅色主题命令面板搜索栏仍缺少适配'],
+    [':root[data-theme="light"] .command-item-icon { background: #e0e5e9 !important; border-color: #bec4ca !important; color: #2563eb !important; }', '浅色主题命令面板条目图标仍缺少适配'],
+    [':root[data-theme="light"] .task-v3-item.running { border-color: #a9c1e5 !important; background: #e4edfb !important; background-image: none !important; }', '浅色主题任务列表仍缺少适配'],
+    [':root[data-theme="light"] .account-identity-card { border-color: #b7cae6 !important; background: #e6eefb !important; background-image: none !important; }', '浅色主题账户弹窗仍缺少适配'],
+    [':root[data-theme="light"] .setup-sidebar { border-right-color: #bfc5cb !important; background: #e6eaee !important; color: #181b1f !important; }', '浅色主题创建实例侧栏仍缺少适配'],
+    [':root[data-theme="light"] .seed-control-label label,', '浅色主题种子工作台文字仍缺少适配'],
     ['.btn.primary { background: var(--lime) !important;', '缺少蓝色主按钮桌面样式'],
     ['.app-body { grid-template-columns: 228px minmax(0, 1fr); }', '缺少 Codex 风格桌面侧栏布局'],
     ['.theme-options { grid-template-columns: repeat(2, minmax(0, 240px)) !important; }', '缺少双主题选择布局']
@@ -244,6 +250,9 @@ async function main() {
   }
   if (!main.includes("screenshotPage === 'ui-interaction-audit'")) {
     throw new Error('缺少 UI 交互验收入口');
+  }
+  if (!main.includes('function runLightAudit()') || !main.includes('LIGHT_SURFACE_AUDIT')) {
+    throw new Error('缺少浅色主题自动审查入口');
   }
   if (!main.includes('setZoomFactor(UI_ZOOM_FACTOR)') || !main.includes('const UI_ZOOM_FACTOR = 0.85')) {
     throw new Error('缺少全局 85% 界面缩放');
